@@ -1,0 +1,303 @@
+/*
+ * Scenarios. Each one is a scripted piece of frequency activity.
+ *
+ * Event fields
+ *   t          seconds from scenario start when the transmission starts
+ *   type       'TX' (controller), 'RX' (pilot) or 'PH' (phone)
+ *   text       what is said, with light markup (see below)
+ *   id         needed if other events/issues refer to this one
+ *   rb         true = this is a clearance that expects a readback
+ *   readbackOf id (or [ids]) of the clearance this transmission reads back
+ *   sets       {cs, field: value} or an array of them; applied to the traffic
+ *              lists when the transmission has been transcribed
+ *              (fields: cfl, xfl, star, transferred)
+ *   issues     problems detected in this transmission (see below)
+ *   blocked    true = blocked/garbled transmission (no text), give dur
+ *   dur        override the auto-computed duration (seconds)
+ *
+ * Text markup
+ *   [Scandinavian 1422]     a callsign (matched against context.traffic[].rt)
+ *   {flight level 210}      a recognised clearance element
+ *   {flight level 200|e1}   ... linked to issue e1 (highlighted when e1 shows)
+ *   [Scandinavian 1422|e1]  same for callsigns
+ *   ~Swiss~                 low-confidence word
+ *
+ * Issue fields
+ *   id, level ('info' | 'caution' | 'warning'), short (status text),
+ *   title, detail (tooltip; @{eventId} becomes "TX 14:31:41")
+ *   when: 'end'  show when the transmission is complete instead of
+ *                as soon as the linked words appear
+ *   at           show at a fixed time (seconds after this event starts),
+ *                used for "no readback"
+ *   resolvedBy   id of the event that resolves it
+ *   escalate     {at, level, short, detail}: escalate if not resolved or
+ *                acknowledged by then (seconds after this event starts)
+ *   cs           ICAO callsigns to mark in the lists (default: this event's)
+ */
+(window.AIR = window.AIR || {}).scenarios = [
+  {
+    id: 'normal',
+    title: 'Normal traffic',
+    start: '14:20:00',
+    description:
+      'A calm minute on the sector. Every clearance is read back correctly, so the transcript stays quiet: no colour, only a small tick when a readback matches.',
+    lookFor: [
+      'One line per transmission: RX (pilot), TX (you), PH (phone).',
+      'Words stream in about a second behind the speech.',
+      'A clearance shows ○ while waiting for the readback and a dim ✓ once it matches.',
+      'The traffic lists pick up CFL and XFL from what was said, including the phone call.',
+    ],
+    events: [
+      { t: 1, type: 'RX', text: 'Stockholm Control, [Lufthansa 2TC], {flight level 360}' },
+      { t: 6, type: 'TX', text: '[Lufthansa 2TC], Stockholm Control, identified' },
+      { id: 'c1', t: 10, type: 'TX', rb: true, text: '[Scandinavian 1422], descend {flight level 210}', sets: { cs: 'SAS1422', cfl: 210 } },
+      { t: 15, type: 'RX', readbackOf: 'c1', text: 'Descend {flight level 210}, [Scandinavian 1422]' },
+      { id: 'c2', t: 21, type: 'TX', rb: true, text: '[Finnair 3AB], contact Stockholm Control {128.175}, good day' },
+      { t: 27.5, type: 'RX', readbackOf: 'c2', text: '{128.175}, [Finnair 3AB], good day', sets: { cs: 'FIN3AB', transferred: true } },
+      { t: 34, type: 'PH', text: 'Sector 4, Approach. [KLM 1104] at {flight level 110}, {speed 250} please' },
+      { t: 41, type: 'PH', text: '{Flight level 110}, {speed 250}, [KLM 1104]. Sector 4', sets: { cs: 'KLM1104', xfl: 110 } },
+      { id: 'c3', t: 47.5, type: 'TX', rb: true, text: '[KLM 1104], descend {flight level 110}, reduce {speed 250} knots', sets: { cs: 'KLM1104', cfl: 110 } },
+      { t: 54.5, type: 'RX', readbackOf: 'c3', text: 'Descend {flight level 110}, {speed 250} knots, [KLM 1104]' },
+    ],
+  },
+
+  {
+    id: 'wrong-level',
+    title: 'Wrong readback, missed hearback',
+    start: '14:31:40',
+    description:
+      'Norwegian 7RK is cleared to FL210 but reads back FL200. You are busy with Wizz Air and do not catch it.',
+    lookFor: [
+      'The wrong level is highlighted in the readback, and the cleared level in your clearance.',
+      'If it is not corrected, the caution escalates to a warning (possible missed hearback).',
+      'Click the status label to acknowledge it: it turns grey and will not escalate.',
+      'When the correct readback arrives, the item is marked as corrected.',
+    ],
+    events: [
+      { id: 'c1', t: 1, type: 'TX', rb: true, text: '[Norwegian 7RK], descend {flight level 210|e1}', sets: { cs: 'NAX7RK', cfl: 210 } },
+      {
+        id: 'r1', t: 6, type: 'RX', readbackOf: 'c1', text: 'Descending {flight level 200|e1}, [Norwegian 7RK]',
+        issues: [{
+          id: 'e1', level: 'caution', when: 'end', resolvedBy: 'r2',
+          short: 'RB FL200 ≠ FL210',
+          title: 'Readback does not match clearance',
+          detail: 'Pilot read back FL200. Cleared level is FL210 (@{c1}).',
+          escalate: {
+            at: 14, level: 'warning', short: 'FL200 not corrected',
+            detail: 'The wrong readback has not been corrected. Possible missed hearback.',
+          },
+        }],
+      },
+      { id: 'c2', t: 12, type: 'TX', rb: true, text: '[Wizz Air 4GK], climb {flight level 340}', sets: { cs: 'WZZ4GK', cfl: 340 } },
+      { t: 17, type: 'RX', readbackOf: 'c2', text: 'Climb {flight level 340}, [Wizz Air 4GK]' },
+      { id: 'c3', t: 24, type: 'TX', rb: true, text: '[Norwegian 7RK], negative, descend {flight level 210}' },
+      { id: 'r2', t: 29, type: 'RX', readbackOf: 'c3', text: 'Descending {flight level 210}, correction, [Norwegian 7RK]' },
+    ],
+  },
+
+  {
+    id: 'invalid-star',
+    title: 'Arrival route that does not exist',
+    start: '14:40:12',
+    description:
+      'You clear Scandinavian 1422 for the NORTEL 5Q arrival, a route that does not exist. The correct one is NORTEL 6Q. The system knows the published arrivals, so it flags your own transmission while you are still talking.',
+    lookFor: [
+      'The mistake is flagged in your own TX line about a second after you say it.',
+      'The readback repeats the error. It matches your clearance but is still wrong, so it gets a linked marker.',
+      'The STAR column in the traffic list shows the route that does not exist.',
+    ],
+    events: [
+      { t: 1, type: 'RX', text: 'Stockholm Control, [Scandinavian 1422], {flight level 250}' },
+      {
+        id: 'c1', t: 6, type: 'TX', rb: true,
+        text: '[Scandinavian 1422], Stockholm Control, cleared {NORTEL 5Q|e1} arrival, descend {flight level 130}',
+        sets: { cs: 'SAS1422', star: 'NORTEL5Q', cfl: 130 },
+        issues: [{
+          id: 'e1', level: 'caution', resolvedBy: 'r2',
+          short: 'NORTEL5Q unknown',
+          title: 'Arrival route does not exist',
+          detail: 'NORTEL5Q is not a published arrival for ESSA. Arrival via NORTEL: NORTEL6Q.',
+        }],
+      },
+      { t: 14, type: 'RX', readbackOf: 'c1', text: 'Cleared {NORTEL 5Q|e1} arrival, descend {flight level 130}, [Scandinavian 1422]' },
+      { id: 'c2', t: 21, type: 'TX', rb: true, text: '[Scandinavian 1422], correction, cleared {NORTEL 6Q} arrival', sets: { cs: 'SAS1422', star: 'NORTEL6Q' } },
+      { id: 'r2', t: 26, type: 'RX', readbackOf: 'c2', text: 'Cleared {NORTEL 6Q} arrival, [Scandinavian 1422]' },
+    ],
+  },
+
+  {
+    id: 'similar-callsigns',
+    title: 'Similar callsigns',
+    start: '14:47:30',
+    description:
+      'SAS1242 and SAS1422 are both on frequency. A climb meant for SAS1242 is read back by SAS1422.',
+    lookFor: [
+      'The ≈ in the traffic list marks the similar callsigns before anything goes wrong.',
+      'A short info hint appears when you call one of them. It is not an alert.',
+      'A readback from the wrong aircraft is a warning (red), one of the few cases that justify red.',
+      'Both flights are marked in the traffic list until it is sorted out.',
+    ],
+    events: [
+      {
+        id: 'c1', t: 1, type: 'TX', rb: true, text: '[Scandinavian 1242|i1], climb {flight level 340|e1}',
+        sets: { cs: 'SAS1242', cfl: 340 },
+        issues: [{
+          id: 'i1', level: 'info', resolvedBy: 'r3',
+          short: '≈ SAS1422 on freq',
+          title: 'Similar callsign on frequency',
+          detail: 'SAS1242 and SAS1422 are both on this frequency.',
+        }],
+      },
+      {
+        id: 'r1', t: 6, type: 'RX', readbackOf: 'c1', text: 'Climb {flight level 340}, [Scandinavian 1422|e1]',
+        issues: [{
+          id: 'e1', level: 'warning', when: 'end', resolvedBy: 'r2', cs: ['SAS1422', 'SAS1242'],
+          short: 'Wrong callsign',
+          title: 'Readback from a different aircraft',
+          detail: 'The climb to FL340 (@{c1}) was for SAS1242, but SAS1422 read it back. SAS1422 is descending to ESSA.',
+        }],
+      },
+      { id: 'c2', t: 12, type: 'TX', rb: true, text: '[Scandinavian 1422], negative, maintain {flight level 250}' },
+      { id: 'r2', t: 17, type: 'RX', readbackOf: 'c2', text: 'Maintain {flight level 250}, [Scandinavian 1422]' },
+      { id: 'c3', t: 23, type: 'TX', rb: true, text: '[Scandinavian 1242], climb {flight level 340}' },
+      { id: 'r3', t: 28, type: 'RX', readbackOf: 'c3', text: 'Climb {flight level 340}, [Scandinavian 1242]' },
+    ],
+  },
+
+  {
+    id: 'missing-readback',
+    title: 'Incomplete and missing readback',
+    start: '14:55:02',
+    description:
+      'Two common cases: a readback that leaves out an element (the frequency) and an instruction that gets no reply at all.',
+    lookFor: [
+      'The element that was not read back is highlighted in your clearance.',
+      '"No readback" appears on the clearance line itself after about 12 s without a reply.',
+      'Other traffic carries on in between, and the open item keeps its colour.',
+    ],
+    events: [
+      { id: 'c1', t: 1, type: 'TX', rb: true, text: '[Finnair 3AB], contact Stockholm Control {128.175|e1}' },
+      {
+        id: 'r1', t: 7, type: 'RX', readbackOf: 'c1', text: 'Over to Control, [Finnair 3AB], good day',
+        issues: [{
+          id: 'e1', level: 'caution', resolvedBy: 'r2',
+          short: 'FREQ not read back',
+          title: 'Incomplete readback',
+          detail: 'The frequency 128.175 (@{c1}) was not read back.',
+        }],
+      },
+      { id: 'c2', t: 13, type: 'TX', rb: true, text: '[Finnair 3AB], read back frequency' },
+      { id: 'r2', t: 17, type: 'RX', readbackOf: 'c2', text: '{128.175}, [Finnair 3AB]', sets: { cs: 'FIN3AB', transferred: true } },
+      {
+        id: 'c3', t: 23, type: 'TX', rb: true, text: '[KLM 1104], turn left {heading 250}',
+        issues: [{
+          id: 'e2', level: 'caution', at: 13, resolvedBy: 'r3',
+          short: 'No readback',
+          title: 'No readback received',
+          detail: 'KLM1104 has not replied to the heading instruction.',
+        }],
+      },
+      { id: 'c4', t: 28, type: 'TX', rb: true, text: '[Lufthansa 2TC], contact Stockholm Control {128.175}' },
+      { t: 34, type: 'RX', readbackOf: 'c4', text: '{128.175}, [Lufthansa 2TC]', sets: { cs: 'DLH2TC', transferred: true } },
+      { id: 'c5', t: 39.5, type: 'TX', rb: true, text: '[KLM 1104], I say again, turn left {heading 250}' },
+      { id: 'r3', t: 45.5, type: 'RX', readbackOf: ['c3', 'c5'], text: 'Left {heading 250}, [KLM 1104], sorry' },
+    ],
+  },
+
+  {
+    id: 'wrong-frequency',
+    title: 'Wrong frequency (context check)',
+    start: '15:03:44',
+    description:
+      'You transfer Lufthansa 2TC to 134.640 (Sector 2) instead of 128.175 (Sector 7). The pilot reads it back correctly, so the readback is fine but the clearance is not.',
+    lookFor: [
+      'The system compares the frequency with the next sector in the flight plan.',
+      'A correct readback does not clear the issue. Only the correction does.',
+    ],
+    events: [
+      { t: 1, type: 'RX', text: 'Stockholm Control, [Wizz Air 4GK], passing {flight level 260} for {flight level 300}' },
+      { id: 'c0', t: 8.5, type: 'TX', rb: true, text: '[Wizz Air 4GK], Stockholm Control, identified, climb {flight level 340}', sets: { cs: 'WZZ4GK', cfl: 340 } },
+      { t: 15.5, type: 'RX', readbackOf: 'c0', text: 'Climb {flight level 340}, [Wizz Air 4GK]' },
+      {
+        id: 'c1', t: 21, type: 'TX', rb: true, text: '[Lufthansa 2TC], contact Stockholm Control {134.640|e1}',
+        issues: [{
+          id: 'e1', level: 'caution', resolvedBy: 'r2',
+          short: '134.640 ≠ S7 128.175',
+          title: 'Frequency does not match next sector',
+          detail: 'DLH2TC is transferred to Sector 7 (128.175). 134.640 is Sector 2.',
+        }],
+      },
+      { t: 27, type: 'RX', readbackOf: 'c1', text: '{134.640|e1}, [Lufthansa 2TC], good day' },
+      { id: 'c2', t: 32.5, type: 'TX', rb: true, text: '[Lufthansa 2TC], correction, contact Stockholm Control {128.175}' },
+      { id: 'r2', t: 39, type: 'RX', readbackOf: 'c2', text: '{128.175}, [Lufthansa 2TC]', sets: { cs: 'DLH2TC', transferred: true } },
+    ],
+  },
+
+  {
+    id: 'coordination',
+    title: 'Clearance against a phone coordination',
+    start: '15:12:20',
+    init: [{ cs: 'FIN3AB', cfl: 320, xfl: 360 }],
+    description:
+      'Sector 7 phones and asks for Finnair 3AB at FL340 because of traffic at FL360. Shortly after, the pilot asks for FL360 and you give it.',
+    lookFor: [
+      'Phone calls are transcribed too and used as context, just like R/T.',
+      'XFL in the lists changes to 340 after the call.',
+      'The climb to FL360 is flagged against the coordination, with a reference to the call.',
+    ],
+    events: [
+      { t: 1, type: 'PH', text: 'Sector 4, Sector 7. [Finnair 3AB], can I have it at {flight level 340}? Traffic at 360' },
+      { id: 'p2', t: 9.5, type: 'PH', text: '{Flight level 340}, [Finnair 3AB]. Approved', sets: { cs: 'FIN3AB', xfl: 340 } },
+      { t: 14, type: 'RX', text: 'Stockholm Control, [Finnair 3AB], request climb {flight level 360}' },
+      {
+        id: 'c1', t: 20, type: 'TX', rb: true, text: '[Finnair 3AB], climb {flight level 360|e1}', sets: { cs: 'FIN3AB', cfl: 360 },
+        issues: [{
+          id: 'e1', level: 'caution', resolvedBy: 'r2',
+          short: 'FL360 ≠ coord FL340',
+          title: 'Conflicts with coordination',
+          detail: 'Agreed with Sector 7 (@{p2}): FIN3AB to be transferred at FL340, traffic at FL360.',
+        }],
+      },
+      { t: 25, type: 'RX', readbackOf: 'c1', text: 'Climb {flight level 360|e1}, [Finnair 3AB]' },
+      { id: 'c2', t: 31, type: 'TX', rb: true, text: '[Finnair 3AB], correction, climb {flight level 340} only, traffic above', sets: { cs: 'FIN3AB', cfl: 340 } },
+      { id: 'r2', t: 37, type: 'RX', readbackOf: 'c2', text: 'Climb {flight level 340}, [Finnair 3AB]' },
+    ],
+  },
+
+  {
+    id: 'uncertain',
+    title: 'Uncertain words and blocked transmission',
+    start: '15:20:05',
+    description:
+      'Not every word comes through clearly. Low-confidence words are dimmed, and a blocked transmission is shown as blocked rather than as garbage text.',
+    lookFor: [
+      '"Swiss 4GK" is dimmed (low confidence). The system suggests the matching flight on frequency as info only, not an alert.',
+      'The blocked transmission is flagged as a possibly missing readback.',
+      'Info items are blue and never counted as alerts.',
+    ],
+    events: [
+      {
+        id: 'r0', t: 1, type: 'RX', text: 'Stockholm Control, [~Swiss~ 4GK|i1], {flight level 300}',
+        issues: [{
+          id: 'i1', level: 'info', when: 'end', resolvedBy: 'c1', cs: ['WZZ4GK'],
+          short: 'Callsign? WZZ4GK',
+          title: 'Uncertain callsign',
+          detail: 'Heard "Swiss 4GK" with low confidence. No such flight in the sector. Best match on frequency: WZZ4GK (Wizz Air 4GK) at FL300.',
+        }],
+      },
+      { id: 'c1', t: 6.5, type: 'TX', text: '[Wizz Air 4GK], Stockholm Control, identified' },
+      { id: 'c2', t: 12, type: 'TX', rb: true, text: '[Norwegian 7RK], descend {flight level 230}', sets: { cs: 'NAX7RK', cfl: 230 } },
+      {
+        id: 'b1', t: 16.5, type: 'RX', blocked: true, dur: 2.6,
+        issues: [{
+          id: 'e1', level: 'caution', resolvedBy: 'r3', cs: ['NAX7RK'],
+          short: 'Blocked, readback?',
+          title: 'Blocked transmission',
+          detail: 'Two stations transmitted at the same time. The readback expected from NAX7RK (@{c2}) has not been received.',
+        }],
+      },
+      { id: 'c3', t: 21, type: 'TX', rb: true, text: 'Blocked. [Norwegian 7RK], I say again, descend {flight level 230}' },
+      { id: 'r3', t: 27.5, type: 'RX', readbackOf: ['c2', 'c3'], text: 'Descend {flight level 230}, [Norwegian 7RK]' },
+    ],
+  },
+];

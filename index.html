@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AIR · ATC transcript assistant mockup</title>
+  <meta name="description" content="Interactive mockup of a live R/T transcript gadget that highlights readback errors for en-route ATCOs.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">AIR</span>
+      <span class="sub">Live transcript &amp; readback assistant · interactive mockup</span>
+    </div>
+    <label class="scenario-pick">
+      <span>Scenario</span>
+      <select id="scenario"></select>
+    </label>
+  </header>
+
+  <section class="transport" aria-label="Playback">
+    <button type="button" id="btn-restart" title="Restart (R)">⏮</button>
+    <button type="button" id="btn-back" title="Previous step (←)">◀︎</button>
+    <button type="button" id="btn-play" class="primary" title="Play / pause (Space)">▶︎</button>
+    <button type="button" id="btn-fwd" title="Next step (→)">▶︎❙</button>
+    <select id="speed" title="Playback speed">
+      <option value="0.5">0.5×</option>
+      <option value="1">1×</option>
+      <option value="2">2×</option>
+    </select>
+    <div class="scrub">
+      <div class="ticks" id="ticks"></div>
+      <input type="range" id="scrub" min="0" max="100" step="1" value="0" aria-label="Scenario time">
+    </div>
+    <span id="elapsed" class="mono elapsed">0:00 / 0:00</span>
+  </section>
+
+  <main class="layout">
+    <div class="monitor">
+      <div class="monitor-label">Secondary ATCO screen, next to the radar (mockup)</div>
+      <div class="screen">
+        <div class="screen-bar">
+          <span id="screen-title">STOCKHOLM ACC · SECTOR 4</span>
+          <span id="screen-clock">--:--:--</span>
+        </div>
+        <div class="gadgets">
+          <section class="gadget g-transcript">
+            <header class="ghead">
+              <span class="gtitle">R/T TRANSCRIPT</span>
+              <span class="gmeta" id="t-freq"></span>
+              <span class="activity" id="t-activity"></span>
+              <span class="spacer"></span>
+              <button type="button" class="badge" id="t-badge" hidden></button>
+              <button type="button" class="gbtn" id="t-expand" title="Show history (E)">HIST</button>
+            </header>
+            <div class="tbody" id="t-body"></div>
+          </section>
+
+          <section class="gadget">
+            <header class="ghead"><span class="gtitle">SECTOR TRAFFIC</span></header>
+            <table class="gtable">
+              <thead><tr><th class="mk"></th><th>CS</th><th>TYPE</th><th>ADES</th><th class="num">CFL</th><th class="num">XFL</th><th>STAR</th></tr></thead>
+              <tbody id="traffic-rows"></tbody>
+            </table>
+          </section>
+
+          <section class="gadget">
+            <header class="ghead"><span class="gtitle">TRANSFER</span></header>
+            <table class="gtable">
+              <thead><tr><th>CS</th><th>NEXT</th><th class="num">FREQ</th><th class="num">XFL</th><th></th></tr></thead>
+              <tbody id="transfer-rows"></tbody>
+            </table>
+          </section>
+
+          <section class="gadget">
+            <header class="ghead"><span class="gtitle">WEATHER</span></header>
+            <table class="gtable">
+              <thead><tr><th>AD</th><th class="num">QNH</th><th>WIND</th><th>RWY</th></tr></thead>
+              <tbody id="weather-rows"></tbody>
+            </table>
+            <div class="metar" id="metar"></div>
+          </section>
+        </div>
+      </div>
+      <p class="disclaimer">Mockup for discussion. Scenarios are scripted and all flight, frequency and route data is fictitious.</p>
+    </div>
+
+    <aside class="panel">
+      <section class="card">
+        <h2 id="sc-title"></h2>
+        <p id="sc-desc"></p>
+        <h3>What to look for</h3>
+        <ul id="sc-look"></ul>
+      </section>
+
+      <section class="card">
+        <h3>Display options</h3>
+        <div class="opt">
+          <span>Text appears</span>
+          <div class="seg" data-opt="mode">
+            <button type="button" data-v="word">Word by word</button>
+            <button type="button" data-v="tx">Whole transmission</button>
+          </div>
+        </div>
+        <div class="opt">
+          <span>Delay behind speech</span>
+          <div class="seg" data-opt="latency">
+            <button type="button" data-v="0.5">0.5 s</button>
+            <button type="button" data-v="1">1 s</button>
+            <button type="button" data-v="2">2 s</button>
+          </div>
+        </div>
+        <div class="opt">
+          <span>Rows</span>
+          <div class="seg" data-opt="rows">
+            <button type="button" data-v="3">3</button>
+            <button type="button" data-v="4">4</button>
+          </div>
+        </div>
+        <div class="opt">
+          <span>Newest line</span>
+          <div class="seg" data-opt="newest">
+            <button type="button" data-v="bottom">Bottom</button>
+            <button type="button" data-v="top">Top</button>
+          </div>
+        </div>
+        <label class="chk"><input type="checkbox" data-opt="pin"> Keep open items visible when they scroll away</label>
+        <label class="chk"><input type="checkbox" data-opt="fade"> Fade older lines</label>
+        <label class="chk"><input type="checkbox" data-opt="marks"> Underline recognised items</label>
+        <label class="chk"><input type="checkbox" data-opt="voice"> Read transmissions aloud</label>
+      </section>
+
+      <section class="card">
+        <h3>Legend</h3>
+        <div class="legend">
+          <span class="ttype tx">TX</span><span>your transmission</span>
+          <span class="ttype rx">RX</span><span>pilot transmission</span>
+          <span class="ttype ph">PH</span><span>phone call (coordination)</span>
+          <span class="rbwait">○</span><span>awaiting readback</span>
+          <span class="rbok">✓</span><span>readback matches</span>
+          <span><span class="pill lvl-info"><b>i</b>info</span></span><span>hint only, never an alert</span>
+          <span><span class="pill lvl-caution"><b>▲</b>caution</span></span><span>check this</span>
+          <span><span class="pill lvl-warning"><b>◆</b>warning</span></span><span>act now</span>
+          <span><span class="pill ack"><b>▲</b>seen</span></span><span>acknowledged (click a label)</span>
+          <span><span class="pill res"><b>✓</b>fixed</span></span><span>corrected</span>
+          <span class="ldot lvl-caution">●</span><span>linked to an item on another line</span>
+          <span class="lc">word</span><span>low-confidence word</span>
+          <span class="sim">≈</span><span>similar callsign on frequency</span>
+        </div>
+        <p class="keys">Space play/pause · ← → step · R restart · E history · hover a line to see what it belongs to</p>
+      </section>
+    </aside>
+  </main>
+
+  <div id="tip" class="tip" hidden></div>
+
+  <script src="js/context.js"></script>
+  <script src="js/scenarios.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
