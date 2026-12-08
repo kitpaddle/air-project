@@ -30,8 +30,8 @@
  *   at           show at a fixed time (seconds after this event starts),
  *                used for "no readback"
  *   resolvedBy   id of the event that resolves it
- *   escalate     {at, level, short, detail}: escalate if not resolved or
- *                acknowledged by then (seconds after this event starts)
+ *   escalate     {at, level, short, detail}: escalate if not resolved by then
+ *                (seconds after this event starts)
  *   cs           ICAO callsigns to mark in the lists (default: this event's)
  */
 (window.AIR = window.AIR || {}).scenarios = [
@@ -70,8 +70,7 @@
     lookFor: [
       'The wrong level is highlighted in the readback, and the cleared level in your clearance.',
       'If it is not corrected, the caution escalates to a warning (possible missed hearback).',
-      'Click the status label to acknowledge it: it turns grey and will not escalate.',
-      'When the correct readback arrives, the item is marked as corrected.',
+      'Nothing needs to be clicked. When the correct readback arrives, the item clears itself and is marked as corrected.',
     ],
     events: [
       { id: 'c1', t: 1, type: 'TX', rb: true, text: '[Norwegian 7RK], descend {flight level 210|e1}', sets: { cs: 'NAX7RK', cfl: 210 } },

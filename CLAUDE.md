@@ -14,6 +14,10 @@ Repo: kitpaddle/air-project (public). Push straight to `main` with no PR.
 
 ## Design decisions (owner's, keep them unless asked)
 
+- **Assume the controller does not interact with the panel** (decided 2026-12-08). They have no
+  time to click or acknowledge, so there is no acknowledge/"seen" state (it was built and then removed).
+  Every marking must clear itself, e.g. when the correction is heard on frequency, and the number of
+  alerts must stay low. The only interaction is the optional HIST button for looking further back.
 - The gadget is one window among others (weather, departure/transfer lists) on the screen next to
   the radar, so the mock screen shows traffic, transfer and weather lists with the **transcript panel
   below them**.
@@ -21,7 +25,8 @@ Repo: kitpaddle/air-project (public). Push straight to `main` with no PR.
   transmission started, then the text **streaming word by word**, **1.5 s** behind the speech
   (the owner prefers word by word as long as the delay stays under about 2 s).
 - **4 rows** by default, **newest at the bottom**. Older lines dim, and the oldest fades/collapses out
-  as new ones arrive. **HIST** grows the panel to the **last 10** rows.
+  as new ones arrive. **HIST** grows the panel to **10 rows** and makes it scrollable through the whole
+  history. It follows the newest line unless the user has scrolled back.
 - **Calm by default** to avoid alarm fatigue: no colour unless something is wrong. Levels: info
   (blue, never an alert), caution (amber), warning (red, rare: wrong aircraft, uncorrected wrong
   readback). Recognised items are **not** underlined; only problem words are.
@@ -57,5 +62,6 @@ Repo: kitpaddle/air-project (public). Push straight to `main` with no PR.
 
 ## Open questions / likely next steps
 
-See "Open questions for the team" in README.md (how long corrected items stay visible, what
-acknowledging should do, whether the open counter is enough, radar-label marking, sound).
+See "Open questions for the team" in README.md. The big one: since nobody acknowledges, what clears
+an item the system never sees resolved (time-out, superseded by a new clearance, flight leaves the
+frequency)? Proposed to the owner on 2026-12-08 and not decided yet.

@@ -40,8 +40,8 @@
   let lastNow = null;
   let expanded = false;
   let instant = true; // next transcript update without enter/leave animation
+  let stickToNewest = false;
   let hoverEv = null;
-  let acks = {};
   let scrubbing = false;
   let states = {};
   const cache = {};
@@ -55,7 +55,7 @@
 
   const isAlert = (s) => SEV[s.level] >= 2;
   const isOpenAlert = (s) => !!s && s.visible && !s.resolved && isAlert(s);
-  const bySev = (a, b) => (a.acked - b.acked) || (SEV[b.level] - SEV[a.level]);
+  const bySev = (a, b) => SEV[b.level] - SEV[a.level];
   const duration = () => E.duration(sc, opts);
 
   function setHtml(node, key, html) {
@@ -126,7 +126,6 @@
     sc = scenarios.find((s) => s.id === id) || scenarios[0];
     $('#scenario').value = sc.id;
     T = isFinite(at) ? Math.max(0, Math.min(at, duration())) : 0;
-    acks = {};
     playing = false;
     hoverEv = null;
     instant = true;
@@ -162,14 +161,14 @@
   function hasOpenAlert(ev) {
     return ev.issues.some((is) => {
       const s = states[is.id];
-      return isOpenAlert(s) && !s.acked;
+      return isOpenAlert(s);
     });
   }
 
   function spanClass(tk) {
     const c = [tk.kind];
     const s = tk.issue && states[tk.issue];
-    if (s && s.visible) c.push('iss', s.resolved ? 'res' : s.acked ? 'ack' : 'lvl-' + s.level);
+    if (s && s.visible) c.push('iss', s.resolved ? 'res' : 'lvl-' + s.level);
     return c.join(' ');
   }
 
@@ -197,12 +196,9 @@
   function pill(s) {
     const level = s.resolved ? s.issue.level : s.level;
     const short = s.resolved ? s.issue.short : s.short;
-    let cls = 'pill ';
-    if (s.resolved) cls += 'res';
-    else if (s.acked) cls += 'ack';
-    else cls += 'lvl-' + level + (level === 'warning' ? ' esc' : '');
+    const cls = 'pill ' + (s.resolved ? 'res' : 'lvl-' + level + (level === 'warning' ? ' esc' : ''));
     const icon = s.resolved ? '✓' : ICON[level];
-    return `<button type="button" class="${cls}" data-issue="${esc(s.id)}"><b>${icon}</b>${esc(short)}</button>`;
+    return `<span class="${cls}" data-issue="${esc(s.id)}"><b>${icon}</b>${esc(short)}</span>`;
   }
 
   function statusHtml(ev, done, shown) {
@@ -220,7 +216,7 @@
     const linkedOpen = linked.filter((s) => !s.resolved).sort(bySev);
     if (linkedOpen.length) {
       const s = linkedOpen[0];
-      return `<span class="ldot ${s.acked ? 'ack' : 'lvl-' + s.level}" data-issue="${esc(s.id)}">●</span>`;
+      return `<span class="ldot lvl-${s.level}" data-issue="${esc(s.id)}">●</span>`;
     }
 
     const info = own.filter((s) => !s.resolved && s.level === 'info');
@@ -254,7 +250,7 @@
     }
     const cls = ['tline', 't-' + ev.type.toLowerCase()];
     if (!done) cls.push('live');
-    if (it.rank && !hasOpenAlert(ev)) cls.push('age' + Math.min(it.rank, 6));
+    if (it.rank && !hasOpenAlert(ev)) cls.push('age' + Math.min(it.rank, 3)); // history stays readable
     if (hoverEv === ev.id) cls.push('hover');
     else if (hoverEv && ev.rel.includes(hoverEv)) cls.push('rel');
     const html =
@@ -266,26 +262,35 @@
   }
 
   function renderTranscript() {
-    // newest at the bottom; empty rows keep the panel at a fixed size
+    // Newest at the bottom; empty rows keep the panel at a fixed size.
+    // Default: the last 4 lines. HIST: 10 rows tall, scrollable through the whole history.
     const started = sc.events.filter((ev) => T >= ev.t);
     const n = expanded ? opts.histRows : opts.rows;
-    const recent = started.slice(-n);
+    const lines = expanded ? started : started.slice(-n);
     const items = [];
-    for (let i = recent.length; i < n; i++) items.push({ key: 'f' + i, filler: true });
-    recent.forEach((ev, i) => items.push({ ev, rank: recent.length - 1 - i }));
+    for (let i = lines.length; i < n; i++) items.push({ key: 'f' + i, filler: true });
+    lines.forEach((ev, i) => items.push({ ev, rank: lines.length - 1 - i }));
 
     const nodes = items.map((it) => (it.filler ? { key: it.key, cls: 'tline filler', html: '' } : lineNode(it)));
 
     const b = el.body;
+    const atBottom = b.scrollHeight - b.scrollTop - b.clientHeight < 8;
+    const bodyCls = 'tbody' + (expanded ? ' expanded' : '');
+    if (b.className !== bodyCls) b.className = bodyCls;
     reconcile(b, nodes, instant);
     instant = false;
-    // the panel is as tall as its current rows; departing lines slide out over the top edge
-    let h = 0;
-    for (const c of b.children) if (!c._leaving) h += c.offsetHeight;
+    // the panel is as tall as its last n rows; departing lines slide out over the top edge
+    const h = Array.from(b.children)
+      .filter((c) => !c._leaving)
+      .slice(-n)
+      .reduce((sum, c) => sum + c.offsetHeight, 0);
     if (b.style.height !== h + 'px') b.style.height = h + 'px';
+    if (!expanded) b.scrollTop = 0;
+    else if (atBottom || stickToNewest) b.scrollTop = b.scrollHeight; // follow new lines unless scrolled back
+    stickToNewest = false;
 
     // header: open-item counter and live activity
-    const open = Object.values(states).filter((s) => isOpenAlert(s) && !s.acked);
+    const open = Object.values(states).filter(isOpenAlert);
     const warn = open.some((s) => s.level === 'warning');
     const badgeKey = open.length + (warn ? 'w' : 'c');
     if (cache.badge !== badgeKey) {
@@ -315,9 +320,9 @@
     const marks = {};
     Object.values(states).forEach((s) => {
       if (!isOpenAlert(s)) return;
-      const rank = s.acked ? 1 : SEV[s.level];
+      const rank = SEV[s.level];
       s.issue.cs.forEach((c) => {
-        if (!marks[c] || rank > marks[c].rank) marks[c] = { rank, cls: s.acked ? 'ack' : 'lvl-' + s.level };
+        if (!marks[c] || rank > marks[c].rank) marks[c] = { rank, cls: 'lvl-' + s.level };
       });
     });
     const similar = {};
@@ -366,8 +371,8 @@
     if (tip.text) return esc(tip.text);
     const s = states[tip.issue];
     const is = s.issue;
-    const lv = s.resolved ? 'res' : s.acked ? 'ack' : 'lvl-' + s.level;
-    const label = s.resolved ? 'CORRECTED' : s.acked ? 'SEEN' : LEVEL_NAME[s.level];
+    const lv = s.resolved ? 'res' : 'lvl-' + s.level;
+    const label = s.resolved ? 'CORRECTED' : LEVEL_NAME[s.level];
     let h = `<div class="tt"><span class="lv ${lv}">${label}</span>${esc(is.title)}</div><p>${esc(is.detail)}</p>`;
     if (s.escalated && is.escalate.detail) h += `<p>${esc(is.escalate.detail)}</p>`;
     let meta = '';
@@ -375,7 +380,7 @@
       const r = sc.byId[is.resolvedBy];
       meta = `Resolved by ${r.type} ${r.clock}`;
     } else if (isAlert(s)) {
-      meta = s.acked ? 'Acknowledged. Click the label again to undo.' : 'Click the status label to acknowledge.';
+      meta = is.resolvedBy ? 'Clears itself when the correction is heard on frequency.' : '';
     }
     if (meta) h += `<div class="meta">${esc(meta)}</div>`;
     return h;
@@ -481,10 +486,7 @@
   }
 
   function togglePlay() {
-    if (!playing && T >= duration() - 0.05) {
-      T = 0;
-      acks = {};
-    }
+    if (!playing && T >= duration() - 0.05) T = 0;
     playing = !playing;
     if (!playing) stopAudio();
     updatePlay();
@@ -511,7 +513,6 @@
   function restart() {
     pause();
     T = 0;
-    acks = {};
   }
 
   function fmtElapsed(s) {
@@ -538,7 +539,7 @@
 
   function render() {
     states = {};
-    Object.values(sc.issues).forEach((is) => { states[is.id] = E.issueState(sc, is, T, opts, acks); });
+    Object.values(sc.issues).forEach((is) => { states[is.id] = E.issueState(sc, is, T, opts); });
     renderTranscript();
     renderLists();
     const d = duration();
@@ -592,7 +593,10 @@
     window.addEventListener('pointerup', () => { scrubbing = false; });
     el.scrub.addEventListener('input', () => { T = Number(el.scrub.value) / 10; stopAudio(); });
 
-    const toggleExpand = () => { expanded = !expanded; };
+    const toggleExpand = () => {
+      expanded = !expanded;
+      stickToNewest = expanded;
+    };
     el.expand.addEventListener('click', toggleExpand);
     el.badge.addEventListener('click', toggleExpand);
 
@@ -601,16 +605,6 @@
       hoverEv = line ? line.dataset.ev : null;
     });
     el.body.addEventListener('mouseleave', () => { hoverEv = null; });
-    el.body.addEventListener('pointerdown', (e) => {
-      const p = e.target.closest('.tstat .pill[data-issue]');
-      if (!p) return;
-      const s = states[p.dataset.issue];
-      if (!s || s.resolved || !isAlert(s)) return;
-      e.preventDefault();
-      if (s.acked) delete acks[s.id];
-      else acks[s.id] = T;
-      render();
-    });
 
     // keep Space for play/pause instead of re-clicking the last button
     document.addEventListener('click', (e) => {
@@ -620,7 +614,7 @@
     document.addEventListener('keydown', (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       const t = e.target;
-      if (t.matches('select, textarea') || (t.matches('input') && t.type !== 'checkbox')) return;
+      if (t instanceof Element && (t.matches('select, textarea') || (t.matches('input') && t.type !== 'checkbox'))) return;
       if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
       else if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }

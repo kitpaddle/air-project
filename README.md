@@ -16,16 +16,18 @@ information should be presented to the ATCO.
   **E** opens the full history.
 - Hover a line to see which lines belong together (clearance ↔ readback ↔ correction).
   Hover a highlight or status label for details.
-- Click a caution/warning label to acknowledge it.
 - **Voice** (next to the playback buttons, or **V**) reads the transmissions aloud with the browser's
   speech synthesis.
 - Link straight to a moment: `index.html#wrong-level@20` opens that scenario paused at 20 s.
 
 ## Design principles so far
 
+- **The controller will normally not interact with the panel.** Nothing has to be acknowledged or
+  clicked, so every marking must clear itself (for example when the correction is heard on frequency).
+  The only interaction is the optional **HIST** for looking further back.
 - The transcript panel sits below the other gadgets on the secondary screen. It shows the last
   **4** transmissions, newest at the bottom. Older lines dim, and the oldest fades out as a new one
-  arrives. **HIST** grows the panel to the last **10**.
+  arrives. **HIST** grows the panel to **10** rows and lets you scroll back through the whole history.
 - One line per transmission: `TX`/`RX`/`PH`, start time `HH:MM:SS`, then the text streaming in word
   by word about **1.5 s** behind the speech.
 - Calm by default: no colour unless something is wrong. Three levels: **info** (blue, never an alert),
@@ -63,8 +65,11 @@ Deployed with GitHub Pages from the `main` branch root.
 
 ## Open questions for the team
 
+- Since nobody acknowledges anything: what should happen to an item the system never sees resolved
+  (a false alarm, or fixed in a way it could not hear)? Time out, or clear when superseded or when
+  the flight leaves the frequency?
 - How long should corrected items stay visible before fading to normal?
-- Should acknowledging stop the escalation, or only silence it?
-- An open item can scroll out of the 4 rows; is the open-items counter in the header enough?
+- An open item can scroll out of the 4 rows; is the flight marker in the list plus the open-items
+  counter in the header enough?
 - Should the gadget also mark flights on the radar label, or only in the lists?
 - Is there a place for sound at all (for example only for warnings)?

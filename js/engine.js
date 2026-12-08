@@ -205,22 +205,21 @@
     return { appear, resolve, escalate };
   }
 
-  // acks: { issueId: scenario time when the ATCO acknowledged it }
-  function issueState(sc, is, T, o, acks) {
+  // The ATCO is not expected to interact with the panel: an issue only changes
+  // state by time (escalation) or by what is said on frequency (resolution).
+  function issueState(sc, is, T, o) {
     const tm = issueTimes(sc, is, o);
-    const ackT = acks && acks[is.id] != null && acks[is.id] <= T ? acks[is.id] : null;
     const st = {
       id: is.id,
       issue: is,
       times: tm,
       visible: T >= tm.appear,
       resolved: T >= tm.resolve,
-      acked: ackT != null,
       escalated: false,
       level: is.level,
       short: is.short,
     };
-    if (is.escalate && T >= tm.escalate && tm.escalate < tm.resolve && !(ackT != null && ackT < tm.escalate)) {
+    if (is.escalate && T >= tm.escalate && tm.escalate < tm.resolve) {
       st.escalated = true;
       st.level = is.escalate.level || 'warning';
       st.short = is.escalate.short || is.short;
