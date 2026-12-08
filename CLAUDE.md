@@ -18,6 +18,12 @@ Repo: kitpaddle/air-project (public). Push straight to `main` with no PR.
   time to click or acknowledge, so there is no acknowledge/"seen" state (it was built and then removed).
   Every marking must clear itself, e.g. when the correction is heard on frequency, and the number of
   alerts must stay low. The only interaction is the optional HIST button for looking further back.
+- **Time-outs (provisional, owner wants to revisit):** cautions (and info) that are never resolved
+  fade to neutral after **2 min**, and **warnings never fade** (nor do cautions that escalated to warnings).
+  Set in `TIMEOUT` in `js/engine.js`, with an optional per-issue `timeout`.
+- **Unclear audio** (owner asked for it to be shown explicitly): `~word~` is uncertain (italic, dotted
+  blue underline) and `~?word~` is not understood at all (a `?` box). A readback that can't be verified
+  gives an info item and a blue `?` on the clearance instead of ✓. All of this is info only, never an alert.
 - The gadget is one window among others (weather, departure/transfer lists) on the screen next to
   the radar, so the mock screen shows traffic, transfer and weather lists with the **transcript panel
   below them**.
@@ -62,6 +68,6 @@ Repo: kitpaddle/air-project (public). Push straight to `main` with no PR.
 
 ## Open questions / likely next steps
 
-See "Open questions for the team" in README.md. The big one: since nobody acknowledges, what clears
-an item the system never sees resolved (time-out, superseded by a new clearance, flight leaves the
-frequency)? Proposed to the owner on 2026-12-08 and not decided yet.
+See "Open questions for the team" in README.md. Proposed to the owner on 2026-12-08 and not built yet:
+also clear items when **superseded** by a new clearance to the same flight, or when the **flight leaves
+the frequency**. The 2-min time-out is in place but no scenario is long enough to show it yet.

@@ -20,7 +20,9 @@
  *   {flight level 210}      a recognised clearance element
  *   {flight level 200|e1}   ... linked to issue e1 (highlighted when e1 shows)
  *   [Scandinavian 1422|e1]  same for callsigns
- *   ~Swiss~                 low-confidence word
+ *   ~Swiss~                 low-confidence word (shown, but uncertain)
+ *   ~?descend~              word not understood at all: shown as a ? box;
+ *                           "descend" is only used for timing and read-aloud
  *
  * Issue fields
  *   id, level ('info' | 'caution' | 'warning'), short (status text),
@@ -33,6 +35,8 @@
  *   escalate     {at, level, short, detail}: escalate if not resolved by then
  *                (seconds after this event starts)
  *   cs           ICAO callsigns to mark in the lists (default: this event's)
+ *   timeout      seconds until an unresolved issue fades to neutral
+ *                (default: info/caution 120 s, warnings never; see engine.js)
  */
 (window.AIR = window.AIR || {}).scenarios = [
   {
@@ -265,14 +269,15 @@
 
   {
     id: 'uncertain',
-    title: 'Uncertain words and blocked transmission',
+    title: 'Unclear words and blocked transmission',
     start: '15:20:05',
     description:
-      'Not every word comes through clearly. Low-confidence words are dimmed, and a blocked transmission is shown as blocked rather than as garbage text.',
+      'Not everything comes through clearly: bad radio, strong accents, stepped-on transmissions. Words the system is unsure of are shown in italics with a dotted blue underline, words it could not make out at all are shown as a ? box, and a blocked transmission is shown as blocked rather than as garbage text.',
     lookFor: [
-      '"Swiss 4GK" is dimmed (low confidence). The system suggests the matching flight on frequency as info only, not an alert.',
+      '"Swiss 4GK" is uncertain. The system suggests the matching flight on frequency (WZZ4GK) as info only.',
+      'KLM 1104 reads back on a bad radio: some words are uncertain and some not understood at all. The readback cannot be verified, so the clearance gets a blue ? instead of a ✓ (info, not an alert).',
+      'After "readability two, say again" the clear readback turns the ? into a ✓.',
       'The blocked transmission is flagged as a possibly missing readback.',
-      'Info items are blue and never counted as alerts.',
     ],
     events: [
       {
@@ -285,9 +290,21 @@
         }],
       },
       { id: 'c1', t: 6.5, type: 'TX', text: '[Wizz Air 4GK], Stockholm Control, identified' },
-      { id: 'c2', t: 12, type: 'TX', rb: true, text: '[Norwegian 7RK], descend {flight level 230}', sets: { cs: 'NAX7RK', cfl: 230 } },
+      { id: 'c4', t: 11, type: 'TX', rb: true, text: '[KLM 1104], descend {flight level 190}', sets: { cs: 'KLM1104', cfl: 190 } },
       {
-        id: 'b1', t: 16.5, type: 'RX', blocked: true, dur: 2.6,
+        id: 'r4', t: 16, type: 'RX', readbackOf: 'c4', text: '~?descend~ {flight level ~190~}, ~?KLM~ ~1104~',
+        issues: [{
+          id: 'i2', level: 'info', when: 'end', resolvedBy: 'r5', cs: ['KLM1104'],
+          short: 'RB unclear',
+          title: 'Readback could not be verified',
+          detail: 'Parts of the readback were not understood (poor signal). Best guess: FL190 from KLM1104, which would match, but with low confidence.',
+        }],
+      },
+      { id: 'c5', t: 22, type: 'TX', rb: true, text: '[KLM 1104], readability two, say again' },
+      { id: 'r5', t: 27, type: 'RX', readbackOf: ['c4', 'c5'], text: 'Descend {flight level 190}, [KLM 1104]' },
+      { id: 'c2', t: 33, type: 'TX', rb: true, text: '[Norwegian 7RK], descend {flight level 230}', sets: { cs: 'NAX7RK', cfl: 230 } },
+      {
+        id: 'b1', t: 37.5, type: 'RX', blocked: true, dur: 2.6,
         issues: [{
           id: 'e1', level: 'caution', resolvedBy: 'r3', cs: ['NAX7RK'],
           short: 'Blocked, readback?',
@@ -295,8 +312,8 @@
           detail: 'Two stations transmitted at the same time. The readback expected from NAX7RK (@{c2}) has not been received.',
         }],
       },
-      { id: 'c3', t: 21, type: 'TX', rb: true, text: 'Blocked. [Norwegian 7RK], I say again, descend {flight level 230}' },
-      { id: 'r3', t: 27.5, type: 'RX', readbackOf: ['c2', 'c3'], text: 'Descend {flight level 230}, [Norwegian 7RK]' },
+      { id: 'c3', t: 42, type: 'TX', rb: true, text: 'Blocked. [Norwegian 7RK], I say again, descend {flight level 230}' },
+      { id: 'r3', t: 48.5, type: 'RX', readbackOf: ['c2', 'c3'], text: 'Descend {flight level 230}, [Norwegian 7RK]' },
     ],
   },
 ];

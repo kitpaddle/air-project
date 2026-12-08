@@ -54,7 +54,7 @@
   };
 
   const isAlert = (s) => SEV[s.level] >= 2;
-  const isOpenAlert = (s) => !!s && s.visible && !s.resolved && isAlert(s);
+  const isOpenAlert = (s) => !!s && s.visible && !s.resolved && !s.expired && isAlert(s);
   const bySev = (a, b) => SEV[b.level] - SEV[a.level];
   const duration = () => E.duration(sc, opts);
 
@@ -168,7 +168,7 @@
   function spanClass(tk) {
     const c = [tk.kind];
     const s = tk.issue && states[tk.issue];
-    if (s && s.visible) c.push('iss', s.resolved ? 'res' : 'lvl-' + s.level);
+    if (s && s.visible) c.push('iss', s.resolved ? 'res' : s.expired ? 'exp' : 'lvl-' + s.level);
     return c.join(' ');
   }
 
@@ -187,24 +187,31 @@
         open = tk.span;
       } else if (tk.space) out += ' ';
       const w = esc(tk.text);
-      out += tk.lc ? `<span class="lc" data-tip="Low-confidence word">${w}</span>` : w;
+      if (tk.unk) out += `<span class="unk" data-tip="Not understood">?</span>${w}`;
+      else out += tk.lc ? `<span class="lc" data-tip="Uncertain word (low confidence)">${w}</span>` : w;
     });
     if (open) out += '</span>';
     return out;
   }
 
   function pill(s) {
-    const level = s.resolved ? s.issue.level : s.level;
-    const short = s.resolved ? s.issue.short : s.short;
-    const cls = 'pill ' + (s.resolved ? 'res' : 'lvl-' + level + (level === 'warning' ? ' esc' : ''));
-    const icon = s.resolved ? '✓' : ICON[level];
+    const settled = s.resolved || s.expired;
+    const level = settled ? s.issue.level : s.level;
+    const short = settled ? s.issue.short : s.short;
+    let cls = 'pill ';
+    if (s.resolved) cls += 'res';
+    else if (s.expired) cls += 'exp';
+    else cls += 'lvl-' + level + (level === 'warning' ? ' esc' : '');
+    const icon = s.resolved ? '✓' : s.expired ? '–' : ICON[level];
     return `<span class="${cls}" data-issue="${esc(s.id)}"><b>${icon}</b>${esc(short)}</span>`;
   }
+
+  const isLive = (s) => !s.resolved && !s.expired;
 
   function statusHtml(ev, done, shown) {
     const own = ev.issues.map((is) => states[is.id]).filter((s) => s.visible);
 
-    const ownOpen = own.filter((s) => !s.resolved && isAlert(s)).sort(bySev);
+    const ownOpen = own.filter((s) => isLive(s) && isAlert(s)).sort(bySev);
     if (ownOpen.length) {
       return pill(ownOpen[0]) + (ownOpen.length > 1 ? `<span class="more">+${ownOpen.length - 1}</span>` : '');
     }
@@ -213,19 +220,29 @@
     const viaWords = ev.tokens.slice(0, shown).map((t) => t.issue).filter((id) => id && ev.linked.includes(id));
     const linkedIds = viaWords.concat(...ev.readbacks.map((id) => sc.byId[id].issues.map((x) => x.id)));
     const linked = linkedIds.map((id) => states[id]).filter((s) => s && s.visible && SEV[s.issue.level] >= 2);
-    const linkedOpen = linked.filter((s) => !s.resolved).sort(bySev);
+    const linkedOpen = linked.filter(isLive).sort(bySev);
     if (linkedOpen.length) {
       const s = linkedOpen[0];
       return `<span class="ldot lvl-${s.level}" data-issue="${esc(s.id)}">●</span>`;
     }
 
-    const info = own.filter((s) => !s.resolved && s.level === 'info');
+    const info = own.filter((s) => isLive(s) && s.level === 'info');
     if (info.length) return pill(info[0]);
 
-    const ownDone = own.filter((s) => s.resolved && SEV[s.issue.level] >= 2);
+    // corrected or timed out: stays as a quiet record on the line
+    const ownDone = own.filter((s) => !isLive(s) && SEV[s.issue.level] >= 2);
     if (ownDone.length) return pill(ownDone[ownDone.length - 1]);
 
-    if (linked.length) return `<span class="ldot res" data-issue="${esc(linked[0].id)}">✓</span>`;
+    const linkedFixed = linked.filter((s) => s.resolved);
+    if (linkedFixed.length) return `<span class="ldot res" data-issue="${esc(linkedFixed[0].id)}">✓</span>`;
+    if (linked.length) return ''; // linked item timed out: nothing to say
+
+    // readback heard but could not be verified (unclear words): "?" instead of ✓
+    const unverified = ev.readbacks
+      .map((id) => sc.byId[id].issues.map((is) => states[is.id]))
+      .reduce((a, b) => a.concat(b), [])
+      .filter((s) => s.visible && isLive(s) && s.level === 'info');
+    if (unverified.length) return `<span class="rbq" data-issue="${esc(unverified[0].id)}">?</span>`;
 
     if (ev.rb && done) {
       const answered = ev.readbacks.some((id) => T >= E.completeTime(sc.byId[id], opts) + 0.35);
@@ -371,16 +388,23 @@
     if (tip.text) return esc(tip.text);
     const s = states[tip.issue];
     const is = s.issue;
-    const lv = s.resolved ? 'res' : 'lvl-' + s.level;
-    const label = s.resolved ? 'CORRECTED' : LEVEL_NAME[s.level];
+    const lv = s.resolved ? 'res' : s.expired ? 'exp' : 'lvl-' + s.level;
+    const label = s.resolved ? 'CORRECTED' : s.expired ? 'TIMED OUT' : LEVEL_NAME[s.level];
     let h = `<div class="tt"><span class="lv ${lv}">${label}</span>${esc(is.title)}</div><p>${esc(is.detail)}</p>`;
     if (s.escalated && is.escalate.detail) h += `<p>${esc(is.escalate.detail)}</p>`;
     let meta = '';
+    const mins = (x) => (x % 60 ? `${x} s` : `${x / 60} min`);
     if (s.resolved) {
       const r = sc.byId[is.resolvedBy];
       meta = `Resolved by ${r.type} ${r.clock}`;
-    } else if (isAlert(s)) {
-      meta = is.resolvedBy ? 'Clears itself when the correction is heard on frequency.' : '';
+    } else if (s.expired) {
+      meta = `Not resolved within ${mins(Math.round(s.times.expire - s.times.appear))}, so it faded to neutral.`;
+    } else {
+      const parts = [];
+      if (is.resolvedBy) parts.push('Clears itself when the correction is heard on frequency.');
+      if (isFinite(s.times.expire)) parts.push(`Otherwise fades after ${mins(Math.round(s.times.expire - s.times.appear))}.`);
+      else if (s.level === 'warning') parts.push('Warnings do not time out.');
+      meta = parts.join(' ');
     }
     if (meta) h += `<div class="meta">${esc(meta)}</div>`;
     return h;

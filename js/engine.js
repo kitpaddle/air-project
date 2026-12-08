@@ -15,11 +15,15 @@
     X: 'x-ray', Y: 'yankee', Z: 'zulu',
   };
   const SEV = { info: 1, caution: 2, warning: 3 };
+  // Unresolved issues fade to neutral after this many seconds; warnings never do.
+  // (Owner's provisional rule 2026-12-08: cautions after 2 min, to be revisited.)
+  const TIMEOUT = { info: 120, caution: 120 };
 
   /* ---------- text ---------- */
 
   function stripMarkup(text) {
     return String(text || '')
+      .replace(/~\?([^~]*)~/g, '$1') // not understood: keep what was actually said (for speech)
       .replace(/\|[^\]}]*(?=[\]}])/g, '')
       .replace(/[[\]{}~]/g, '');
   }
@@ -69,9 +73,19 @@
         if (/^\s/.test(part)) { pendingSpace = true; continue; }
         let text = part;
         let lc = false;
+        let unk = false;
+        let say = '';
         const lm = /^~([^~]+)~(.*)$/.exec(part);
-        if (lm) { text = lm[1] + lm[2]; lc = true; }
-        tokens.push({ text, lc, kind, issue, span: key, space: pendingSpace && tokens.length > 0 });
+        if (lm && lm[1][0] === '?') {
+          // ~?word~ : said but not understood at all; "word" is only used for timing/speech
+          unk = true;
+          say = lm[1].slice(1);
+          text = lm[2];
+        } else if (lm) {
+          text = lm[1] + lm[2];
+          lc = true;
+        }
+        tokens.push({ text, lc, unk, say, kind, issue, span: key, space: pendingSpace && tokens.length > 0 });
         pendingSpace = false;
       }
     }
@@ -109,7 +123,10 @@
       ev.tokens = parsed.tokens;
       ev.spans = parsed.spans;
       let total = 0;
-      ev.tokens.forEach((tk) => { tk.sw = spokenCount(tk.text); total += tk.sw; });
+      ev.tokens.forEach((tk) => {
+        tk.sw = tk.unk ? Math.max(1, spokenCount(tk.say)) : spokenCount(tk.text);
+        total += tk.sw;
+      });
       ev.spoken = total;
       ev.dur = e.dur || +(0.35 + 0.31 * Math.max(total, 1)).toFixed(2);
       let cum = 0;
@@ -202,11 +219,15 @@
     const resolver = is.resolvedBy && sc.byId[is.resolvedBy];
     const resolve = resolver ? completeTime(resolver, o) + 0.3 : Infinity;
     const escalate = is.escalate ? ev.t + is.escalate.at : Infinity;
-    return { appear, resolve, escalate };
+    const timeout = is.timeout !== undefined ? is.timeout : TIMEOUT[is.level];
+    let expire = timeout ? appear + timeout : Infinity;
+    const toWarning = is.escalate && (is.escalate.level || 'warning') === 'warning';
+    if (expire >= resolve || (toWarning && escalate < resolve && escalate <= expire)) expire = Infinity;
+    return { appear, resolve, escalate, expire };
   }
 
   // The ATCO is not expected to interact with the panel: an issue only changes
-  // state by time (escalation) or by what is said on frequency (resolution).
+  // state by time (escalation, time-out) or by what is said on frequency (resolution).
   function issueState(sc, is, T, o) {
     const tm = issueTimes(sc, is, o);
     const st = {
@@ -215,6 +236,7 @@
       times: tm,
       visible: T >= tm.appear,
       resolved: T >= tm.resolve,
+      expired: T >= tm.expire,
       escalated: false,
       level: is.level,
       short: is.short,
@@ -232,7 +254,7 @@
     sc.events.forEach((ev) => { end = Math.max(end, completeTime(ev, o)); });
     Object.values(sc.issues).forEach((is) => {
       const tm = issueTimes(sc, is, o);
-      [tm.appear, tm.resolve, tm.escalate].forEach((x) => { if (isFinite(x)) end = Math.max(end, x); });
+      [tm.appear, tm.resolve, tm.escalate, tm.expire].forEach((x) => { if (isFinite(x)) end = Math.max(end, x); });
     });
     return end + 3;
   }
@@ -246,6 +268,7 @@
       out.push(tm.appear);
       if (isFinite(tm.resolve)) out.push(tm.resolve);
       if (isFinite(tm.escalate) && tm.escalate < tm.resolve) out.push(tm.escalate);
+      if (isFinite(tm.expire)) out.push(tm.expire);
     });
     const uniq = Array.from(new Set(out.map((x) => Math.round(x * 100) / 100 + 0.001)));
     return uniq.sort((a, b) => a - b);
@@ -275,7 +298,7 @@
   }
 
   AIR.engine = {
-    SEV, stripMarkup, toSpeech, spokenCount, parseText, parseClock, fmtClock, prepare,
+    SEV, TIMEOUT, stripMarkup, toSpeech, spokenCount, parseText, parseClock, fmtClock, prepare,
     completeTime, tokenTime, visibleCount, issueTimes, issueState, duration, stepTargets, trafficAt,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
