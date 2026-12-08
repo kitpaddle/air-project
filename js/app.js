@@ -13,16 +13,22 @@
   const ICON = { info: 'i', caution: '▲', warning: '◆' };
   const LEVEL_NAME = { info: 'INFO', caution: 'CAUTION', warning: 'WARNING' };
 
-  /* ---------- options ---------- */
+  /* ---------- settings ---------- */
 
-  const STORE = 'air-project:options';
-  const DEFAULTS = { mode: 'word', latency: 1, rows: 4, newest: 'bottom', pin: true, fade: true, marks: false, voice: false, speed: 1 };
-  const opts = Object.assign({}, DEFAULTS, readStore());
+  // Display behaviour is fixed: words stream in 1.5 s behind the speech,
+  // 4 rows by default, 10 rows when HIST is open, newest line at the bottom.
+  const DISPLAY = { mode: 'word', latency: 1.5, rows: 4, histRows: 10 };
+  const STORE = 'air-project:prefs';
+  const saved = readStore();
+  const opts = Object.assign({}, DISPLAY, {
+    voice: saved.voice === true,
+    speed: [0.5, 1, 2].includes(saved.speed) ? saved.speed : 1,
+  });
   function readStore() {
     try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; }
   }
   function saveStore() {
-    try { localStorage.setItem(STORE, JSON.stringify(opts)); } catch (e) { /* storage unavailable */ }
+    try { localStorage.setItem(STORE, JSON.stringify({ voice: opts.voice, speed: opts.speed })); } catch (e) { /* storage unavailable */ }
   }
 
   /* ---------- state ---------- */
@@ -33,7 +39,7 @@
   let playing = false;
   let lastNow = null;
   let expanded = false;
-  let scrollToNewest = false;
+  let instant = true; // next transcript update without enter/leave animation
   let hoverEv = null;
   let acks = {};
   let scrubbing = false;
@@ -44,6 +50,7 @@
     body: $('#t-body'), badge: $('#t-badge'), expand: $('#t-expand'), activity: $('#t-activity'),
     traffic: $('#traffic-rows'), transfer: $('#transfer-rows'), scrub: $('#scrub'), ticks: $('#ticks'),
     elapsed: $('#elapsed'), clock: $('#screen-clock'), play: $('#btn-play'), tip: $('#tip'), speed: $('#speed'),
+    voice: $('#btn-voice'),
   };
 
   const isAlert = (s) => SEV[s.level] >= 2;
@@ -58,18 +65,25 @@
     }
   }
 
-  // Keyed update so lines keep their DOM node (and CSS transitions) between frames
-  function reconcile(container, nodes) {
+  // Keyed update so lines keep their DOM node (and CSS transitions) between frames.
+  // Lines that drop out fade and collapse instead of disappearing; new lines fade in.
+  function reconcile(container, nodes, noAnim) {
+    const keep = new Set(nodes.map((n) => n.key));
     const old = new Map();
     Array.from(container.children).forEach((c) => old.set(c.dataset.key, c));
     let ref = container.firstChild;
     nodes.forEach((n) => {
+      while (ref && !keep.has(ref.dataset.key)) ref = ref.nextSibling; // leave departing lines where they are
       let node = old.get(n.key);
-      if (node) old.delete(n.key);
-      else {
+      let fresh = false;
+      if (node) {
+        old.delete(n.key);
+        if (node._leaving) stayLine(node);
+      } else {
         node = document.createElement('div');
         node.dataset.key = n.key;
         if (n.ev) node.dataset.ev = n.ev;
+        fresh = !noAnim;
       }
       if (node.className !== n.cls) node.className = n.cls;
       if (node._html !== n.html) {
@@ -78,8 +92,26 @@
       }
       if (node === ref) ref = ref.nextSibling;
       else container.insertBefore(node, ref);
+      if (fresh && node.animate) node.animate([{ opacity: 0 }], { duration: 350, easing: 'ease-out' });
     });
-    old.forEach((node) => node.remove());
+    old.forEach((node) => (noAnim ? node.remove() : leaveLine(node)));
+  }
+
+  function leaveLine(node) {
+    if (node._leaving) return;
+    node._leaving = true;
+    node.style.height = node.offsetHeight + 'px';
+    node.style.minHeight = '0px';
+    void node.offsetHeight; // start the collapse from the current height
+    node.classList.add('leaving');
+    node._timer = setTimeout(() => node.remove(), 500);
+  }
+
+  function stayLine(node) {
+    clearTimeout(node._timer);
+    node._leaving = false;
+    node.style.height = '';
+    node.style.minHeight = '';
   }
 
   /* ---------- scenario ---------- */
@@ -97,6 +129,7 @@
     acks = {};
     playing = false;
     hoverEv = null;
+    instant = true;
     stopAudio();
     updatePlay();
     $('#sc-title').textContent = sc.title;
@@ -126,7 +159,7 @@
 
   /* ---------- transcript ---------- */
 
-  function needsPin(ev) {
+  function hasOpenAlert(ev) {
     return ev.issues.some((is) => {
       const s = states[is.id];
       return isOpenAlert(s) && !s.acked;
@@ -221,8 +254,7 @@
     }
     const cls = ['tline', 't-' + ev.type.toLowerCase()];
     if (!done) cls.push('live');
-    if (it.pinned) cls.push('pinned');
-    if (opts.fade && !expanded && it.rank && !needsPin(ev)) cls.push('age' + Math.min(it.rank, 3));
+    if (it.rank && !hasOpenAlert(ev)) cls.push('age' + Math.min(it.rank, 6));
     if (hoverEv === ev.id) cls.push('hover');
     else if (hoverEv && ev.rel.includes(hoverEv)) cls.push('rel');
     const html =
@@ -234,35 +266,23 @@
   }
 
   function renderTranscript() {
+    // newest at the bottom; empty rows keep the panel at a fixed size
     const started = sc.events.filter((ev) => T >= ev.t);
+    const n = expanded ? opts.histRows : opts.rows;
+    const recent = started.slice(-n);
     const items = [];
-    if (expanded) {
-      started.forEach((ev) => items.push({ ev, rank: 0 }));
-    } else {
-      const n = opts.rows;
-      const recent = started.slice(-n);
-      const older = started.slice(0, started.length - recent.length);
-      const pinned = opts.pin ? older.filter(needsPin) : [];
-      for (let i = recent.length; i < n; i++) items.push({ key: 'f' + i, filler: true });
-      pinned.forEach((ev) => items.push({ ev, pinned: true }));
-      if (pinned.length) items.push({ key: 'sep', sep: true });
-      recent.forEach((ev, i) => items.push({ ev, rank: recent.length - 1 - i }));
-    }
-    if (opts.newest === 'top') items.reverse();
+    for (let i = recent.length; i < n; i++) items.push({ key: 'f' + i, filler: true });
+    recent.forEach((ev, i) => items.push({ ev, rank: recent.length - 1 - i }));
 
-    const nodes = items.map((it) => {
-      if (it.filler) return { key: it.key, cls: 'tline filler', html: '' };
-      if (it.sep) return { key: 'sep', cls: 'tsep', html: '' };
-      return lineNode(it);
-    });
+    const nodes = items.map((it) => (it.filler ? { key: it.key, cls: 'tline filler', html: '' } : lineNode(it)));
 
     const b = el.body;
-    const atNewest = opts.newest === 'top' ? b.scrollTop < 8 : b.scrollHeight - b.scrollTop - b.clientHeight < 8;
-    const bodyCls = 'tbody' + (expanded ? ' expanded' : '') + (opts.marks ? ' marks' : '');
-    if (b.className !== bodyCls) b.className = bodyCls;
-    reconcile(b, nodes);
-    if (expanded && (atNewest || scrollToNewest)) b.scrollTop = opts.newest === 'top' ? 0 : b.scrollHeight;
-    scrollToNewest = false;
+    reconcile(b, nodes, instant);
+    instant = false;
+    // the panel is as tall as its current rows; departing lines slide out over the top edge
+    let h = 0;
+    for (const c of b.children) if (!c._leaving) h += c.offsetHeight;
+    if (b.style.height !== h + 'px') b.style.height = h + 'px';
 
     // header: open-item counter and live activity
     const open = Object.values(states).filter((s) => isOpenAlert(s) && !s.acked);
@@ -499,22 +519,19 @@
     return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   }
 
-  /* ---------- options UI ---------- */
+  /* ---------- voice & speed ---------- */
 
-  function syncOptions() {
-    document.querySelectorAll('.seg[data-opt]').forEach((seg) => {
-      seg.querySelectorAll('button').forEach((b) => b.classList.toggle('on', String(opts[seg.dataset.opt]) === b.dataset.v));
-    });
-    document.querySelectorAll('input[type=checkbox][data-opt]').forEach((cb) => { cb.checked = !!opts[cb.dataset.opt]; });
+  function syncPrefs() {
+    el.voice.setAttribute('aria-pressed', String(opts.voice));
+    $('#voice-label').textContent = opts.voice ? 'Voice on' : 'Voice off';
     el.speed.value = String(opts.speed);
   }
 
-  function optionsChanged() {
+  function toggleVoice() {
+    opts.voice = !opts.voice;
+    if (!opts.voice) stopAudio();
     saveStore();
-    syncOptions();
-    renderTicks();
-    T = Math.min(T, duration());
-    render();
+    syncPrefs();
   }
 
   /* ---------- main loop ---------- */
@@ -568,13 +585,14 @@
     $('#btn-restart').addEventListener('click', restart);
     $('#btn-fwd').addEventListener('click', () => step(1));
     $('#btn-back').addEventListener('click', () => step(-1));
-    el.speed.addEventListener('change', () => { opts.speed = Number(el.speed.value); optionsChanged(); });
+    el.speed.addEventListener('change', () => { opts.speed = Number(el.speed.value); saveStore(); });
+    el.voice.addEventListener('click', toggleVoice);
 
     el.scrub.addEventListener('pointerdown', () => { scrubbing = true; stopAudio(); });
     window.addEventListener('pointerup', () => { scrubbing = false; });
     el.scrub.addEventListener('input', () => { T = Number(el.scrub.value) / 10; stopAudio(); });
 
-    const toggleExpand = () => { expanded = !expanded; scrollToNewest = true; };
+    const toggleExpand = () => { expanded = !expanded; };
     el.expand.addEventListener('click', toggleExpand);
     el.badge.addEventListener('click', toggleExpand);
 
@@ -594,23 +612,6 @@
       render();
     });
 
-    document.querySelectorAll('.seg[data-opt]').forEach((seg) => {
-      seg.addEventListener('click', (e) => {
-        const b = e.target.closest('button[data-v]');
-        if (!b) return;
-        const k = seg.dataset.opt;
-        opts[k] = typeof DEFAULTS[k] === 'number' ? Number(b.dataset.v) : b.dataset.v;
-        optionsChanged();
-      });
-    });
-    document.querySelectorAll('input[type=checkbox][data-opt]').forEach((cb) => {
-      cb.addEventListener('change', () => {
-        opts[cb.dataset.opt] = cb.checked;
-        if (cb.dataset.opt === 'voice' && !cb.checked) stopAudio();
-        optionsChanged();
-      });
-    });
-
     // keep Space for play/pause instead of re-clicking the last button
     document.addEventListener('click', (e) => {
       const b = e.target.closest('button');
@@ -625,6 +626,7 @@
       else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
       else if (e.key === 'r' || e.key === 'R') restart();
       else if (e.key === 'e' || e.key === 'E') toggleExpand();
+      else if (e.key === 'v' || e.key === 'V') toggleVoice();
     });
 
     if ('speechSynthesis' in window) {
@@ -632,7 +634,7 @@
       speechSynthesis.addEventListener('voiceschanged', loadVoices);
     }
 
-    syncOptions();
+    syncPrefs();
     const h = parseHash();
     loadScenario(h.id, h.at);
     requestAnimationFrame(frame);

@@ -1,0 +1,9 @@
+{
+  "name": "air-project",
+  "private": true,
+  "description": "Interactive mockup: live R/T transcript & readback-error gadget for ATCOs",
+  "scripts": {
+    "start": "node tools/serve.js",
+    "validate": "node tools/validate.js"
+  }
+}

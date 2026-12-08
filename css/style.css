@@ -63,6 +63,10 @@ select {
 }
 .transport button:hover { border-color: #46505b; color: var(--text); }
 .transport button.primary { background: var(--sel); border-color: var(--sel-border); color: #fff; min-width: 46px; }
+.transport .toggle { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--muted); }
+.transport .toggle svg { flex: none; }
+.transport .toggle[aria-pressed="true"] { background: var(--sel); border-color: var(--sel-border); color: #e9eff6; }
+.toggle[aria-pressed="true"] .mute, .toggle[aria-pressed="false"] .waves { display: none; }
 .elapsed { color: var(--muted); font-size: 13px; min-width: 96px; text-align: right; }
 
 .scrub { position: relative; flex: 1; height: 32px; margin: 0 6px; }
@@ -152,25 +156,35 @@ select {
 
 /* ---------- transcript ---------- */
 
-.tbody { font-size: 15px; }
-.tbody.expanded { max-height: 430px; overflow-y: auto; }
+/* Rows stack from the bottom; the body height is set from the current rows in JS,
+   so a departing line slides out over the top edge while it collapses. */
+.tbody {
+  display: flex; flex-direction: column; justify-content: flex-end;
+  overflow: hidden; font-size: 15px; transition: height .35s ease;
+}
 .tline {
+  flex: none;
   display: grid; grid-template-columns: 30px 72px minmax(0, 1fr) auto; column-gap: 10px;
   align-items: baseline; min-height: 35px; padding: 6px 12px 6px 9px;
   border-bottom: 1px solid rgba(255, 255, 255, .045); border-left: 3px solid transparent;
-  transition: opacity .5s, background-color .15s;
+  transition: opacity .6s, background-color .15s;
 }
 .tline:last-child { border-bottom-color: transparent; }
-.tline.filler { min-height: 35px; }
 .tline.live.t-tx { border-left-color: var(--tx); }
 .tline.live.t-rx { border-left-color: var(--rx); }
 .tline.live.t-ph { border-left-color: var(--ph); }
 .tline.age1 { opacity: .8; }
 .tline.age2 { opacity: .64; }
 .tline.age3 { opacity: .52; }
+.tline.age4 { opacity: .46; }
+.tline.age5 { opacity: .42; }
+.tline.age6 { opacity: .38; }
 .tline.hover, .tline.rel { background: rgba(141, 180, 226, .08); opacity: 1; }
-.tline.pinned { background: rgba(0, 0, 0, .16); }
-.tsep { border-top: 1px dashed var(--g-rule); }
+.tline.leaving {
+  height: 0 !important; padding-top: 0; padding-bottom: 0; opacity: 0;
+  border-bottom-color: transparent; overflow: hidden; pointer-events: none;
+  transition: height .45s ease, padding .45s ease, opacity .3s ease;
+}
 
 .ttype { font: 700 12px var(--mono); letter-spacing: .04em; }
 .ttype.tx { color: var(--tx); }
@@ -181,7 +195,6 @@ select {
 .tstat { justify-self: end; display: flex; gap: 6px; align-items: center; min-width: 16px; }
 
 .ttext .cs { color: var(--g-cs); font-weight: 600; }
-.tbody.marks .el { border-bottom: 1px solid rgba(195, 201, 208, .38); }
 .iss { text-decoration-line: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .iss.lvl-caution { color: var(--caution); text-decoration-color: var(--caution); }
 .iss.lvl-warning { color: var(--warning); text-decoration-color: var(--warning); }
@@ -260,16 +273,6 @@ select {
 .card p { margin: 0 0 14px; color: var(--soft); }
 .card ul { margin: 0; padding-left: 18px; }
 .card li { margin: 5px 0; color: var(--soft); }
-.opt { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0; color: var(--soft); }
-.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; flex-shrink: 0; }
-.seg button {
-  background: transparent; border: 0; padding: 4px 10px; cursor: pointer; color: var(--muted); font-size: 13px;
-}
-.seg button + button { border-left: 1px solid var(--rule); }
-.seg button:hover { color: var(--text); }
-.seg button.on { background: var(--sel); color: #e9eff6; }
-.chk { display: flex; gap: 9px; align-items: flex-start; margin: 7px 0; color: var(--soft); cursor: pointer; }
-.chk input { margin: 3px 0 0; accent-color: #6f9fd6; }
 .legend {
   display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center;
   background: var(--g-bg); border: 1px solid var(--g-rule); border-radius: 4px;

@@ -21,7 +21,7 @@ const warn = (s, m) => { warnings++; console.log(`  warning [${s}] ${m}`); };
 
 const LEVELS = ['info', 'caution', 'warning'];
 const FIELDS = ['cfl', 'xfl', 'star', 'transferred'];
-const o = { mode: 'word', latency: 1 };
+const o = { mode: 'word', latency: 1.5 }; // same as DISPLAY in js/app.js
 const scIds = new Set();
 
 for (const raw of scenarios) {

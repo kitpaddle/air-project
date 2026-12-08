@@ -17,13 +17,17 @@ information should be presented to the ATCO.
 - Hover a line to see which lines belong together (clearance ↔ readback ↔ correction).
   Hover a highlight or status label for details.
 - Click a caution/warning label to acknowledge it.
-- Display options (right panel) are for comparing designs: word-by-word vs. whole transmission,
-  delay, 3 or 4 rows, newest line at top or bottom, fading, pinning, read-aloud.
+- **Voice** (next to the playback buttons, or **V**) reads the transmissions aloud with the browser's
+  speech synthesis.
 - Link straight to a moment: `index.html#wrong-level@20` opens that scenario paused at 20 s.
 
 ## Design principles so far
 
-- One line per transmission: `TX`/`RX`/`PH`, start time `HH:MM:SS`, text streaming in word by word.
+- The transcript panel sits below the other gadgets on the secondary screen. It shows the last
+  **4** transmissions, newest at the bottom. Older lines dim, and the oldest fades out as a new one
+  arrives. **HIST** grows the panel to the last **10**.
+- One line per transmission: `TX`/`RX`/`PH`, start time `HH:MM:SS`, then the text streaming in word
+  by word about **1.5 s** behind the speech.
 - Calm by default: no colour unless something is wrong. Three levels: **info** (blue, never an alert),
   **caution** (amber), **warning** (red, rare: wrong aircraft, uncorrected wrong readback).
 - The error is marked on the words themselves, and the status label sits at the end of the line.
@@ -41,6 +45,7 @@ information should be presented to the ATCO.
 | `js/engine.js` | Timing, parsing and issue logic (no DOM) |
 | `js/app.js` | Rendering and controls |
 | `tools/validate.js` | Checks scenario data: `node tools/validate.js` |
+| `tools/serve.js` | Local preview server with auto-reload: `node tools/serve.js` |
 
 ## Adding a scenario
 
@@ -50,14 +55,16 @@ words to an issue, `~word~` for low confidence.
 
 ## Running locally
 
-No build step. Open `index.html` in a browser, or serve the folder (`python -m http.server`).
+No build step. Run `node tools/serve.js` (or `npm start`) and open http://localhost:8080/. The page
+reloads by itself whenever a file in the project is saved. Opening `index.html` directly also works,
+without the auto-reload.
+
 Deployed with GitHub Pages from the `main` branch root.
 
 ## Open questions for the team
 
-- Word by word or whole transmission? (Try both with the toggle.)
 - How long should corrected items stay visible before fading to normal?
 - Should acknowledging stop the escalation, or only silence it?
-- Pin open items when they scroll out of the last 3–4 lines, or rely on the open-items counter?
+- An open item can scroll out of the 4 rows; is the open-items counter in the header enough?
 - Should the gadget also mark flights on the radar label, or only in the lists?
 - Is there a place for sound at all (for example only for warnings)?

@@ -29,6 +29,14 @@
       <option value="1">1×</option>
       <option value="2">2×</option>
     </select>
+    <button type="button" id="btn-voice" class="toggle" aria-pressed="false" title="Read transmissions aloud (V)">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+        <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/>
+        <path class="waves" d="M16 8.5a4.5 4.5 0 0 1 0 7M18.5 6a8 8 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        <path class="mute" d="M16.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+      <span id="voice-label">Voice off</span>
+    </button>
     <div class="scrub">
       <div class="ticks" id="ticks"></div>
       <input type="range" id="scrub" min="0" max="100" step="1" value="0" aria-label="Scenario time">
@@ -45,18 +53,6 @@
           <span id="screen-clock">--:--:--</span>
         </div>
         <div class="gadgets">
-          <section class="gadget g-transcript">
-            <header class="ghead">
-              <span class="gtitle">R/T TRANSCRIPT</span>
-              <span class="gmeta" id="t-freq"></span>
-              <span class="activity" id="t-activity"></span>
-              <span class="spacer"></span>
-              <button type="button" class="badge" id="t-badge" hidden></button>
-              <button type="button" class="gbtn" id="t-expand" title="Show history (E)">HIST</button>
-            </header>
-            <div class="tbody" id="t-body"></div>
-          </section>
-
           <section class="gadget">
             <header class="ghead"><span class="gtitle">SECTOR TRAFFIC</span></header>
             <table class="gtable">
@@ -81,6 +77,18 @@
             </table>
             <div class="metar" id="metar"></div>
           </section>
+
+          <section class="gadget g-transcript">
+            <header class="ghead">
+              <span class="gtitle">R/T TRANSCRIPT</span>
+              <span class="gmeta" id="t-freq"></span>
+              <span class="activity" id="t-activity"></span>
+              <span class="spacer"></span>
+              <button type="button" class="badge" id="t-badge" title="Show history" hidden></button>
+              <button type="button" class="gbtn" id="t-expand" title="Show last 10 transmissions (E)">HIST</button>
+            </header>
+            <div class="tbody" id="t-body"></div>
+          </section>
         </div>
       </div>
       <p class="disclaimer">Mockup for discussion. Scenarios are scripted and all flight, frequency and route data is fictitious.</p>
@@ -92,43 +100,6 @@
         <p id="sc-desc"></p>
         <h3>What to look for</h3>
         <ul id="sc-look"></ul>
-      </section>
-
-      <section class="card">
-        <h3>Display options</h3>
-        <div class="opt">
-          <span>Text appears</span>
-          <div class="seg" data-opt="mode">
-            <button type="button" data-v="word">Word by word</button>
-            <button type="button" data-v="tx">Whole transmission</button>
-          </div>
-        </div>
-        <div class="opt">
-          <span>Delay behind speech</span>
-          <div class="seg" data-opt="latency">
-            <button type="button" data-v="0.5">0.5 s</button>
-            <button type="button" data-v="1">1 s</button>
-            <button type="button" data-v="2">2 s</button>
-          </div>
-        </div>
-        <div class="opt">
-          <span>Rows</span>
-          <div class="seg" data-opt="rows">
-            <button type="button" data-v="3">3</button>
-            <button type="button" data-v="4">4</button>
-          </div>
-        </div>
-        <div class="opt">
-          <span>Newest line</span>
-          <div class="seg" data-opt="newest">
-            <button type="button" data-v="bottom">Bottom</button>
-            <button type="button" data-v="top">Top</button>
-          </div>
-        </div>
-        <label class="chk"><input type="checkbox" data-opt="pin"> Keep open items visible when they scroll away</label>
-        <label class="chk"><input type="checkbox" data-opt="fade"> Fade older lines</label>
-        <label class="chk"><input type="checkbox" data-opt="marks"> Underline recognised items</label>
-        <label class="chk"><input type="checkbox" data-opt="voice"> Read transmissions aloud</label>
       </section>
 
       <section class="card">
@@ -148,7 +119,7 @@
           <span class="lc">word</span><span>low-confidence word</span>
           <span class="sim">≈</span><span>similar callsign on frequency</span>
         </div>
-        <p class="keys">Space play/pause · ← → step · R restart · E history · hover a line to see what it belongs to</p>
+        <p class="keys">Space play/pause · ← → step · R restart · E history · V voice · hover a line to see what it belongs to</p>
       </section>
     </aside>
   </main>
