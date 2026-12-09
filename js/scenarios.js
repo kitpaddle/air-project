@@ -81,6 +81,7 @@
       ],
       open: [
         'Show ✓ for a correct readback, or keep "all OK" invisible?',
+        'Should the callsign in the flight\'s radar label be highlighted for a few seconds when it is mentioned on frequency?',
       ],
     },
     events: [
