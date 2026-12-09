@@ -6,6 +6,7 @@
 (window.AIR = window.AIR || {}).context = {
   unit: 'STOCKHOLM ACC',
   sector: 'SECTOR 4',
+  sectorCode: 'S4', // how our own sector is labelled in the phone transcript
   station: 'Stockholm Control',
   freq: '125.050',
 

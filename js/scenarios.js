@@ -3,13 +3,17 @@
  *
  * Event fields
  *   t          seconds from scenario start when the transmission starts
- *   type       'TX' (controller), 'RX' (pilot) or 'PH' (phone)
+ *   type       'TX' (controller), 'RX' (pilot) or 'PH' (phone; shown in the
+ *              separate phone transcript window)
+ *   who        PH only: who is speaking, e.g. 'APP', 'S7', or 'S4' (us)
  *   text       what is said, with light markup (see below)
  *   id         needed if other events/issues refer to this one
  *   rb         true = this is a clearance that expects a readback
  *   readbackOf id (or [ids]) of the clearance this transmission reads back
- *   sets       {cs, field: value} or an array of them; applied to the traffic
- *              lists when the transmission has been transcribed
+ *   sets       {cs, field: value} or an array of them: what the controller
+ *              enters in the flight's label (system data, simulated), applied
+ *              when the transmission ends. The system does NOT fill the lists
+ *              from speech; it compares what was said with what was entered.
  *              (fields: cfl, xfl, star, transferred)
  *   issues     problems detected in this transmission (see below)
  *   blocked    true = blocked/garbled transmission (no text), give dur
@@ -35,6 +39,10 @@
  *   escalate     {at, level, short, detail}: escalate if not resolved by then
  *                (seconds after this event starts)
  *   cs           ICAO callsigns to mark in the lists (default: this event's)
+ *
+ * Scenario notes (optional): the design discussion for the scenario, shown in
+ * the right column under "Design notes": {purpose, helps[], pros[], cons[],
+ * decisions[], open[]}
  *   timeout      seconds until an unresolved issue fades to neutral
  *                (default: info/caution 120 s, warnings never; see engine.js)
  */
@@ -46,11 +54,41 @@
     description:
       'A calm minute on the sector. Every clearance is read back correctly, so the transcript stays quiet: no colour, only a small tick when a readback matches.',
     lookFor: [
-      'One line per transmission: RX (pilot), TX (you), PH (phone).',
-      'Words stream in about a second behind the speech.',
+      'One line per transmission: RX (pilot), TX (you). Phone calls go to their own window.',
+      'Words stream in about 1.5 s behind the speech.',
       'A clearance shows ○ while waiting for the readback and a dim ✓ once it matches.',
-      'The traffic lists pick up CFL and XFL from what was said, including the phone call.',
+      'CFL/XFL in the traffic list are what you enter in the label (simulated). The system compares them with what was said; here they match.',
     ],
+    notes: {
+      purpose:
+        'The baseline: what the panel looks like most of the time. A tool like this only works if it is almost invisible when all is well. If it draws attention in normal operations, controllers learn to ignore it and then miss the moments that matter.',
+      helps: [
+        'Callsigns are the only bright text; everything else is neutral grey.',
+        'Only small "live" cues: a thin bar on the line being received, a cursor where words appear, and ● RX/TX in the panel header.',
+        '○ = waiting for the readback, dim ✓ = read back correctly. The loop is visible without reading the text.',
+        'Older lines dim, and the oldest fades out as a new one arrives.',
+        'The flight being talked about is highlighted in the traffic list.',
+        'Phone calls have their own transcript window: context, without taking rows from the R/T panel.',
+      ],
+      pros: [
+        'No amber or red at all in this scenario.',
+        '✓ confirms a closed readback loop at a glance.',
+        'Shows the core idea: the system understands the transmissions, not just transcribes them.',
+      ],
+      cons: [
+        'Movement pulls the eye: streaming text, the blinking cursor and list highlights are all motion in the controller\'s peripheral vision next to the radar. The panel could be quieter still.',
+        '○/✓ on every clearance adds many small symbols. Showing nothing when all is well is calmer, but then "checked and OK" looks like "not checked" (e.g. system down). A status indicator in the header could cover that.',
+        '4 rows is only 15–30 s of history when it is busy (HIST covers looking further back).',
+      ],
+      decisions: [
+        'The system does not fill in the lists. The controller enters clearances in the flight\'s label (here: CFL/XFL in the traffic list, simulated). The AI compares what was said with what was entered and flags a mismatch, like today\'s Mode S check that flags when the controller\'s input differs from what the pilot has set.',
+        'Phone calls get their own transcript window instead of sharing the R/T panel.',
+        'The transfer window is removed; next sector and its frequency are columns in the traffic list.',
+      ],
+      open: [
+        'Show ✓ for a correct readback, or keep "all OK" invisible?',
+      ],
+    },
     events: [
       { t: 1, type: 'RX', text: 'Stockholm Control, [Lufthansa 2TC], {flight level 360}' },
       { t: 6, type: 'TX', text: '[Lufthansa 2TC], Stockholm Control, identified' },
@@ -58,8 +96,8 @@
       { t: 15, type: 'RX', readbackOf: 'c1', text: 'Descend {flight level 210}, [Scandinavian 1422]' },
       { id: 'c2', t: 21, type: 'TX', rb: true, text: '[Finnair 3AB], contact Stockholm Control {128.175}, good day' },
       { t: 27.5, type: 'RX', readbackOf: 'c2', text: '{128.175}, [Finnair 3AB], good day', sets: { cs: 'FIN3AB', transferred: true } },
-      { t: 34, type: 'PH', text: 'Sector 4, Approach. [KLM 1104] at {flight level 110}, {speed 250} please' },
-      { t: 41, type: 'PH', text: '{Flight level 110}, {speed 250}, [KLM 1104]. Sector 4', sets: { cs: 'KLM1104', xfl: 110 } },
+      { t: 34, type: 'PH', who: 'APP', text: 'Sector 4, Approach. [KLM 1104] at {flight level 110}, {speed 250} please' },
+      { t: 41, type: 'PH', who: 'S4', text: '{Flight level 110}, {speed 250}, [KLM 1104]. Sector 4', sets: { cs: 'KLM1104', xfl: 110 } },
       { id: 'c3', t: 47.5, type: 'TX', rb: true, text: '[KLM 1104], descend {flight level 110}, reduce {speed 250} knots', sets: { cs: 'KLM1104', cfl: 110 } },
       { t: 54.5, type: 'RX', readbackOf: 'c3', text: 'Descend {flight level 110}, {speed 250} knots, [KLM 1104]' },
     ],
@@ -249,8 +287,8 @@
       'The climb to FL360 is flagged against the coordination, with a reference to the call.',
     ],
     events: [
-      { t: 1, type: 'PH', text: 'Sector 4, Sector 7. [Finnair 3AB], can I have it at {flight level 340}? Traffic at 360' },
-      { id: 'p2', t: 9.5, type: 'PH', text: '{Flight level 340}, [Finnair 3AB]. Approved', sets: { cs: 'FIN3AB', xfl: 340 } },
+      { t: 1, type: 'PH', who: 'S7', text: 'Sector 4, Sector 7. [Finnair 3AB], can I have it at {flight level 340}? Traffic at 360' },
+      { id: 'p2', t: 9.5, type: 'PH', who: 'S4', text: '{Flight level 340}, [Finnair 3AB]. Approved', sets: { cs: 'FIN3AB', xfl: 340 } },
       { t: 14, type: 'RX', text: 'Stockholm Control, [Finnair 3AB], request climb {flight level 360}' },
       {
         id: 'c1', t: 20, type: 'TX', rb: true, text: '[Finnair 3AB], climb {flight level 360|e1}', sets: { cs: 'FIN3AB', cfl: 360 },

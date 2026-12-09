@@ -16,19 +16,21 @@
   /* ---------- settings ---------- */
 
   // Display behaviour is fixed: words stream in 1.5 s behind the speech,
-  // 4 rows by default, 10 rows when HIST is open, newest line at the bottom.
-  const DISPLAY = { mode: 'word', latency: 1.5, rows: 4, histRows: 10 };
+  // R/T panel 4 rows, phone panel 3 rows, 10 rows when HIST is open, newest line at the bottom.
+  const DISPLAY = { mode: 'word', latency: 1.5, rows: 4, phoneRows: 3, histRows: 10 };
   const STORE = 'air-project:prefs';
   const saved = readStore();
   const opts = Object.assign({}, DISPLAY, {
     voice: saved.voice === true,
     speed: [0.5, 1, 2].includes(saved.speed) ? saved.speed : 1,
+    notesOpen: saved.notesOpen === true,
   });
   function readStore() {
     try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; }
   }
   function saveStore() {
-    try { localStorage.setItem(STORE, JSON.stringify({ voice: opts.voice, speed: opts.speed })); } catch (e) { /* storage unavailable */ }
+    const prefs = { voice: opts.voice, speed: opts.speed, notesOpen: opts.notesOpen };
+    try { localStorage.setItem(STORE, JSON.stringify(prefs)); } catch (e) { /* storage unavailable */ }
   }
 
   /* ---------- state ---------- */
@@ -38,20 +40,26 @@
   let T = 0;
   let playing = false;
   let lastNow = null;
-  let expanded = false;
-  let instant = true; // next transcript update without enter/leave animation
-  let stickToNewest = false;
   let hoverEv = null;
   let scrubbing = false;
   let states = {};
   const cache = {};
 
   const el = {
-    body: $('#t-body'), badge: $('#t-badge'), expand: $('#t-expand'), activity: $('#t-activity'),
-    traffic: $('#traffic-rows'), transfer: $('#transfer-rows'), scrub: $('#scrub'), ticks: $('#ticks'),
+    traffic: $('#traffic-rows'), scrub: $('#scrub'), ticks: $('#ticks'),
     elapsed: $('#elapsed'), clock: $('#screen-clock'), play: $('#btn-play'), tip: $('#tip'), speed: $('#speed'),
     voice: $('#btn-voice'),
   };
+
+  // Two transcript windows with the same behaviour: radio (R/T) and phone.
+  const PANELS = [
+    { key: 'rt', types: ['TX', 'RX'], rows: DISPLAY.rows, sel: ['#t-body', '#t-badge', '#t-expand', '#t-activity'] },
+    { key: 'ph', types: ['PH'], rows: DISPLAY.phoneRows, sel: ['#p-body', '#p-badge', '#p-expand', '#p-activity'] },
+  ].map((p) => {
+    const [body, badge, expand, activity] = p.sel.map($);
+    // instant: next update without enter/leave animation; stick: scroll to the newest line
+    return Object.assign(p, { body, badge, expand, activity, phone: p.key === 'ph', expanded: false, instant: true, stick: false });
+  });
 
   const isAlert = (s) => SEV[s.level] >= 2;
   const isOpenAlert = (s) => !!s && s.visible && !s.resolved && !s.expired && isAlert(s);
@@ -128,13 +136,33 @@
     T = isFinite(at) ? Math.max(0, Math.min(at, duration())) : 0;
     playing = false;
     hoverEv = null;
-    instant = true;
+    PANELS.forEach((p) => { p.instant = true; });
     stopAudio();
     updatePlay();
     $('#sc-desc').textContent = sc.description || '';
     $('#sc-look').innerHTML = (sc.lookFor || []).map((x) => `<li>${esc(x)}</li>`).join('');
+    renderNotes();
     renderTicks();
     render();
+  }
+
+  // The design discussion for this scenario (right column, show/hide)
+  function renderNotes() {
+    const n = sc.notes;
+    const body = $('#notes-body');
+    if (!n) {
+      body.innerHTML = '<p class="notes-empty">Not discussed yet.</p>';
+      return;
+    }
+    const list = (title, items, cls) =>
+      items && items.length ? `<h4 class="${cls}">${title}</h4><ul>${items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
+    body.innerHTML =
+      (n.purpose ? `<h4>Purpose</h4><p>${esc(n.purpose)}</p>` : '') +
+      list('How the display helps', n.helps, 'helps') +
+      list('Pros', n.pros, 'pro') +
+      list('Cons and risks', n.cons, 'con') +
+      list('Decided', n.decisions, 'dec') +
+      list('Open questions', n.open, 'open');
   }
 
   function renderTicks() {
@@ -252,7 +280,7 @@
     return '';
   }
 
-  function lineNode(it) {
+  function lineNode(it, p) {
     const ev = it.ev;
     const done = T >= E.completeTime(ev, opts);
     const shown = E.visibleCount(ev, T, opts);
@@ -269,55 +297,68 @@
     if (it.rank && !hasOpenAlert(ev)) cls.push('age' + Math.min(it.rank, 3)); // history stays readable
     if (hoverEv === ev.id) cls.push('hover');
     else if (hoverEv && ev.rel.includes(hoverEv)) cls.push('rel');
+    // phone lines are labelled with who is speaking (our own sector in the TX colour)
+    const label = p.phone ? ev.who || 'PH' : ev.type;
+    const labelCls = p.phone ? (ev.who === ctx.sectorCode ? 'tx' : 'ph') : ev.type.toLowerCase();
     const html =
-      `<span class="ttype ${ev.type.toLowerCase()}">${ev.type}</span>` +
+      `<span class="ttype ${labelCls}">${esc(label)}</span>` +
       `<span class="ttime">${ev.clock}</span>` +
       `<span class="ttext">${text}</span>` +
       `<span class="tstat">${statusHtml(ev, done, shown)}</span>`;
     return { key: 'e:' + ev.id, ev: ev.id, cls: cls.join(' '), html };
   }
 
-  function renderTranscript() {
+  function renderPanel(p) {
     // Newest at the bottom; empty rows keep the panel at a fixed size.
-    // Default: the last 4 lines. HIST: 10 rows tall, scrollable through the whole history.
-    const started = sc.events.filter((ev) => T >= ev.t);
-    const n = expanded ? opts.histRows : opts.rows;
-    const lines = expanded ? started : started.slice(-n);
+    // Default: the last few lines. HIST: 10 rows tall, scrollable through the whole history.
+    const started = sc.events.filter((ev) => T >= ev.t && p.types.includes(ev.type));
+    const n = p.expanded ? opts.histRows : p.rows;
+    const lines = p.expanded ? started : started.slice(-n);
     const items = [];
     for (let i = lines.length; i < n; i++) items.push({ key: 'f' + i, filler: true });
     lines.forEach((ev, i) => items.push({ ev, rank: lines.length - 1 - i }));
 
-    const nodes = items.map((it) => (it.filler ? { key: it.key, cls: 'tline filler', html: '' } : lineNode(it)));
+    const nodes = items.map((it) => (it.filler ? { key: it.key, cls: 'tline filler', html: '' } : lineNode(it, p)));
 
-    const b = el.body;
+    const b = p.body;
     const atBottom = b.scrollHeight - b.scrollTop - b.clientHeight < 8;
-    const bodyCls = 'tbody' + (expanded ? ' expanded' : '');
+    const bodyCls = 'tbody' + (p.phone ? ' phone' : '') + (p.expanded ? ' expanded' : '');
     if (b.className !== bodyCls) b.className = bodyCls;
-    reconcile(b, nodes, instant);
-    instant = false;
+    reconcile(b, nodes, p.instant);
+    p.instant = false;
     // the panel is as tall as its last n rows; departing lines slide out over the top edge
     const h = Array.from(b.children)
       .filter((c) => !c._leaving)
       .slice(-n)
       .reduce((sum, c) => sum + c.offsetHeight, 0);
     if (b.style.height !== h + 'px') b.style.height = h + 'px';
-    if (!expanded) b.scrollTop = 0;
-    else if (atBottom || stickToNewest) b.scrollTop = b.scrollHeight; // follow new lines unless scrolled back
-    stickToNewest = false;
+    if (!p.expanded) b.scrollTop = 0;
+    else if (atBottom || p.stick) b.scrollTop = b.scrollHeight; // follow new lines unless scrolled back
+    p.stick = false;
 
-    // header: open-item counter and live activity
-    const open = Object.values(states).filter(isOpenAlert);
+    // header: open-item counter and live activity, for this panel's lines only
+    const open = Object.values(states).filter((s) => isOpenAlert(s) && p.types.includes(sc.byId[s.issue.owner].type));
     const warn = open.some((s) => s.level === 'warning');
     const badgeKey = open.length + (warn ? 'w' : 'c');
-    if (cache.badge !== badgeKey) {
-      cache.badge = badgeKey;
-      el.badge.hidden = !open.length;
-      el.badge.className = 'badge lvl-' + (warn ? 'warning' : 'caution');
-      el.badge.textContent = `${warn ? ICON.warning : ICON.caution} ${open.length} OPEN`;
+    if (cache['badge:' + p.key] !== badgeKey) {
+      cache['badge:' + p.key] = badgeKey;
+      p.badge.hidden = !open.length;
+      p.badge.className = 'badge lvl-' + (warn ? 'warning' : 'caution');
+      p.badge.textContent = `${warn ? ICON.warning : ICON.caution} ${open.length} OPEN`;
     }
-    const live = Array.from(new Set(sc.events.filter((ev) => T >= ev.t && T < ev.t + ev.dur).map((ev) => ev.type)));
-    setHtml(el.activity, 'activity', live.map((t) => `<span class="act ${t.toLowerCase()}"><i></i>${t}</span>`).join(''));
-    el.expand.classList.toggle('on', expanded);
+    const live = sc.events.filter((ev) => p.types.includes(ev.type) && T >= ev.t && T < ev.t + ev.dur);
+    const types = Array.from(new Set(live.map((ev) => ev.type)));
+    setHtml(p.activity, 'activity:' + p.key, types.map((t) => `<span class="act ${t.toLowerCase()}"><i></i>${t}</span>`).join(''));
+    p.expand.classList.toggle('on', p.expanded);
+  }
+
+  function renderTranscript() {
+    PANELS.forEach(renderPanel);
+  }
+
+  function toggleExpand(p) {
+    p.expanded = !p.expanded;
+    p.stick = p.expanded;
   }
 
   /* ---------- lists ---------- */
@@ -353,29 +394,22 @@
         ? `<span class="sim" data-tip="Similar callsign on frequency: ${esc(similar[f.cs].join(', '))}">≈</span>`
         : '';
       const starTip = starBad ? ` data-tip="${esc(f.star)} is not a published arrival for ${esc(f.ades)}"` : '';
+      const nx = ctx.sectors[f.next] || {};
+      const nxTip = nx.name ? ` data-tip="${esc(nx.name)}${f.transferred ? ' (transferred)' : ''}"` : '';
+      const cls = [speaking.has(f.cs) ? 'spk' : '', f.transferred ? 'done' : ''].join(' ').trim();
       return (
-        `<tr class="${speaking.has(f.cs) ? 'spk' : ''}">` +
+        `<tr class="${cls}">` +
         `<td class="mk ${mk ? mk.cls : ''}"></td>` +
         `<td class="cs">${esc(f.cs)}${sim}</td>` +
         `<td>${esc(f.type)}</td><td>${esc(f.ades)}</td>` +
         `<td class="num${fresh(f, 'cfl')}">${pad3(f.cfl)}</td>` +
         `<td class="num${fresh(f, 'xfl')}">${pad3(f.xfl)}</td>` +
-        `<td class="${starBad ? 'bad' : ''}${fresh(f, 'star')}"${starTip}>${esc(f.star || '')}</td></tr>`
+        `<td class="${starBad ? 'bad' : ''}${fresh(f, 'star')}"${starTip}>${esc(f.star || '')}</td>` +
+        `<td${nxTip}>${esc(f.next || '')}${f.transferred ? ' <span class="st">✓</span>' : ''}</td>` +
+        `<td class="num">${esc(nx.freq || '')}</td></tr>`
       );
     }).join('');
     setHtml(el.traffic, 'traffic', rows);
-
-    const trows = traffic.map((f) => {
-      const nx = ctx.sectors[f.next] || {};
-      return (
-        `<tr class="${f.transferred ? 'done' : ''}${speaking.has(f.cs) ? ' spk' : ''}">` +
-        `<td class="cs">${esc(f.cs)}</td><td>${esc(f.next)}</td>` +
-        `<td class="num">${esc(nx.freq || '')}</td>` +
-        `<td class="num${fresh(f, 'xfl')}">${pad3(f.xfl)}</td>` +
-        `<td class="st">${f.transferred ? '✓' : ''}</td></tr>`
-      );
-    }).join('');
-    setHtml(el.transfer, 'transfer', trows);
   }
 
   /* ---------- tooltip ---------- */
@@ -616,18 +650,22 @@
     window.addEventListener('pointerup', () => { scrubbing = false; });
     el.scrub.addEventListener('input', () => { T = Number(el.scrub.value) / 10; stopAudio(); });
 
-    const toggleExpand = () => {
-      expanded = !expanded;
-      stickToNewest = expanded;
-    };
-    el.expand.addEventListener('click', toggleExpand);
-    el.badge.addEventListener('click', toggleExpand);
-
-    el.body.addEventListener('mouseover', (e) => {
-      const line = e.target.closest('.tline[data-ev]');
-      hoverEv = line ? line.dataset.ev : null;
+    PANELS.forEach((p) => {
+      p.expand.addEventListener('click', () => toggleExpand(p));
+      p.badge.addEventListener('click', () => toggleExpand(p));
+      p.body.addEventListener('mouseover', (e) => {
+        const line = e.target.closest('.tline[data-ev]');
+        hoverEv = line ? line.dataset.ev : null;
+      });
+      p.body.addEventListener('mouseleave', () => { hoverEv = null; });
     });
-    el.body.addEventListener('mouseleave', () => { hoverEv = null; });
+
+    const notes = $('#notes');
+    notes.open = opts.notesOpen;
+    notes.addEventListener('toggle', () => {
+      opts.notesOpen = notes.open;
+      saveStore();
+    });
 
     // keep Space for play/pause instead of re-clicking the last button
     document.addEventListener('click', (e) => {
@@ -642,7 +680,7 @@
       else if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
       else if (e.key === 'r' || e.key === 'R') restart();
-      else if (e.key === 'e' || e.key === 'E') toggleExpand();
+      else if (e.key === 'e' || e.key === 'E') toggleExpand(PANELS[0]);
       else if (e.key === 'v' || e.key === 'V') toggleVoice();
     });
 

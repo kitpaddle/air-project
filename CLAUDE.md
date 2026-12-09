@@ -25,8 +25,16 @@ Repo: kitpaddle/air-project (public). Push straight to `main` with no PR.
   blue underline) and `~?word~` is not understood at all (a `?` box). A readback that can't be verified
   gives an info item and a blue `?` on the clearance instead of ✓. All of this is info only, never an alert.
 - The gadget is one window among others (weather, departure/transfer lists) on the screen next to
-  the radar, so the mock screen shows traffic, transfer and weather lists with the **transcript panel
-  below them**.
+  the radar. Mock screen layout (2026-12-09): **sector traffic list** (incl. NXT sector + FREQ columns;
+  the separate transfer window was dropped as it added little) and **weather** on top, then a
+  **phone transcript** (3 rows, lines labelled with who speaks: APP/S7, or S4 = us) and the **R/T
+  transcript** (4 rows) at the bottom. The phone window was put full width, not in the old transfer
+  slot, so lines fit on one row.
+- **The system compares, it never fills in** (decided 2026-12-09). The ACC controller enters clearances
+  in the flight's label; CFL/XFL in the traffic list represent that input (simulated via `sets`). The AI
+  checks what was said against what was entered and can flag a mismatch, like today's Mode S check
+  that flags controller input vs the pilot's selected level. A scenario for "said ≠ entered" is a
+  candidate to add.
 - One line per transmission: `RX` (pilot) / `TX` (controller) / `PH` (phone), the `HH:MM:SS` when the
   transmission started, then the text **streaming word by word**, **1.5 s** behind the speech
   (the owner prefers word by word as long as the delay stays under about 2 s).
@@ -72,6 +80,14 @@ Repo: kitpaddle/air-project (public). Push straight to `main` with no PR.
 - Quick visual check without installing anything: headless Edge with
   `--screenshot` on `file:///.../index.html#<scenario>@<seconds>` (the hash opens a paused moment).
   Use the **file://** URL, not localhost: the auto-reload EventSource makes `--virtual-time-budget` hang.
+
+## Scenario-by-scenario review (in progress since 2026-12-09)
+
+The owner and Claude go through the scenarios one at a time. Claude explains the thinking: purpose,
+how the display helps, pros, cons. The owner responds and changes are agreed. The outcome is
+stored in that scenario's `notes` in `js/scenarios.js`, which the page shows under "Design notes"
+(right column, show/hide). Write the notes in the same structure: purpose, helps, pros, cons,
+decisions, open. Done so far: **1 (normal)**. Next: 2 (wrong-level).
 
 ## Open questions / likely next steps
 

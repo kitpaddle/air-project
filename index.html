@@ -20,7 +20,7 @@
           <div class="legend">
             <span class="ttype tx">TX</span><span>your transmission</span>
             <span class="ttype rx">RX</span><span>pilot transmission</span>
-            <span class="ttype ph">PH</span><span>phone call (coordination)</span>
+            <span class="ttype ph">APP</span><span>phone: other unit speaking (S4 = you)</span>
             <span class="rbwait">○</span><span>awaiting readback</span>
             <span class="rbok">✓</span><span>readback matches</span>
             <span><span class="pill lvl-info"><b>i</b>info</span></span><span>hint only, never an alert</span>
@@ -77,16 +77,8 @@
           <section class="gadget">
             <header class="ghead"><span class="gtitle">SECTOR TRAFFIC</span></header>
             <table class="gtable">
-              <thead><tr><th class="mk"></th><th>CS</th><th>TYPE</th><th>ADES</th><th class="num">CFL</th><th class="num">XFL</th><th>STAR</th></tr></thead>
+              <thead><tr><th class="mk"></th><th>CS</th><th>TYPE</th><th>ADES</th><th class="num">CFL</th><th class="num">XFL</th><th>STAR</th><th>NXT</th><th class="num">FREQ</th></tr></thead>
               <tbody id="traffic-rows"></tbody>
-            </table>
-          </section>
-
-          <section class="gadget">
-            <header class="ghead"><span class="gtitle">TRANSFER</span></header>
-            <table class="gtable">
-              <thead><tr><th>CS</th><th>NEXT</th><th class="num">FREQ</th><th class="num">XFL</th><th></th></tr></thead>
-              <tbody id="transfer-rows"></tbody>
             </table>
           </section>
 
@@ -99,7 +91,18 @@
             <div class="metar" id="metar"></div>
           </section>
 
-          <section class="gadget g-transcript">
+          <section class="gadget g-phone">
+            <header class="ghead">
+              <span class="gtitle">PHONE TRANSCRIPT</span>
+              <span class="activity" id="p-activity"></span>
+              <span class="spacer"></span>
+              <button type="button" class="badge" id="p-badge" title="Show history" hidden></button>
+              <button type="button" class="gbtn" id="p-expand" title="History: 10 rows, scroll for more">HIST</button>
+            </header>
+            <div class="tbody phone" id="p-body"></div>
+          </section>
+
+          <section class="gadget g-rt">
             <header class="ghead">
               <span class="gtitle">R/T TRANSCRIPT</span>
               <span class="gmeta" id="t-freq"></span>
@@ -123,6 +126,11 @@
         <h3>What to look for</h3>
         <ul id="sc-look"></ul>
       </section>
+
+      <details class="card notes" id="notes">
+        <summary>Design notes <span class="sum-hint">pros, cons, decisions</span></summary>
+        <div id="notes-body"></div>
+      </details>
     </aside>
   </main>
 

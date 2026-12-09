@@ -40,6 +40,7 @@ for (const raw of scenarios) {
     if (!['TX', 'RX', 'PH'].includes(ev.type)) err(sc.id, `${ev.id}: unknown type ${ev.type}`);
     if (!ev.blocked && !ev.tokens.length) err(sc.id, `${ev.id}: no text`);
     if (ev.blocked && !ev.dur) err(sc.id, `${ev.id}: blocked event needs dur`);
+    if (ev.type === 'PH' && !ev.who) warn(sc.id, `${ev.id}: phone line without "who" (e.g. 'APP', 'S7', '${ctx.sectorCode}')`);
     ev.readbackOf.forEach((r) => { if (!sc.byId[r]) err(sc.id, `${ev.id}: readbackOf unknown event ${r}`); });
     ev.tokens.forEach((t) => { if (t.issue && !sc.issues[t.issue]) err(sc.id, `${ev.id}: markup refers to unknown issue ${t.issue}`); });
     Object.values(ev.spans).forEach((s) => {
