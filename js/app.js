@@ -131,7 +131,6 @@
     instant = true;
     stopAudio();
     updatePlay();
-    $('#sc-title').textContent = sc.title;
     $('#sc-desc').textContent = sc.description || '';
     $('#sc-look').innerHTML = (sc.lookFor || []).map((x) => `<li>${esc(x)}</li>`).join('');
     renderTicks();

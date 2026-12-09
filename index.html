@@ -13,39 +13,35 @@
       <span class="logo">AIR</span>
       <span class="sub">Live transcript &amp; readback assistant · interactive mockup</span>
     </div>
-    <label class="scenario-pick">
-      <span>Scenario</span>
-      <select id="scenario"></select>
-    </label>
   </header>
-
-  <section class="transport" aria-label="Playback">
-    <button type="button" id="btn-restart" title="Restart (R)">⏮</button>
-    <button type="button" id="btn-back" title="Previous step (←)">◀︎</button>
-    <button type="button" id="btn-play" class="primary" title="Play / pause (Space)">▶︎</button>
-    <button type="button" id="btn-fwd" title="Next step (→)">▶︎❙</button>
-    <select id="speed" title="Playback speed">
-      <option value="0.5">0.5×</option>
-      <option value="1">1×</option>
-      <option value="2">2×</option>
-    </select>
-    <button type="button" id="btn-voice" class="toggle" aria-pressed="false" title="Read transmissions aloud (V)">
-      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-        <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/>
-        <path class="waves" d="M16 8.5a4.5 4.5 0 0 1 0 7M18.5 6a8 8 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-        <path class="mute" d="M16.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-      </svg>
-      <span id="voice-label">Voice off</span>
-    </button>
-    <div class="scrub">
-      <div class="ticks" id="ticks"></div>
-      <input type="range" id="scrub" min="0" max="100" step="1" value="0" aria-label="Scenario time">
-    </div>
-    <span id="elapsed" class="mono elapsed">0:00 / 0:00</span>
-  </section>
 
   <main class="layout">
     <div class="monitor">
+      <section class="transport" aria-label="Playback">
+        <button type="button" id="btn-restart" title="Restart (R)">⏮</button>
+        <button type="button" id="btn-back" title="Previous step (←)">◀︎</button>
+        <button type="button" id="btn-play" class="primary" title="Play / pause (Space)">▶︎</button>
+        <button type="button" id="btn-fwd" title="Next step (→)">▶︎❙</button>
+        <select id="speed" title="Playback speed">
+          <option value="0.5">0.5×</option>
+          <option value="1">1×</option>
+          <option value="2">2×</option>
+        </select>
+        <button type="button" id="btn-voice" class="toggle" aria-pressed="false" title="Read transmissions aloud (V)">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/>
+            <path class="waves" d="M16 8.5a4.5 4.5 0 0 1 0 7M18.5 6a8 8 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <path class="mute" d="M16.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <span id="voice-label">Voice off</span>
+        </button>
+        <div class="scrub">
+          <div class="ticks" id="ticks"></div>
+          <input type="range" id="scrub" min="0" max="100" step="1" value="0" aria-label="Scenario time">
+        </div>
+        <span id="elapsed" class="mono elapsed">0:00 / 0:00</span>
+      </section>
+
       <div class="monitor-label">Secondary ATCO screen, next to the radar (mockup)</div>
       <div class="screen">
         <div class="screen-bar">
@@ -96,14 +92,17 @@
 
     <aside class="panel">
       <section class="card">
-        <h2 id="sc-title"></h2>
+        <label class="pick-label" for="scenario">Scenario</label>
+        <select id="scenario"></select>
         <p id="sc-desc"></p>
         <h3>What to look for</h3>
         <ul id="sc-look"></ul>
       </section>
 
-      <section class="card">
-        <h3>Legend</h3>
+      <section class="card legend-card" tabindex="0" aria-label="Legend, expands on hover or focus">
+        <h3 class="legend-head">Legend <span class="chev" aria-hidden="true">▸</span></h3>
+        <div class="legend-body">
+        <div class="legend-inner">
         <div class="legend">
           <span class="ttype tx">TX</span><span>your transmission</span>
           <span class="ttype rx">RX</span><span>pilot transmission</span>
@@ -122,6 +121,8 @@
           <span class="sim">≈</span><span>similar callsign on frequency</span>
         </div>
         <p class="keys">Space play/pause · ← → step · R restart · E history · V voice · hover a line to see what it belongs to</p>
+        </div>
+        </div>
       </section>
     </aside>
   </main>
