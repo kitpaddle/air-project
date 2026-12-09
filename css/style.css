@@ -177,10 +177,8 @@ select {
 .tline.live.t-tx { border-left-color: var(--tx); }
 .tline.live.t-rx { border-left-color: var(--rx); }
 .tline.live.t-ph { border-left-color: var(--ph); }
-.tline.age1 { opacity: .8; }
-.tline.age2 { opacity: .64; }
-.tline.age3 { opacity: .52; }
-.tline.hover, .tline.rel { background: rgba(141, 180, 226, .08); opacity: 1; }
+.tline.newest .ttext { color: #e4e8ec; } /* the newest line is slightly brighter; older lines all look the same */
+.tline.hover, .tline.rel { background: rgba(141, 180, 226, .08); }
 .tline.leaving {
   height: 0 !important; padding-top: 0; padding-bottom: 0; opacity: 0;
   border-bottom-color: transparent; overflow: hidden; pointer-events: none;
@@ -324,7 +322,6 @@ select {
 .notes h4 { margin: 14px 0 4px; font-size: 13px; font-weight: 600; color: var(--text); }
 .notes h4.pro { color: var(--ok); }
 .notes h4.con { color: var(--caution); }
-.notes h4.dec { color: #8db4e2; }
 .notes h4.open { color: var(--ph); }
 .notes p, .notes li { font-size: 13px; line-height: 1.5; }
 .notes p { margin: 0; }

@@ -146,7 +146,8 @@
     render();
   }
 
-  // The design discussion for this scenario (right column, show/hide)
+  // The design discussion for this scenario (right column, show/hide).
+  // Purpose and "how it helps" live in the description above; decisions are kept in the data only.
   function renderNotes() {
     const n = sc.notes;
     const body = $('#notes-body');
@@ -156,13 +157,7 @@
     }
     const list = (title, items, cls) =>
       items && items.length ? `<h4 class="${cls}">${title}</h4><ul>${items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
-    body.innerHTML =
-      (n.purpose ? `<h4>Purpose</h4><p>${esc(n.purpose)}</p>` : '') +
-      list('How the display helps', n.helps, 'helps') +
-      list('Pros', n.pros, 'pro') +
-      list('Cons and risks', n.cons, 'con') +
-      list('Decided', n.decisions, 'dec') +
-      list('Open questions', n.open, 'open');
+    body.innerHTML = list('Pros', n.pros, 'pro') + list('Cons and risks', n.cons, 'con') + list('Open questions', n.open, 'open');
   }
 
   function renderTicks() {
@@ -184,13 +179,6 @@
   }
 
   /* ---------- transcript ---------- */
-
-  function hasOpenAlert(ev) {
-    return ev.issues.some((is) => {
-      const s = states[is.id];
-      return isOpenAlert(s);
-    });
-  }
 
   function spanClass(tk) {
     const c = [tk.kind];
@@ -294,7 +282,7 @@
     }
     const cls = ['tline', 't-' + ev.type.toLowerCase()];
     if (!done) cls.push('live');
-    if (it.rank && !hasOpenAlert(ev)) cls.push('age' + Math.min(it.rank, 3)); // history stays readable
+    if (it.rank === 0) cls.push('newest'); // only the newest line stands out slightly; no graded fade
     if (hoverEv === ev.id) cls.push('hover');
     else if (hoverEv && ev.rel.includes(hoverEv)) cls.push('rel');
     // phone lines are labelled with who is speaking (our own sector in the TX colour)

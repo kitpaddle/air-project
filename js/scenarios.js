@@ -40,9 +40,11 @@
  *                (seconds after this event starts)
  *   cs           ICAO callsigns to mark in the lists (default: this event's)
  *
- * Scenario notes (optional): the design discussion for the scenario, shown in
- * the right column under "Design notes": {purpose, helps[], pros[], cons[],
- * decisions[], open[]}
+ * description + lookFor: what the scenario is for and how the display helps
+ * (shown in the scenario card).
+ * notes (optional): the design discussion, shown under "Design notes" (show/hide):
+ *   {pros[], cons[], open[]}, plus decisions[] which is kept here as a record
+ *   but not shown on the page.
  *   timeout      seconds until an unresolved issue fades to neutral
  *                (default: info/caution 120 s, warnings never; see engine.js)
  */
@@ -52,24 +54,16 @@
     title: 'Normal traffic',
     start: '14:20:00',
     description:
-      'A calm minute on the sector. Every clearance is read back correctly, so the transcript stays quiet: no colour, only a small tick when a readback matches.',
+      'The baseline: what the panels look like most of the time. A calm minute on the sector where every clearance is read back correctly, so nothing is coloured. A tool like this only works if it is almost invisible when all is well; if it draws attention in normal operations, controllers learn to ignore it and then miss the moments that matter.',
     lookFor: [
-      'One line per transmission: RX (pilot), TX (you). Phone calls go to their own window.',
-      'Words stream in about 1.5 s behind the speech.',
-      'A clearance shows ○ while waiting for the readback and a dim ✓ once it matches.',
+      'One line per transmission: RX (pilot), TX (you). Phone calls have their own window, labelled with who is speaking.',
+      'Words stream in about 1.5 s behind the speech. The "live" cues are small: a thin bar on the line being received, a cursor, and ● RX/TX in the panel header.',
+      'Callsigns are the only bright text; the newest line is slightly brighter than the rest, which all look the same.',
+      '○ = waiting for the readback, dim ✓ = read back correctly. The loop is visible without reading the text.',
+      'The flight being talked about is highlighted in the traffic list.',
       'CFL/XFL in the traffic list are what you enter in the label (simulated). The system compares them with what was said; here they match.',
     ],
     notes: {
-      purpose:
-        'The baseline: what the panel looks like most of the time. A tool like this only works if it is almost invisible when all is well. If it draws attention in normal operations, controllers learn to ignore it and then miss the moments that matter.',
-      helps: [
-        'Callsigns are the only bright text; everything else is neutral grey.',
-        'Only small "live" cues: a thin bar on the line being received, a cursor where words appear, and ● RX/TX in the panel header.',
-        '○ = waiting for the readback, dim ✓ = read back correctly. The loop is visible without reading the text.',
-        'Older lines dim, and the oldest fades out as a new one arrives.',
-        'The flight being talked about is highlighted in the traffic list.',
-        'Phone calls have their own transcript window: context, without taking rows from the R/T panel.',
-      ],
       pros: [
         'No amber or red at all in this scenario.',
         '✓ confirms a closed readback loop at a glance.',

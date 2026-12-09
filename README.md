@@ -20,7 +20,8 @@ information should be presented to the ATCO.
   speech synthesis.
 - Link straight to a moment: `index.html#wrong-level@20` opens that scenario paused at 20 s.
 - **Design notes** (right column, click to show/hide) hold the design discussion for each scenario:
-  purpose, how the display helps, pros, cons, what was decided and open questions.
+  pros, cons and risks, and open questions. The purpose and how the display helps are in the
+  scenario description above it.
 
 ## Design principles so far
 
@@ -29,7 +30,7 @@ information should be presented to the ATCO.
   The only interaction is the optional **HIST** for looking further back.
 - The secondary screen has the sector traffic list (with next sector and frequency) and weather at the
   top, then a **phone transcript** (3 rows) and the **R/T transcript** (4 rows) at the bottom. Newest
-  line at the bottom; older lines dim, and the oldest fades out as a new one arrives. **HIST** grows a
+  line at the bottom and slightly brighter than the rest; the oldest slides out as a new one arrives. **HIST** grows a
   panel to **10** rows and lets you scroll back through its whole history.
 - **The system compares, it does not fill in.** The controller enters clearances in the flight's label
   (CFL/XFL in the traffic list, simulated here). The AI checks what was said against what was entered,

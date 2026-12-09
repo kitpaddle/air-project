@@ -38,8 +38,9 @@ Repo: kitpaddle/air-project (public). Push straight to `main` with no PR.
 - One line per transmission: `RX` (pilot) / `TX` (controller) / `PH` (phone), the `HH:MM:SS` when the
   transmission started, then the text **streaming word by word**, **1.5 s** behind the speech
   (the owner prefers word by word as long as the delay stays under about 2 s).
-- **4 rows** by default, **newest at the bottom**. Older lines dim, and the oldest fades/collapses out
-  as new ones arrive. **HIST** grows the panel to **10 rows** and makes it scrollable through the whole
+- **4 rows** by default, **newest at the bottom**. Only the newest line is slightly brighter; older
+  lines all look the same (a graded fade was tried and dropped 2026-12-09). The oldest line
+  collapses/slides out at the top as a new one arrives. **HIST** grows the panel to **10 rows** and makes it scrollable through the whole
   history. It follows the newest line unless the user has scrolled back.
 - **Calm by default** to avoid alarm fatigue: no colour unless something is wrong. Levels: info
   (blue, never an alert), caution (amber), warning (red, rare: wrong aircraft, uncorrected wrong
@@ -85,9 +86,12 @@ Repo: kitpaddle/air-project (public). Push straight to `main` with no PR.
 
 The owner and Claude go through the scenarios one at a time. Claude explains the thinking: purpose,
 how the display helps, pros, cons. The owner responds and changes are agreed. The outcome is
-stored in that scenario's `notes` in `js/scenarios.js`, which the page shows under "Design notes"
-(right column, show/hide). Write the notes in the same structure: purpose, helps, pros, cons,
-decisions, open. Done so far: **1 (normal)**. Next: 2 (wrong-level).
+stored in `js/scenarios.js`:
+- purpose and "how the display helps" are merged into the scenario's `description` and `lookFor`
+  (scenario card; the owner found separate purpose/helps sections redundant)
+- `notes.pros`, `notes.cons`, `notes.open` are shown under "Design notes" (right column, show/hide)
+- `notes.decisions` is kept as a record in the data but not shown on the page.
+Done so far: **1 (normal)**. Next: 2 (wrong-level), analysis given and awaiting the owner's answers.
 
 ## Open questions / likely next steps
 
