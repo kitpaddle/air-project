@@ -63,8 +63,11 @@ Repo: kitpaddle/air-project (public). Push straight to `main` with no PR.
 
 ## Workflow
 
-- Work locally with `node tools/serve.js` running, then commit and push to `main` (Pages updates in
-  about a minute).
+- **Keep the local preview server running** (the owner expects http://localhost:8080 to always be up).
+  Start it detached so it survives Claude Code reaping background tasks:
+  `Start-Process node -ArgumentList 'tools/serve.js','8080' -WorkingDirectory <repo> -WindowStyle Minimized`
+  (check first that port 8080 isn't already in use). Then commit and push to `main`; Pages updates in
+  about a minute.
 - Quick visual check without installing anything: headless Edge with
   `--screenshot` on `file:///.../index.html#<scenario>@<seconds>` (the hash opens a paused moment).
   Use the **file://** URL, not localhost: the auto-reload EventSource makes `--virtual-time-budget` hang.
