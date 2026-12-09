@@ -187,7 +187,7 @@
     return c.join(' ');
   }
 
-  function tokensHtml(tokens) {
+  function tokensHtml(tokens, ev) {
     let out = '';
     let open = null;
     tokens.forEach((tk) => {
@@ -196,8 +196,10 @@
         if (tk.space) out += ' ';
         if (tk.span) {
           const s = tk.issue && states[tk.issue];
-          const attr = s && s.visible ? ` data-issue="${esc(tk.issue)}"` : '';
-          out += `<span class="${spanClass(tk)}"${attr}>`;
+          const inf = ev.spans[tk.span].inferred;
+          let attr = s && s.visible ? ` data-issue="${esc(tk.issue)}"` : '';
+          if (inf) attr += ` data-tip="Not a full readback, but taken as ${esc(inf)}"`;
+          out += `<span class="${spanClass(tk)}${inf ? ' inf' : ''}"${attr}>`;
         }
         open = tk.span;
       } else if (tk.space) out += ' ';
@@ -274,7 +276,7 @@
     const shown = E.visibleCount(ev, T, opts);
     let text = '';
     if (ev.blocked) text = done ? '<span class="blocked">blocked transmission</span>' : '';
-    else text = tokensHtml(ev.tokens.slice(0, shown));
+    else text = tokensHtml(ev.tokens.slice(0, shown), ev);
     if (!done) {
       text += opts.mode === 'tx' || ev.blocked
         ? '<span class="dots"><i></i><i></i><i></i></span>'

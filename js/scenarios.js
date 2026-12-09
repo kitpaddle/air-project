@@ -24,6 +24,8 @@
  *   {flight level 210}      a recognised clearance element
  *   {flight level 200|e1}   ... linked to issue e1 (highlighted when e1 shows)
  *   [Scandinavian 1422|e1]  same for callsigns
+ *   {28175|=128.175}        accepted, but not a full readback: thin blue
+ *                           underline, tooltip "taken as 128.175"
  *   ~Swiss~                 low-confidence word (shown, but uncertain)
  *   ~?descend~              word not understood at all: shown as a ? box;
  *                           "descend" is only used for timing and read-aloud
@@ -60,7 +62,7 @@
       'Words stream in about 1.5 s behind the speech. The "live" cues are small: a thin bar on the line being received, a cursor, and ● RX/TX in the panel header.',
       'Callsigns are the only bright text; the newest line is slightly brighter than the rest, which all look the same.',
       '○ = waiting for the readback, dim ✓ = read back correctly. The loop is visible without reading the text.',
-      'Finnair reads back the frequency the way pilots often do, shortened: "28175" for 128.175. The system accepts that as a correct readback.',
+      'Finnair reads back the frequency the way pilots often do, shortened: "28175" for 128.175. The system accepts it (✓), but a thin blue underline shows it is not a full readback. Hover it to see what it was matched to.',
       'CFL/XFL in the traffic list are what you enter in the label (simulated). The system compares them with what was said; here they match.',
     ],
     notes: {
@@ -84,6 +86,7 @@
       open: [
         'Show ✓ for a correct readback, or keep "all OK" invisible?',
         'Should the callsign in the flight\'s radar label be highlighted for a few seconds when it is mentioned on frequency?',
+        'How strictly shortened readbacks (e.g. "28175" for 128.175) are accepted or flagged needs tuning. Is a thin blue underline (accepted, but not a full readback) the right way to show it, or should an accepted readback look completely normal?',
       ],
     },
     events: [
@@ -93,7 +96,7 @@
       { t: 15, type: 'RX', readbackOf: 'c1', text: 'Descend {flight level 210}, [Scandinavian 1422]' },
       { id: 'c2', t: 21, type: 'TX', rb: true, text: '[Finnair 3AB], contact Stockholm Control {128.175}, good day' },
       // shortened frequency readback, as pilots often do (128.175 -> "28175"): accepted as correct
-      { t: 27.5, type: 'RX', readbackOf: 'c2', text: '{28175}, [Finnair 3AB], good day', sets: { cs: 'FIN3AB', transferred: true } },
+      { t: 27.5, type: 'RX', readbackOf: 'c2', text: '{28175|=128.175}, [Finnair 3AB], good day', sets: { cs: 'FIN3AB', transferred: true } },
       { t: 34, type: 'PH', who: 'APP', text: 'Sector 4, Approach. [KLM 1104] at {flight level 110}, {speed 250} please' },
       { t: 41, type: 'PH', who: 'S4', text: '{Flight level 110}, {speed 250}, [KLM 1104]. Sector 4', sets: { cs: 'KLM1104', xfl: 110 } },
       { id: 'c3', t: 47.5, type: 'TX', rb: true, text: '[KLM 1104], descend {flight level 110}, reduce {speed 250} knots', sets: { cs: 'KLM1104', cfl: 110 } },

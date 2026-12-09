@@ -59,15 +59,19 @@
       else if (m[2] !== undefined) { kind = 'el'; body = m[2]; }
       else body = m[3];
       let issue = null;
+      let inferred = null;
       let key = null;
       if (kind) {
         const bar = body.indexOf('|');
         if (bar >= 0) {
-          issue = body.slice(bar + 1).trim() || null;
+          const ref = body.slice(bar + 1).trim();
+          // {28175|=128.175}: accepted, but not a full readback (taken as 128.175)
+          if (ref[0] === '=') inferred = ref.slice(1).trim();
+          else issue = ref || null;
           body = body.slice(0, bar);
         }
         key = 's' + n++;
-        spans[key] = { kind, issue, text: body.replace(/~/g, '').replace(/\s+/g, ' ').trim() };
+        spans[key] = { kind, issue, inferred, text: body.replace(/~/g, '').replace(/\s+/g, ' ').trim() };
       }
       for (const part of body.match(/\s+|\S+/g) || []) {
         if (/^\s/.test(part)) { pendingSpace = true; continue; }
