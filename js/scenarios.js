@@ -60,7 +60,6 @@
       'Words stream in about 1.5 s behind the speech. The "live" cues are small: a thin bar on the line being received, a cursor, and ● RX/TX in the panel header.',
       'Callsigns are the only bright text; the newest line is slightly brighter than the rest, which all look the same.',
       '○ = waiting for the readback, dim ✓ = read back correctly. The loop is visible without reading the text.',
-      'The flight being talked about is highlighted in the traffic list.',
       'CFL/XFL in the traffic list are what you enter in the label (simulated). The system compares them with what was said; here they match.',
     ],
     notes: {
@@ -70,7 +69,7 @@
         'Shows the core idea: the system understands the transmissions, not just transcribes them.',
       ],
       cons: [
-        'Movement pulls the eye: streaming text, the blinking cursor and list highlights are all motion in the controller\'s peripheral vision next to the radar. The panel could be quieter still.',
+        'Movement pulls the eye: streaming text, the blinking cursor and values lighting up in the list are all motion in the controller\'s peripheral vision next to the radar. The panel could be quieter still.',
         '○/✓ on every clearance adds many small symbols. Showing nothing when all is well is calmer, but then "checked and OK" looks like "not checked" (e.g. system down). A status indicator in the header could cover that.',
         '4 rows is only 15–30 s of history when it is busy (HIST covers looking further back).',
       ],
@@ -78,6 +77,7 @@
         'The system does not fill in the lists. The controller enters clearances in the flight\'s label (here: CFL/XFL in the traffic list, simulated). The AI compares what was said with what was entered and flags a mismatch, like today\'s Mode S check that flags when the controller\'s input differs from what the pilot has set.',
         'Phone calls get their own transcript window instead of sharing the R/T panel.',
         'The transfer window is removed; next sector and its frequency are columns in the traffic list.',
+        'No highlight of the flight in the traffic list when its callsign is mentioned (highlighting the radar label instead is an open question).',
       ],
       open: [
         'Show ✓ for a correct readback, or keep "all OK" invisible?',

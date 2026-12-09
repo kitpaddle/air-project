@@ -261,9 +261,6 @@ select {
 .gtable th.mk, .gtable td.mk { width: 4px; padding: 0; }
 .gtable td.mk.lvl-caution { background: var(--caution); }
 .gtable td.mk.lvl-warning { background: var(--warning); }
-.gtable tr.spk td { background: rgba(141, 180, 226, .11); }
-.gtable tr.spk td.mk.lvl-caution { background: var(--caution); }
-.gtable tr.spk td.mk.lvl-warning { background: var(--warning); }
 .gtable td.chg { background: rgba(141, 180, 226, .26); color: #fff; }
 .gtable td.bad { color: var(--caution); }
 .gtable tr.done td { color: var(--g-dim); }

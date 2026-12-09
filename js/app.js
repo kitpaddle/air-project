@@ -353,15 +353,8 @@
 
   function renderLists() {
     const traffic = E.trafficAt(sc, ctx, T, opts);
-    // flights whose callsign has just been transcribed
-    const speaking = new Set();
-    sc.events.forEach((ev) => {
-      if (T < ev.t || T >= E.completeTime(ev, opts) + 1.5) return;
-      ev.tokens.slice(0, E.visibleCount(ev, T, opts)).forEach((tk) => {
-        const s = tk.kind === 'cs' && ev.spans[tk.span];
-        if (s && s.cs) speaking.add(s.cs);
-      });
-    });
+    // (No highlight of a flight's row when its callsign is mentioned: dropped 2026-12-09.
+    // Whether to highlight the callsign in the radar label instead is an open question.)
     const marks = {};
     Object.values(states).forEach((s) => {
       if (!isOpenAlert(s)) return;
@@ -384,9 +377,8 @@
       const starTip = starBad ? ` data-tip="${esc(f.star)} is not a published arrival for ${esc(f.ades)}"` : '';
       const nx = ctx.sectors[f.next] || {};
       const nxTip = nx.name ? ` data-tip="${esc(nx.name)}${f.transferred ? ' (transferred)' : ''}"` : '';
-      const cls = [speaking.has(f.cs) ? 'spk' : '', f.transferred ? 'done' : ''].join(' ').trim();
       return (
-        `<tr class="${cls}">` +
+        `<tr class="${f.transferred ? 'done' : ''}">` +
         `<td class="mk ${mk ? mk.cls : ''}"></td>` +
         `<td class="cs">${esc(f.cs)}${sim}</td>` +
         `<td>${esc(f.type)}</td><td>${esc(f.ades)}</td>` +
