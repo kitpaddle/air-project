@@ -60,6 +60,7 @@
       'Words stream in about 1.5 s behind the speech. The "live" cues are small: a thin bar on the line being received, a cursor, and ● RX/TX in the panel header.',
       'Callsigns are the only bright text; the newest line is slightly brighter than the rest, which all look the same.',
       '○ = waiting for the readback, dim ✓ = read back correctly. The loop is visible without reading the text.',
+      'Finnair reads back the frequency the way pilots often do, shortened: "28175" for 128.175. The system accepts that as a correct readback.',
       'CFL/XFL in the traffic list are what you enter in the label (simulated). The system compares them with what was said; here they match.',
     ],
     notes: {
@@ -78,6 +79,7 @@
         'Phone calls get their own transcript window instead of sharing the R/T panel.',
         'The transfer window is removed; next sector and its frequency are columns in the traffic list.',
         'No highlight of the flight in the traffic list when its callsign is mentioned (highlighting the radar label instead is an open question).',
+        'Frequency readbacks are often shortened: pilots drop the first, sometimes also the second digit, and "decimal" (118.505 read back as "18505"). The check must accept that as correct.',
       ],
       open: [
         'Show ✓ for a correct readback, or keep "all OK" invisible?',
@@ -90,7 +92,8 @@
       { id: 'c1', t: 10, type: 'TX', rb: true, text: '[Scandinavian 1422], descend {flight level 210}', sets: { cs: 'SAS1422', cfl: 210 } },
       { t: 15, type: 'RX', readbackOf: 'c1', text: 'Descend {flight level 210}, [Scandinavian 1422]' },
       { id: 'c2', t: 21, type: 'TX', rb: true, text: '[Finnair 3AB], contact Stockholm Control {128.175}, good day' },
-      { t: 27.5, type: 'RX', readbackOf: 'c2', text: '{128.175}, [Finnair 3AB], good day', sets: { cs: 'FIN3AB', transferred: true } },
+      // shortened frequency readback, as pilots often do (128.175 -> "28175"): accepted as correct
+      { t: 27.5, type: 'RX', readbackOf: 'c2', text: '{28175}, [Finnair 3AB], good day', sets: { cs: 'FIN3AB', transferred: true } },
       { t: 34, type: 'PH', who: 'APP', text: 'Sector 4, Approach. [KLM 1104] at {flight level 110}, {speed 250} please' },
       { t: 41, type: 'PH', who: 'S4', text: '{Flight level 110}, {speed 250}, [KLM 1104]. Sector 4', sets: { cs: 'KLM1104', xfl: 110 } },
       { id: 'c3', t: 47.5, type: 'TX', rb: true, text: '[KLM 1104], descend {flight level 110}, reduce {speed 250} knots', sets: { cs: 'KLM1104', cfl: 110 } },

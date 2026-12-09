@@ -61,6 +61,16 @@ Repo: kitpaddle/air-project (public). Push straight to `main` with no PR.
 - Pinning of open items was removed so the panel stays 4 rows. The "N OPEN" counter in the panel
   header covers items that have scrolled away.
 
+## Domain rules for the checks (from the owner, an ACC controller)
+
+Keep these in mind when writing scenarios or describing what the system checks:
+- **Shortened frequency readbacks are normal and correct.** Pilots often drop the first digit,
+  sometimes also the second, and don't say "decimal": 118.505 is read back as "18505" (or even
+  "8505"). Only a frequency that differs in the digits actually said is a wrong readback. Scenario 1
+  shows an accepted shortened readback ("28175" for 128.175).
+- Controllers enter clearances in the flight's label; Mode S already flags label input vs the pilot's
+  selected level. The transcript check compares speech with the label input in the same spirit.
+
 ## Code map
 
 - `js/context.js`: sector context. **All data is fictitious** (repo is public). The arrival names
