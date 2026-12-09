@@ -40,8 +40,9 @@ Repo: kitpaddle/air-project (public). Push straight to `main` with no PR.
   coordination), so it can flag the controller's own transmissions too. The owner's example: clearing
   the NORTEL5Q arrival when only NORTEL6Q exists.
 - Page layout (presenter chrome, not part of the ATCO screen): the playback bar and timeline sit above
-  the mock screen and are exactly as wide as it. The right column holds the scenario picker, the
-  scenario explanation, and the legend, which is collapsed and expands on hover or focus.
+  the mock screen and are exactly as wide as it. The right column holds the scenario picker and the
+  scenario explanation. The legend is a small "LEGEND" button in the top-right corner of the page header
+  and drops down over the page on hover or focus.
 - There is no display-options panel: these settings were decided on 2026-12-08 and are fixed in
   `DISPLAY` in `js/app.js`. The only user toggles are playback speed and **Voice** (read-aloud, next to
   the playback buttons).

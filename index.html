@@ -13,6 +13,31 @@
       <span class="logo">AIR</span>
       <span class="sub">Live transcript &amp; readback assistant · interactive mockup</span>
     </div>
+    <div class="legend-menu" tabindex="0" aria-label="Legend, opens on hover or focus">
+      <span class="legend-head">Legend <span class="chev" aria-hidden="true">▾</span></span>
+      <div class="legend-pop">
+        <div class="legend-panel">
+          <div class="legend">
+            <span class="ttype tx">TX</span><span>your transmission</span>
+            <span class="ttype rx">RX</span><span>pilot transmission</span>
+            <span class="ttype ph">PH</span><span>phone call (coordination)</span>
+            <span class="rbwait">○</span><span>awaiting readback</span>
+            <span class="rbok">✓</span><span>readback matches</span>
+            <span><span class="pill lvl-info"><b>i</b>info</span></span><span>hint only, never an alert</span>
+            <span><span class="pill lvl-caution"><b>▲</b>caution</span></span><span>check this</span>
+            <span><span class="pill lvl-warning"><b>◆</b>warning</span></span><span>act now</span>
+            <span><span class="pill res"><b>✓</b>fixed</span></span><span>corrected (clears by itself)</span>
+            <span class="ldot lvl-caution">●</span><span>linked to an item on another line</span>
+            <span class="lc">word</span><span>uncertain word (low confidence)</span>
+            <span class="unk">?</span><span>word not understood</span>
+            <span class="rbq">?</span><span>readback could not be verified</span>
+            <span><span class="pill exp"><b>–</b>faded</span></span><span>not resolved within 2 min (warnings never fade)</span>
+            <span class="sim">≈</span><span>similar callsign on frequency</span>
+          </div>
+          <p class="keys">Space play/pause · ← → step · R restart · E history · V voice · hover a line to see what it belongs to</p>
+        </div>
+      </div>
+    </div>
   </header>
 
   <main class="layout">
@@ -97,32 +122,6 @@
         <p id="sc-desc"></p>
         <h3>What to look for</h3>
         <ul id="sc-look"></ul>
-      </section>
-
-      <section class="card legend-card" tabindex="0" aria-label="Legend, expands on hover or focus">
-        <h3 class="legend-head">Legend <span class="chev" aria-hidden="true">▸</span></h3>
-        <div class="legend-body">
-        <div class="legend-inner">
-        <div class="legend">
-          <span class="ttype tx">TX</span><span>your transmission</span>
-          <span class="ttype rx">RX</span><span>pilot transmission</span>
-          <span class="ttype ph">PH</span><span>phone call (coordination)</span>
-          <span class="rbwait">○</span><span>awaiting readback</span>
-          <span class="rbok">✓</span><span>readback matches</span>
-          <span><span class="pill lvl-info"><b>i</b>info</span></span><span>hint only, never an alert</span>
-          <span><span class="pill lvl-caution"><b>▲</b>caution</span></span><span>check this</span>
-          <span><span class="pill lvl-warning"><b>◆</b>warning</span></span><span>act now</span>
-          <span><span class="pill res"><b>✓</b>fixed</span></span><span>corrected (clears by itself)</span>
-          <span class="ldot lvl-caution">●</span><span>linked to an item on another line</span>
-          <span class="lc">word</span><span>uncertain word (low confidence)</span>
-          <span class="unk">?</span><span>word not understood</span>
-          <span class="rbq">?</span><span>readback could not be verified</span>
-          <span><span class="pill exp"><b>–</b>faded</span></span><span>not resolved within 2 min (warnings never fade)</span>
-          <span class="sim">≈</span><span>similar callsign on frequency</span>
-        </div>
-        <p class="keys">Space play/pause · ← → step · R restart · E history · V voice · hover a line to see what it belongs to</p>
-        </div>
-        </div>
       </section>
     </aside>
   </main>

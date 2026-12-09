@@ -39,8 +39,9 @@ button, select, input { font: inherit; color: inherit; }
 /* ---------- top bar & transport ---------- */
 
 .topbar {
+  position: relative; z-index: 20; /* keeps the legend dropdown above the page */
   display: flex; align-items: center; gap: 24px; flex-wrap: wrap;
-  padding: 14px 24px; border-bottom: 1px solid var(--rule);
+  padding: 12px 24px; border-bottom: 1px solid var(--rule);
 }
 .brand { display: flex; align-items: baseline; gap: 14px; }
 .logo { font-weight: 700; letter-spacing: .16em; font-size: 18px; }
@@ -278,16 +279,28 @@ select {
 }
 #scenario { width: 100%; margin: 7px 0 12px; padding: 8px 10px; font-size: 15px; font-weight: 600; cursor: pointer; }
 
-/* legend: only the title until hovered (or focused) */
-.legend-card { outline: none; }
-.legend-card:focus-visible { border-color: var(--sel-border); }
-.legend-head { display: flex; justify-content: space-between; align-items: center; margin: 0 !important; cursor: default; }
-.chev { display: inline-block; font-size: 12px; transition: transform .2s ease; }
-.legend-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .25s ease; }
-.legend-inner { min-height: 0; overflow: hidden; }
-.legend-inner > .legend { margin-top: 10px; }
-.legend-card:hover .legend-body, .legend-card:focus-within .legend-body { grid-template-rows: 1fr; }
-.legend-card:hover .chev, .legend-card:focus-within .chev { transform: rotate(90deg); }
+/* legend: a small button in the top-right corner; the legend drops down on hover or focus */
+.legend-menu { position: relative; margin-left: auto; outline: none; }
+.legend-head {
+  display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; cursor: default;
+  background: var(--panel); border: 1px solid var(--rule); border-radius: 6px;
+  font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .09em; color: var(--muted);
+}
+.legend-menu:hover .legend-head, .legend-menu:focus-within .legend-head { color: var(--text); border-color: var(--sel-border); }
+.chev { font-size: 11px; }
+/* padding-top (not margin) bridges the gap so the mouse can move into the panel without closing it */
+.legend-pop {
+  position: absolute; right: 0; top: 100%; z-index: 30; padding-top: 8px;
+  opacity: 0; visibility: hidden; transform: translateY(-4px);
+  transition: opacity .15s ease, transform .15s ease, visibility 0s linear .15s;
+}
+.legend-menu:hover .legend-pop, .legend-menu:focus-within .legend-pop {
+  opacity: 1; visibility: visible; transform: none; transition: opacity .15s ease, transform .15s ease;
+}
+.legend-panel {
+  width: 390px; padding: 12px; background: var(--panel); border: 1px solid var(--rule); border-radius: 8px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, .55);
+}
 .card h3 { margin: 0 0 8px; font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); }
 .card p { margin: 0 0 14px; color: var(--soft); }
 .card ul { margin: 0; padding-left: 18px; }
@@ -298,7 +311,7 @@ select {
   padding: 10px 12px; color: var(--g-text); font-size: 13px;
 }
 .legend > span:nth-child(odd) { justify-self: start; }
-.keys { margin: 12px 0 0 !important; font-size: 12px; color: var(--muted) !important; }
+.keys { margin: 10px 2px 0; font-size: 12px; color: var(--muted); }
 
 /* ---------- tooltip ---------- */
 
