@@ -38,6 +38,9 @@ Repo: kitpaddle/air-project (public). Push straight to `main` with no PR.
 - One line per transmission: `RX` (pilot) / `TX` (controller) / `PH` (phone), the `HH:MM:SS` when the
   transmission started, then the text **streaming word by word**, **1.5 s** behind the speech
   (the owner prefers word by word as long as the delay stays under about 2 s).
+- **No highlighting of a flight's row in the traffic list when its callsign is mentioned**, in any
+  scenario (removed 2026-12-09; the owner felt it added nothing). Highlighting the callsign in the
+  radar label instead is an open question.
 - **4 rows** by default, **newest at the bottom**. Only the newest line is slightly brighter; older
   lines all look the same (a graded fade was tried and dropped 2026-12-09). The oldest line
   collapses/slides out at the top as a new one arrives. **HIST** grows the panel to **10 rows** and makes it scrollable through the whole
