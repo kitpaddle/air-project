@@ -213,10 +213,10 @@ select {
   color: var(--info); font: 600 12px/18px var(--mono); vertical-align: 1px;
 }
 .iss.exp { text-decoration-line: none; }
-/* accepted, but not a full readback (e.g. shortened frequency): solid thin blue, not italic */
+/* accepted, but not a full readback (e.g. shortened frequency): wavy blue, not italic */
 .inf {
-  text-decoration: underline solid rgba(134, 191, 214, .8);
-  text-decoration-thickness: 1.5px; text-underline-offset: 4px; cursor: help;
+  text-decoration: underline wavy rgba(134, 191, 214, .85);
+  text-decoration-thickness: 1px; text-underline-offset: 4px; cursor: help;
 }
 .blocked { color: var(--g-dim); font-style: italic; letter-spacing: .02em; }
 

@@ -67,7 +67,7 @@ Keep these in mind when writing scenarios or describing what the system checks:
 - **Shortened frequency readbacks are normal and correct.** Pilots often drop the first digit,
   sometimes also the second, and don't say "decimal": 118.505 is read back as "18505" (or even
   "8505"). Only a frequency that differs in the digits actually said is a wrong readback. Scenario 1
-  shows an accepted shortened readback ("28175" for 128.175), marked with a thin solid blue underline
+  shows an accepted shortened readback ("28175" for 128.175), marked with a wavy blue underline
   (`{28175|=128.175}`) meaning "accepted, but not a full readback". This is distinct from the dotted
   italic "uncertain word" style. How strictly to accept or flag these needs tuning (open question).
 - Controllers enter clearances in the flight's label; Mode S already flags label input vs the pilot's

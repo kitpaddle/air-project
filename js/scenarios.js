@@ -62,7 +62,7 @@
       'Words stream in about 1.5 s behind the speech. The "live" cues are small: a thin bar on the line being received, a cursor, and ● RX/TX in the panel header.',
       'Callsigns are the only bright text; the newest line is slightly brighter than the rest, which all look the same.',
       '○ = waiting for the readback, dim ✓ = read back correctly. The loop is visible without reading the text.',
-      'Finnair reads back the frequency the way pilots often do, shortened: "28175" for 128.175. The system accepts it (✓), but a thin blue underline shows it is not a full readback. Hover it to see what it was matched to.',
+      'Finnair reads back the frequency the way pilots often do, shortened: "28175" for 128.175. The system accepts it (✓), but a wavy blue underline shows it is not a full readback. Hover it to see what it was matched to.',
       'CFL/XFL in the traffic list are what you enter in the label (simulated). The system compares them with what was said; here they match.',
     ],
     notes: {
@@ -86,7 +86,7 @@
       open: [
         'Show ✓ for a correct readback, or keep "all OK" invisible?',
         'Should the callsign in the flight\'s radar label be highlighted for a few seconds when it is mentioned on frequency?',
-        'How strictly shortened readbacks (e.g. "28175" for 128.175) are accepted or flagged needs tuning. Is a thin blue underline (accepted, but not a full readback) the right way to show it, or should an accepted readback look completely normal?',
+        'How strictly shortened readbacks (e.g. "28175" for 128.175) are accepted or flagged needs tuning. Is a wavy blue underline (accepted, but not a full readback) the right way to show it, or should an accepted readback look completely normal?',
       ],
     },
     events: [
