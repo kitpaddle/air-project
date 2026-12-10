@@ -90,6 +90,9 @@ Keep these in mind when writing scenarios or describing what the system checks:
   italic "uncertain word" style. How strictly to accept or flag these needs tuning (open question).
 - Controllers enter clearances in the flight's label; Mode S already flags label input vs the pilot's
   selected level. The transcript check compares speech with the label input in the same spirit.
+- **Don't overstate speech-recognition confusion.** The owner believes the system recognises digit
+  sequences like 1242 vs 1422 much better than pilots do; a con claiming it mixes them up was removed
+  from scenario 5 (2026-12-10).
 - **Existence check** (scenario 3): anything said that does not exist in the system data is flagged:
   arrival routes, waypoints and other fixes, VORs, and frequencies. It applies to the controller's own
   transmissions as well as readbacks.

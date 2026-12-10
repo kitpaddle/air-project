@@ -299,7 +299,6 @@
         'No extra hint just because similar callsigns exist, so no noise every time one of them is called.',
       ],
       cons: [
-        'The highest false-alarm risk: 1242 and 1422 use the same digits, which is why they are confusing, and the speech-to-text can mix them up just as easily as a pilot can.',
         'The silent case is not covered: if the wrong aircraft takes the clearance without reading back, the transcript sees nothing.',
         'Pilots often say callsigns unclearly or shorten them, which makes the check harder.',
       ],
