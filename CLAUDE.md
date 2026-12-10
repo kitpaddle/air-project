@@ -63,8 +63,11 @@ Repo: kitpaddle/air-project (public). Push straight to `main` with no PR.
   lines all look the same (a graded fade was tried and dropped 2026-12-09). The oldest line
   collapses/slides out at the top as a new one arrives. **HIST** grows the panel (R/T 16, phone 10 rows) and makes it scrollable through the whole
   history. It follows the newest line unless the user has scrolled back.
-- **Calm by default** to avoid alarm fatigue: no colour unless something is wrong. Levels: info
-  (blue, never an alert) and caution (amber); red warning exists but is currently unused.
+- **Calm by default** to avoid alarm fatigue: no colour unless something is wrong. Levels:
+  **info** (blue: the system is unsure, e.g. uncertain words, readback not verifiable),
+  **notice** (purple, added 2026-12-10: the system is sure something is missing but it's minor, e.g. an
+  incomplete readback; the controller decides; not counted in the OPEN counter),
+  **caution** (amber: likely error), and **warning** (red, currently unused).
   Recognised items are **not** underlined; only problem words are.
 - The system **knows the context** (flight plans, next-sector frequencies, published arrivals, phone
   coordination), so it can flag the controller's own transmissions too. The owner's example: clearing
@@ -140,8 +143,10 @@ level, styling of the correct vs wrong value, and the label wording. **3 (invali
 and notes written, scope = routes/fixes/VORs/frequencies, label "Clearance Warning"; still open:
 showing the correct value on the line, and flag timing. The old "similar callsigns" scenario was split
 (2026-12-10) into **4 (unknown-callsign)** and **5 (wrong-aircraft; was similar-callsigns)**, both with
-card and notes written. Next: **6 (missing-readback)**. Scenarios 6–9 still use specific label texts
-and haven't been reworked to the new card/notes structure yet.
+card and notes written. **6 (missing-readback)**: incomplete readback made a purple notice
+("Incomplete Read-Back"), no readback stays amber ("No Read-Back"); card and notes written. Next:
+**7 (wrong-frequency)**. Scenarios 7–9 still use specific label texts and haven't been reworked to the
+new card/notes structure yet.
 
 ## Open questions / likely next steps
 

@@ -23,6 +23,7 @@
   --ph: #b8a2dd;
   --ok: #7ea58b;
   --info: #86bfd6;
+  --notice: #cf8ef5; /* purple: worth a look, the controller decides */
   --caution: #f2b53a;
   --warning: #ff6b66;
 
@@ -80,6 +81,7 @@ select {
 .tk-iss { position: absolute; top: -5px; width: 2px; height: 20px; border-radius: 1px; }
 .tk-iss.lvl-caution { background: var(--caution); }
 .tk-iss.lvl-warning { background: var(--warning); }
+.tk-iss.lvl-notice { background: var(--notice); }
 .scrub input {
   position: absolute; inset: 0; width: 100%; height: 32px; margin: 0;
   background: transparent; -webkit-appearance: none; appearance: none; cursor: pointer;
@@ -204,6 +206,7 @@ select {
 .iss.lvl-caution { color: var(--caution); text-decoration-color: var(--caution); }
 .iss.lvl-warning { color: var(--warning); text-decoration-color: var(--warning); }
 .iss.lvl-info { text-decoration-style: dotted; text-decoration-color: var(--info); }
+.iss.lvl-notice { color: var(--notice); text-decoration-color: var(--notice); text-decoration-thickness: 1.5px; }
 /* soft caution: light amber, dotted (e.g. a callsign that does not exist) */
 .iss.lvl-caution.soft { color: #f6d58f; text-decoration-style: dotted; text-decoration-color: #f6d58f; }
 .iss.res { text-decoration-line: none; }
@@ -242,6 +245,7 @@ select {
 .pill b { font-size: 10.5px; }
 .pill.lvl-info { color: var(--info); border-color: rgba(134, 191, 214, .38); border-style: dashed; font-weight: 500; }
 .pill.lvl-caution { color: var(--caution); border-color: rgba(242, 181, 58, .65); background: rgba(242, 181, 58, .09); }
+.pill.lvl-notice { color: var(--notice); border-color: rgba(207, 142, 245, .5); background: transparent; font-weight: 500; }
 .pill.lvl-caution.soft { color: #f6d58f; border-style: dashed; border-color: rgba(246, 213, 143, .6); background: transparent; }
 .pill.lvl-warning { color: #ffdedc; border-color: var(--warning); background: rgba(255, 107, 102, .3); }
 .pill.res { color: var(--g-dim); font-weight: 500; text-decoration: line-through; text-decoration-color: rgba(133, 141, 150, .7); }
@@ -254,6 +258,7 @@ select {
 .lm { display: inline-block; width: 14px; text-align: center; font-size: 13px; line-height: 1; }
 .lm.lvl-caution { color: var(--caution); font-size: 12px; }
 .lm.lvl-warning { color: var(--warning); font-size: 11px; }
+.lm.lvl-notice { color: var(--notice); font-size: 12px; }
 .lm.info { color: var(--info); font-size: 10px; }
 .lm.info.q { font: 700 13px var(--mono); }
 .lm.ok { color: var(--ok); opacity: .85; }
@@ -354,6 +359,7 @@ select {
 .tip .lv.lvl-info { color: var(--info); }
 .tip .lv.lvl-caution { color: var(--caution); }
 .tip .lv.lvl-warning { color: var(--warning); }
+.tip .lv.lvl-notice { color: var(--notice); }
 .tip .lv.res { color: var(--ok); }
 .tip .lv.exp { color: var(--g-dim); }
 .tip p { margin: 4px 0 0; color: var(--soft); }

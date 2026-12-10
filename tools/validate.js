@@ -19,7 +19,7 @@ let warnings = 0;
 const err = (s, m) => { errors++; console.log(`  ERROR   [${s}] ${m}`); };
 const warn = (s, m) => { warnings++; console.log(`  warning [${s}] ${m}`); };
 
-const LEVELS = ['info', 'caution', 'warning'];
+const LEVELS = ['info', 'notice', 'caution', 'warning'];
 const FIELDS = ['cfl', 'xfl', 'star', 'transferred'];
 const o = { mode: 'word', latency: 1.5 }; // same as DISPLAY in js/app.js
 const scIds = new Set();

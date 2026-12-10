@@ -10,8 +10,8 @@
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const pad3 = (n) => (n == null || n === '' ? '' : String(n).padStart(3, '0'));
-  const ICON = { info: 'i', caution: '▲', warning: '◆' };
-  const LEVEL_NAME = { info: 'INFO', caution: 'CAUTION', warning: 'WARNING' };
+  const ICON = { info: 'i', notice: '•', caution: '▲', warning: '◆' };
+  const LEVEL_NAME = { info: 'INFO', notice: 'NOTICE', caution: 'CAUTION', warning: 'WARNING' };
 
   /* ---------- settings ---------- */
 
@@ -172,7 +172,7 @@
       .filter((ev) => ev.t >= 0) // pre-filled history is not on the timeline
       .map((ev) => `<i class="tk ${ev.type.toLowerCase()}" style="left:${pct(ev.t)};width:${pct(ev.dur)}"></i>`);
     Object.values(sc.issues).forEach((is) => {
-      if (SEV[is.level] < 2) return;
+      if (SEV[is.level] < SEV.notice) return; // timeline marks for notice, caution, warning
       const tm = E.issueTimes(sc, is, opts);
       out.push(`<i class="tk-iss lvl-${is.level}" style="left:${pct(tm.appear)}"></i>`);
       if (is.escalate && tm.escalate < tm.resolve) {
@@ -234,24 +234,28 @@
 
   // Each line has two status places:
   //  left  - one small symbol: ○ awaiting readback, ✓ ok/corrected, ● amber (caution) or ▲ red (warning)
-  //          when the line is involved in an open issue, ● blue info, ? readback could not be verified
+  //          when the line is involved in an open issue, ● purple notice (worth a look, the controller
+  //          decides), ● blue info, ? readback could not be verified
   //  right - the highlighted label, only on the line that owns the issue (details in its tooltip)
+  const isMarked = (s) => SEV[s.level] >= SEV.notice; // notice, caution, warning (not info)
   function lineMarks(ev, done, shown) {
     const own = ev.issues.map((is) => states[is.id]).filter((s) => s.visible);
     const ownOpen = own.filter((s) => isLive(s) && isAlert(s)).sort(bySev);
+    const ownNotice = own.filter((s) => isLive(s) && s.level === 'notice');
     const ownInfo = own.filter((s) => isLive(s) && s.level === 'info');
-    const ownDone = own.filter((s) => !isLive(s) && SEV[s.issue.level] >= 2);
+    const ownDone = own.filter((s) => !isLive(s) && SEV[s.issue.level] >= SEV.notice);
 
     // issues that live on another line but concern this one (via words already shown, or via its readback)
     const viaWords = ev.tokens.slice(0, shown).map((t) => t.issue).filter((id) => id && ev.linked.includes(id));
     const rbIssues = ev.readbacks.map((id) => sc.byId[id].issues.map((x) => x.id)).reduce((a, b) => a.concat(b), []);
     const linked = viaWords.concat(rbIssues).map((id) => states[id]).filter((s) => s && s.visible);
-    const linkedOpen = linked.filter((s) => isLive(s) && isAlert(s)).sort(bySev);
+    const linkedMarked = linked.filter((s) => isLive(s) && isMarked(s));
     const unverified = rbIssues.map((id) => states[id]).filter((s) => s.visible && isLive(s) && s.level === 'info');
 
     // right: the label
     let right = '';
     if (ownOpen.length) right = pill(ownOpen[0]) + (ownOpen.length > 1 ? `<span class="more">+${ownOpen.length - 1}</span>` : '');
+    else if (ownNotice.length) right = pill(ownNotice[0]);
     else if (ownInfo.length) right = pill(ownInfo[0]);
     else if (ownDone.length) right = pill(ownDone[ownDone.length - 1]); // corrected or timed out: quiet record
 
@@ -259,11 +263,11 @@
     const mark = (cls, sym, s, tip) =>
       `<span class="lm ${cls}"${s ? ` data-issue="${esc(s.id)}"` : ''}${tip ? ` data-tip="${tip}"` : ''}>${sym}</span>`;
     let left = '';
-    const open = ownOpen.concat(linkedOpen).sort(bySev);
+    const open = ownOpen.concat(ownNotice, linkedMarked).sort(bySev);
     if (open.length) left = mark('lvl-' + open[0].level, open[0].level === 'warning' ? '▲' : '●', open[0]);
     else if (ownInfo.length) left = mark('info', '●', ownInfo[0]);
     else if (unverified.length) left = mark('info q', '?', unverified[0]);
-    else if (own.concat(linked).some((s) => s.resolved && SEV[s.issue.level] >= 2)) {
+    else if (own.concat(linked).some((s) => s.resolved && SEV[s.issue.level] >= SEV.notice)) {
       left = mark('ok', '✓', null, 'Corrected');
     } else if (ownDone.length || linked.some((s) => s.expired)) left = ''; // timed out: nothing to say
     else if (ev.rb && done) {

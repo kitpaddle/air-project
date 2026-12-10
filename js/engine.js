@@ -14,10 +14,12 @@
     Q: 'quebec', R: 'romeo', S: 'sierra', T: 'tango', U: 'uniform', V: 'victor', W: 'whiskey',
     X: 'x-ray', Y: 'yankee', Z: 'zulu',
   };
-  const SEV = { info: 1, caution: 2, warning: 3 };
+  // info: the system is unsure (blue); notice: worth a look, the controller decides (purple, not
+  // counted as an alert); caution: likely error (amber); warning: red (currently unused)
+  const SEV = { info: 1, notice: 1.5, caution: 2, warning: 3 };
   // Unresolved issues fade to neutral after this many seconds; warnings never do.
   // (Owner's provisional rule 2026-12-08: cautions after 2 min, to be revisited.)
-  const TIMEOUT = { info: 120, caution: 120 };
+  const TIMEOUT = { info: 120, notice: 120, caution: 120 };
 
   /* ---------- text ---------- */
 

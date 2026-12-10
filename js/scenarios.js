@@ -336,20 +336,43 @@
     // earlier, uneventful exchanges that pre-fill the transcripts (js/history.js)
     history: ['sas1422-call', 'nax7rk-call', 'wzz4gk-call', 'sas1242-climb', 'ph-app-arr', 'ph-s2-wzz4gk'],
     description:
-      'Two common cases: a readback that leaves out an element (the frequency) and an instruction that gets no reply at all.',
+      'Two common cases. A readback that leaves out an element (here the frequency) happens often and is usually harmless, so it is shown as a purple notice: visible, but low-key, and the controller decides whether to act. An instruction that gets no reply at all is more serious and stays amber.',
     lookFor: [
-      'The element that was not read back is highlighted in your clearance.',
-      '"No readback" appears on the clearance line itself after about 12 s without a reply.',
-      'Other traffic carries on in between, and the open item keeps its colour.',
+      'Finnair reads back without the frequency: the frequency in your clearance turns purple, both lines get a purple dot on the left, and the readback gets a purple "Incomplete Read-Back" label. Hover it for what is missing.',
+      'Purple is not counted in the OPEN counter. Here you decide to ask for the frequency; when it is read back, the notice clears itself (✓).',
+      'KLM 1104 does not answer the heading instruction: after about 12 s an amber "No Read-Back" label appears on the clearance line itself.',
+      'Other traffic carries on in between; when KLM finally reads back, the caution clears itself.',
     ],
+    notes: {
+      pros: [
+        'Incomplete readbacks are common and often harmless; purple shows them without competing with real errors, and leaves the decision to the controller.',
+        '"No Read-Back" catches the instruction that is forgotten on a busy frequency: the controller moves on and nobody notices the reply never came.',
+        'Both clear themselves when the missing part is heard on frequency.',
+      ],
+      cons: [
+        'Which elements must be read back (levels, headings, speeds, frequencies, SSR codes, runway...) is defined by procedure; a missing frequency is formally a readback error, so making it purple downgrades it. The rules for what is purple and what is amber must be set carefully.',
+        'A fourth colour (blue, purple, amber, and red in reserve) is more to learn; purple is also close to the lavender used for other units in the phone transcript.',
+        'Purple items do not count as open, so once a line has scrolled away nothing reminds the controller. That is the intention, but it is a trade-off.',
+        '"No Read-Back" after a fixed 12 s may be too early on a busy frequency where the pilot waits for a gap, and it must accept non-standard replies ("roger", "wilco").',
+      ],
+      decisions: [
+        'An incomplete readback is a purple notice, "Incomplete Read-Back": visible but low-key, not counted as open, the controller decides (2026-12-10).',
+        'Purple = notice: the system is sure something is missing but it is minor. Blue stays for "the system is unsure" (uncertain words, readback that cannot be verified).',
+      ],
+      open: [
+        'Which missing elements are purple and which amber (e.g. a missing level vs a missing frequency)?',
+        'Should "No Read-Back" also be purple, or stay amber?',
+        'Fixed 12 s for "No Read-Back", or adapt to how busy the frequency is?',
+      ],
+    },
     events: [
       { id: 'c1', t: 1, type: 'TX', rb: true, text: '[Finnair 3AB], contact Stockholm Control {128.175|e1}' },
       {
         id: 'r1', t: 7, type: 'RX', readbackOf: 'c1', text: 'Over to Control, [Finnair 3AB], good day',
         issues: [{
-          id: 'e1', level: 'caution', resolvedBy: 'r2',
-          short: 'FREQ not read back',
-          title: 'Incomplete readback',
+          id: 'e1', level: 'notice', resolvedBy: 'r2',
+          short: 'Incomplete Read-Back',
+          title: 'Readback without the frequency',
           detail: 'The frequency 128.175 (@{c1}) was not read back.',
         }],
       },
@@ -359,7 +382,7 @@
         id: 'c3', t: 23, type: 'TX', rb: true, text: '[KLM 1104], turn left {heading 250}',
         issues: [{
           id: 'e2', level: 'caution', at: 13, resolvedBy: 'r3',
-          short: 'No readback',
+          short: 'No Read-Back',
           title: 'No readback received',
           detail: 'KLM1104 has not replied to the heading instruction.',
         }],
