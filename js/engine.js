@@ -257,7 +257,13 @@
   function issueTimes(sc, is, o) {
     const ev = sc.byId[is.owner];
     let appear = null;
-    if (is.at != null) appear = ev.t + is.at;
+    if (is.noReply) {
+      // no reply: as soon as anyone else transmits first on the same channel, or after N s of silence
+      const end = ev.t + ev.dur;
+      const channel = ev.type === 'PH' ? ['PH'] : ['TX', 'RX'];
+      const other = sc.events.find((x) => x.t > end && channel.includes(x.type) && !x.readbackOf.includes(ev.id));
+      appear = Math.min(end + (is.silence || 12), other ? other.t + 0.3 : Infinity);
+    } else if (is.at != null) appear = ev.t + is.at;
     else if (o.mode === 'word' && is.when !== 'end') {
       const toks = ev.tokens.filter((t) => t.issue === is.id);
       if (toks.length) {

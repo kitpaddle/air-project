@@ -96,6 +96,10 @@ Keep these in mind when writing scenarios or describing what the system checks:
 - **Don't overstate speech-recognition confusion.** The owner believes the system recognises digit
   sequences like 1242 vs 1422 much better than pilots do; a con claiming it mixes them up was removed
   from scenario 5 (2026-12-10).
+- **No readback** (scenario 6): flagged as soon as anyone else transmits first on the frequency
+  (another pilot or the controller), or after 12 s of silence after the instruction. Amber for now.
+  Missing elements in a readback are purple for now. Colour choice for these needs more thought
+  (show what's missing without fatigue).
 - **Existence check** (scenario 3): anything said that does not exist in the system data is flagged:
   arrival routes, waypoints and other fixes, VORs, and frequencies. It applies to the controller's own
   transmissions as well as readbacks.

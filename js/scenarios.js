@@ -38,8 +38,10 @@
  *   title, detail (tooltip; @{eventId} becomes "TX 14:31:41")
  *   when: 'end'  show when the transmission is complete instead of
  *                as soon as the linked words appear
- *   at           show at a fixed time (seconds after this event starts),
- *                used for "no readback"
+ *   at           show at a fixed time (seconds after this event starts)
+ *   noReply      true: "no readback" timing. Shows as soon as anyone else
+ *                transmits first on the same channel, or after `silence`
+ *                seconds (default 12) of silence after this transmission
  *   resolvedBy   id of the event that resolves it
  *   escalate     {at, level, short, detail}: escalate if not resolved by then
  *                (seconds after this event starts)
@@ -340,7 +342,7 @@
     lookFor: [
       'Finnair reads back without the frequency: the frequency in your clearance turns purple, both lines get a purple dot on the left, and the readback gets a purple "Incomplete Read-Back" label. Hover it for what is missing.',
       'Purple is not counted in the OPEN counter. Here you decide to ask for the frequency; when it is read back, the notice clears itself (✓).',
-      'KLM 1104 does not answer the heading instruction: after about 12 s an amber "No Read-Back" label appears on the clearance line itself.',
+      'KLM 1104 does not answer the heading instruction. An amber "No Read-Back" label appears on the clearance line as soon as someone else transmits first (here: you, calling Lufthansa), or after 12 s if the frequency stays silent.',
       'Other traffic carries on in between; when KLM finally reads back, the caution clears itself.',
     ],
     notes: {
@@ -353,16 +355,16 @@
         'Which elements must be read back (levels, headings, speeds, frequencies, SSR codes, runway...) is defined by procedure; a missing frequency is formally a readback error, so making it purple downgrades it. The rules for what is purple and what is amber must be set carefully.',
         'A fourth colour (blue, purple, amber, and red in reserve) is more to learn; purple is also close to the lavender used for other units in the phone transcript.',
         'Purple items do not count as open, so once a line has scrolled away nothing reminds the controller. That is the intention, but it is a trade-off.',
-        '"No Read-Back" after a fixed 12 s may be too early on a busy frequency where the pilot waits for a gap, and it must accept non-standard replies ("roger", "wilco").',
+        'A pilot who is simply slow to answer on a quiet frequency is flagged after 12 s; the check must also accept non-standard replies ("roger", "wilco").',
       ],
       decisions: [
-        'An incomplete readback is a purple notice, "Incomplete Read-Back": visible but low-key, not counted as open, the controller decides (2026-12-10).',
+        'For now every missing element in a readback is a purple notice, "Incomplete Read-Back": visible but low-key, not counted as open, the controller decides (2026-12-10).',
         'Purple = notice: the system is sure something is missing but it is minor. Blue stays for "the system is unsure" (uncertain words, readback that cannot be verified).',
+        'No readback at all is amber, "No Read-Back", for now.',
+        '"No Read-Back" appears as soon as someone else transmits first (another pilot or the controller), or after 12 s of silence.',
       ],
       open: [
-        'Which missing elements are purple and which amber (e.g. a missing level vs a missing frequency)?',
-        'Should "No Read-Back" also be purple, or stay amber?',
-        'Fixed 12 s for "No Read-Back", or adapt to how busy the frequency is?',
+        'The choice of colour matters and needs more thought: it must show that something is missing without becoming fatiguing. For now all missing elements are purple and a missing readback is amber; whether some omissions (e.g. a level) deserve amber, or a missing readback purple, is still open.',
       ],
     },
     events: [
@@ -381,7 +383,7 @@
       {
         id: 'c3', t: 23, type: 'TX', rb: true, text: '[KLM 1104], turn left {heading 250}',
         issues: [{
-          id: 'e2', level: 'caution', at: 13, resolvedBy: 'r3',
+          id: 'e2', level: 'caution', noReply: true, resolvedBy: 'r3',
           short: 'No Read-Back',
           title: 'No readback received',
           detail: 'KLM1104 has not replied to the heading instruction.',
