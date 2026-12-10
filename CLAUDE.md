@@ -48,8 +48,9 @@ Repo: kitpaddle/air-project (public). Push straight to `main` with no PR.
 - **Two status places per line** (2026-12-10): a narrow **left column** with one small symbol
   (○ awaiting readback, ✓ ok/corrected, amber ● = line involved in an open caution, red ▲ = warning,
   blue ● info, blue ? = readback not verifiable) and, on the **right**, only the highlighted label on the
-  line that owns the issue. Labels are **generic categories** (e.g. "Read-Back Warning"); the specifics
-  are in the tooltip and in the highlighted words.
+  line that owns the issue. Labels are **generic categories**: "Read-Back Warning" (readback errors,
+  scenario 2), "Clearance Warning" (something in a clearance that is wrong against the system data,
+  scenario 3). The specifics are in the tooltip and in the highlighted words.
 - **Scenario 2 stays amber; no escalation to red** (owner prefers it). The engine still supports
   `escalate`, but no scenario uses it now.
 - **8 rows (R/T) / 5 rows (phone)** by default, **newest at the bottom**. Only the newest line is slightly brighter; older
@@ -127,8 +128,8 @@ stored in `js/scenarios.js`:
 - `notes.decisions` is kept as a record in the data but not shown on the page.
 Done so far: **1 (normal)**, **2 (wrong-level)**: notes written, open questions on Mode S selected
 level, styling of the correct vs wrong value, and the label wording. **3 (invalid-star)**: card
-and notes written, scope = routes/fixes/VORs/frequencies; awaiting answers on label wording, showing
-the correct value, and flag timing. Scenarios 4–8 still use specific label texts and haven't been
+and notes written, scope = routes/fixes/VORs/frequencies, label "Clearance Warning"; still open:
+showing the correct value on the line, and flag timing. Scenarios 4–8 still use specific label texts and haven't been
 reworked to the new card/notes structure yet.
 
 ## Open questions / likely next steps

@@ -179,7 +179,7 @@
     description:
       'The system catches the controller\'s own mistake, not only the pilot\'s. You clear Scandinavian 1422 for the NORTEL 5Q arrival, a route that does not exist; the correct one is NORTEL 6Q. The transcript knows from the system data what exists: arrival routes, waypoints and other fixes, VORs and frequencies. Anything that is said but does not exist in the system is flagged, while you are still talking. The transcript only reads that data; the flag is shown only in the transcript.',
     lookFor: [
-      'About a second after "5Q" is said, "NORTEL 5Q" turns amber and underlined, an amber dot appears on the left, and a label on the right. Hover the label for the valid route (NORTEL 6Q).',
+      'About a second after "5Q" is said, "NORTEL 5Q" turns amber and underlined, an amber dot appears on the left, and a "Clearance Warning" label on the right. Hover the label for the details and the valid route (NORTEL 6Q).',
       'The readback repeats the error: it matches your clearance but is still wrong, so it gets the same amber marking.',
       'When you correct it and the pilot reads back NORTEL 6Q, both lines get ✓ and the label stays as a struck-through record.',
       'The same check applies to waypoints and other fixes, VORs and frequencies that do not exist in the system.',
@@ -202,9 +202,9 @@
       ],
       decisions: [
         'The check covers arrival routes, waypoints and other fixes, VORs and frequencies that do not exist in the system data (2026-12-10).',
+        'The label is the generic category "Clearance Warning" (next to "Read-Back Warning" for readback errors); details in the tooltip.',
       ],
       open: [
-        'Label wording: a generic category like "Clearance Warning" (next to "Read-Back Warning"), or something else, given it is the controller\'s own transmission?',
         'Should the system show the correct value (NORTEL 6Q) directly on the line, or only in the tooltip? Showing it is faster, but moves the system from spotting to advising (trust, liability).',
         'Flag as soon as the wrong word appears (now), or wait until the transmission is finished?',
       ],
@@ -217,7 +217,7 @@
         sets: { cs: 'SAS1422', star: 'NORTEL5Q', cfl: 130 },
         issues: [{
           id: 'e1', level: 'caution', resolvedBy: 'r2',
-          short: 'NORTEL5Q unknown',
+          short: 'Clearance Warning',
           title: 'Arrival route does not exist',
           detail: 'NORTEL5Q is not a published arrival for ESSA. Arrival via NORTEL: NORTEL6Q.',
         }],
