@@ -21,18 +21,23 @@
             <span class="ttype tx">TX</span><span>your transmission</span>
             <span class="ttype rx">RX</span><span>pilot transmission</span>
             <span class="ttype ph">APP</span><span>phone: other unit speaking (S4 = you)</span>
-            <span class="rbwait">○</span><span>awaiting readback</span>
-            <span class="rbok">✓</span><span>readback matches</span>
-            <span><span class="pill lvl-info"><b>i</b>info</span></span><span>hint only, never an alert</span>
-            <span><span class="pill lvl-caution"><b>▲</b>caution</span></span><span>check this</span>
+            <span class="legend-sub">Left column</span><span></span>
+            <span class="lm wait">○</span><span>awaiting readback</span>
+            <span class="lm ok">✓</span><span>readback matches, or corrected</span>
+            <span class="lm lvl-caution">●</span><span>line involved in an open caution</span>
+            <span class="lm lvl-warning">▲</span><span>line involved in an open warning (rare)</span>
+            <span class="lm info">●</span><span>info, never an alert</span>
+            <span class="lm info q">?</span><span>readback could not be verified</span>
+            <span class="legend-sub">Right label</span><span></span>
+            <span><span class="pill lvl-caution"><b>▲</b>Read-Back Warning</span></span><span>what kind of issue (hover for details)</span>
             <span><span class="pill lvl-warning"><b>◆</b>warning</span></span><span>act now</span>
+            <span><span class="pill lvl-info"><b>i</b>info</span></span><span>hint only</span>
             <span><span class="pill res"><b>✓</b>fixed</span></span><span>corrected (clears by itself)</span>
-            <span class="ldot lvl-caution">●</span><span>linked to an item on another line</span>
+            <span><span class="pill exp"><b>–</b>faded</span></span><span>not resolved within 2 min (warnings never fade)</span>
+            <span class="legend-sub">In the text</span><span></span>
             <span class="inf">28175</span><span>not a full readback, but accepted (e.g. shortened frequency)</span>
             <span class="lc">word</span><span>uncertain word (low confidence)</span>
             <span class="unk">?</span><span>word not understood</span>
-            <span class="rbq">?</span><span>readback could not be verified</span>
-            <span><span class="pill exp"><b>–</b>faded</span></span><span>not resolved within 2 min (warnings never fade)</span>
           </div>
           <p class="keys">Space play/pause · ← → step · R restart · E history · V voice · hover a line to see what it belongs to</p>
         </div>

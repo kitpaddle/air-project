@@ -45,6 +45,13 @@ Repo: kitpaddle/air-project (public). Push straight to `main` with no PR.
 - **No highlighting of a flight's row in the traffic list when its callsign is mentioned**, in any
   scenario (removed 2026-12-09; the owner felt it added nothing). Highlighting the callsign in the
   radar label instead is an open question.
+- **Two status places per line** (2026-12-10): a narrow **left column** with one small symbol
+  (○ awaiting readback, ✓ ok/corrected, amber ● = line involved in an open caution, red ▲ = warning,
+  blue ● info, blue ? = readback not verifiable) and, on the **right**, only the highlighted label on the
+  line that owns the issue. Labels are **generic categories** (e.g. "Read-Back Warning"); the specifics
+  are in the tooltip and in the highlighted words.
+- **Scenario 2 stays amber; no escalation to red** (owner prefers it). The engine still supports
+  `escalate`, but no scenario uses it now.
 - **8 rows (R/T) / 5 rows (phone)** by default, **newest at the bottom**. Only the newest line is slightly brighter; older
   lines all look the same (a graded fade was tried and dropped 2026-12-09). The oldest line
   collapses/slides out at the top as a new one arrives. **HIST** grows the panel to **10 rows** and makes it scrollable through the whole
@@ -110,7 +117,9 @@ stored in `js/scenarios.js`:
   (scenario card; the owner found separate purpose/helps sections redundant)
 - `notes.pros`, `notes.cons`, `notes.open` are shown under "Design notes" (right column, show/hide)
 - `notes.decisions` is kept as a record in the data but not shown on the page.
-Done so far: **1 (normal)**. Next: 2 (wrong-level), analysis given and awaiting the owner's answers.
+Done so far: **1 (normal)**, **2 (wrong-level)**: notes written, open questions on Mode S selected
+level, styling of the correct vs wrong value, and the label wording. Next: 3 (invalid-star). Scenarios
+3–8 still use specific label texts and haven't been reworked to the new card/notes structure yet.
 
 ## Open questions / likely next steps
 

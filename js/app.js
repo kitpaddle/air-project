@@ -225,49 +225,45 @@
 
   const isLive = (s) => !s.resolved && !s.expired;
 
-  function statusHtml(ev, done, shown) {
+  // Each line has two status places:
+  //  left  - one small symbol: ○ awaiting readback, ✓ ok/corrected, ● amber (caution) or ▲ red (warning)
+  //          when the line is involved in an open issue, ● blue info, ? readback could not be verified
+  //  right - the highlighted label, only on the line that owns the issue (details in its tooltip)
+  function lineMarks(ev, done, shown) {
     const own = ev.issues.map((is) => states[is.id]).filter((s) => s.visible);
-
     const ownOpen = own.filter((s) => isLive(s) && isAlert(s)).sort(bySev);
-    if (ownOpen.length) {
-      return pill(ownOpen[0]) + (ownOpen.length > 1 ? `<span class="more">+${ownOpen.length - 1}</span>` : '');
-    }
+    const ownInfo = own.filter((s) => isLive(s) && s.level === 'info');
+    const ownDone = own.filter((s) => !isLive(s) && SEV[s.issue.level] >= 2);
 
     // issues that live on another line but concern this one (via words already shown, or via its readback)
     const viaWords = ev.tokens.slice(0, shown).map((t) => t.issue).filter((id) => id && ev.linked.includes(id));
-    const linkedIds = viaWords.concat(...ev.readbacks.map((id) => sc.byId[id].issues.map((x) => x.id)));
-    const linked = linkedIds.map((id) => states[id]).filter((s) => s && s.visible && SEV[s.issue.level] >= 2);
-    const linkedOpen = linked.filter(isLive).sort(bySev);
-    if (linkedOpen.length) {
-      const s = linkedOpen[0];
-      return `<span class="ldot lvl-${s.level}" data-issue="${esc(s.id)}">●</span>`;
-    }
+    const rbIssues = ev.readbacks.map((id) => sc.byId[id].issues.map((x) => x.id)).reduce((a, b) => a.concat(b), []);
+    const linked = viaWords.concat(rbIssues).map((id) => states[id]).filter((s) => s && s.visible);
+    const linkedOpen = linked.filter((s) => isLive(s) && isAlert(s)).sort(bySev);
+    const unverified = rbIssues.map((id) => states[id]).filter((s) => s.visible && isLive(s) && s.level === 'info');
 
-    const info = own.filter((s) => isLive(s) && s.level === 'info');
-    if (info.length) return pill(info[0]);
+    // right: the label
+    let right = '';
+    if (ownOpen.length) right = pill(ownOpen[0]) + (ownOpen.length > 1 ? `<span class="more">+${ownOpen.length - 1}</span>` : '');
+    else if (ownInfo.length) right = pill(ownInfo[0]);
+    else if (ownDone.length) right = pill(ownDone[ownDone.length - 1]); // corrected or timed out: quiet record
 
-    // corrected or timed out: stays as a quiet record on the line
-    const ownDone = own.filter((s) => !isLive(s) && SEV[s.issue.level] >= 2);
-    if (ownDone.length) return pill(ownDone[ownDone.length - 1]);
-
-    const linkedFixed = linked.filter((s) => s.resolved);
-    if (linkedFixed.length) return `<span class="ldot res" data-issue="${esc(linkedFixed[0].id)}">✓</span>`;
-    if (linked.length) return ''; // linked item timed out: nothing to say
-
-    // readback heard but could not be verified (unclear words): "?" instead of ✓
-    const unverified = ev.readbacks
-      .map((id) => sc.byId[id].issues.map((is) => states[is.id]))
-      .reduce((a, b) => a.concat(b), [])
-      .filter((s) => s.visible && isLive(s) && s.level === 'info');
-    if (unverified.length) return `<span class="rbq" data-issue="${esc(unverified[0].id)}">?</span>`;
-
-    if (ev.rb && done) {
+    // left: one symbol
+    const mark = (cls, sym, s, tip) =>
+      `<span class="lm ${cls}"${s ? ` data-issue="${esc(s.id)}"` : ''}${tip ? ` data-tip="${tip}"` : ''}>${sym}</span>`;
+    let left = '';
+    const open = ownOpen.concat(linkedOpen).sort(bySev);
+    if (open.length) left = mark('lvl-' + open[0].level, open[0].level === 'warning' ? '▲' : '●', open[0]);
+    else if (ownInfo.length) left = mark('info', '●', ownInfo[0]);
+    else if (unverified.length) left = mark('info q', '?', unverified[0]);
+    else if (own.concat(linked).some((s) => s.resolved && SEV[s.issue.level] >= 2)) {
+      left = mark('ok', '✓', null, 'Corrected');
+    } else if (ownDone.length || linked.some((s) => s.expired)) left = ''; // timed out: nothing to say
+    else if (ev.rb && done) {
       const answered = ev.readbacks.some((id) => T >= E.completeTime(sc.byId[id], opts) + 0.35);
-      return answered
-        ? '<span class="rbok" data-tip="Readback matches the clearance">✓</span>'
-        : '<span class="rbwait" data-tip="Awaiting readback">○</span>';
+      left = answered ? mark('ok', '✓', null, 'Readback matches the clearance') : mark('wait', '○', null, 'Awaiting readback');
     }
-    return '';
+    return { left, right };
   }
 
   function lineNode(it, p) {
@@ -290,11 +286,13 @@
     // phone lines are labelled with who is speaking (our own sector in the TX colour)
     const label = p.phone ? ev.who || 'PH' : ev.type;
     const labelCls = p.phone ? (ev.who === ctx.sectorCode ? 'tx' : 'ph') : ev.type.toLowerCase();
+    const marks = lineMarks(ev, done, shown);
     const html =
+      `<span class="tmark">${marks.left}</span>` +
       `<span class="ttype ${labelCls}">${esc(label)}</span>` +
       `<span class="ttime">${ev.clock}</span>` +
       `<span class="ttext">${text}</span>` +
-      `<span class="tstat">${statusHtml(ev, done, shown)}</span>`;
+      `<span class="tstat">${marks.right}</span>`;
     return { key: 'e:' + ev.id, ev: ev.id, cls: cls.join(' '), html };
   }
 

@@ -112,25 +112,48 @@
     title: 'Wrong readback, missed hearback',
     start: '14:31:40',
     description:
-      'Norwegian 7RK is cleared to FL210 but reads back FL200. You are busy with Wizz Air and do not catch it.',
+      'The classic dangerous case: Norwegian 7RK is cleared to FL210 but reads back FL200. You are busy with Wizz Air and do not catch it (a missed hearback). The system acts as a second pair of ears and flags the wrong readback the moment it has been said, before the pilot has even set the level.',
     lookFor: [
-      'The wrong level is highlighted in the readback, and the cleared level in your clearance.',
-      'If it is not corrected, the caution escalates to a warning (possible missed hearback).',
-      'Nothing needs to be clicked. When the correct readback arrives, the item clears itself and is marked as corrected.',
+      'The wrong value turns amber and underlined in the readback (FL200), and so does the cleared value in your clearance (FL210).',
+      'A small amber dot in the left column marks both lines. On the right, the readback line gets a short "Read-Back Warning" label; hover it for the details (FL200 vs FL210).',
+      'It stays amber: no escalation to red, even while it is not corrected.',
+      'Nothing needs to be clicked. When the correct readback arrives, the item clears itself: ✓ on the left, and the label stays as a struck-through record.',
     ],
+    notes: {
+      pros: [
+        'Catches the most serious common readback error at the earliest moment: when the readback is spoken. Today\'s Mode S check only reacts once the pilot has set the wrong level.',
+        'The same mechanism covers what Mode S does not show: frequencies, routes, speeds.',
+        'Fits the label comparison: you said 210 and entered 210, only the readback differs, so the system can be fairly sure where the error is.',
+        'A generic "Read-Back Warning" label is quick to read and the same for every readback error; the dot on the left makes it easy to scan the column.',
+      ],
+      cons: [
+        'A false alarm stays until it times out: if the speech-to-text mishears "two one zero" as "two zero zero", the controller heard it right and nothing gets "corrected", so the caution stays for 2 minutes.',
+        'Without escalation, a wrong readback that has been missed for 20 seconds looks exactly like one that just appeared.',
+        'The correct value in the clearance (FL210) is highlighted the same way as the wrong one (FL200), so the controller must read which one is wrong.',
+        'The generic label does not say what is wrong; the details are only in the text highlight and the tooltip.',
+        'If the controller accepts the readback ("descend FL200") instead of correcting it, the issue should count as superseded; that is not built yet.',
+        'Once the lines scroll out of the 8 rows, only the "OPEN" counter in the panel header shows that something is still unresolved.',
+      ],
+      decisions: [
+        'Stays a caution (amber); no escalation to red (2026-12-10).',
+        'A small status column on the LEFT of each line (○, ✓, amber dot, red ▲, blue dot, ?) instead of symbols on the right; the right only has the highlighted label.',
+        'The label is generic: "Read-Back Warning"; the details are in the tooltip.',
+      ],
+      open: [
+        'Should the transcript read the Mode S selected level (it may read any system data) to confirm a wrong readback, or to clear the caution if the selected level shows the right value?',
+        'Should the correct value in the clearance look different from the wrong value in the readback?',
+        'Is "Read-Back Warning" the right wording when the colour is amber (caution)?',
+      ],
+    },
     events: [
       { id: 'c1', t: 1, type: 'TX', rb: true, text: '[Norwegian 7RK], descend {flight level 210|e1}', sets: { cs: 'NAX7RK', cfl: 210 } },
       {
         id: 'r1', t: 6, type: 'RX', readbackOf: 'c1', text: 'Descending {flight level 200|e1}, [Norwegian 7RK]',
         issues: [{
           id: 'e1', level: 'caution', when: 'end', resolvedBy: 'r2',
-          short: 'RB FL200 ≠ FL210',
+          short: 'Read-Back Warning',
           title: 'Readback does not match clearance',
           detail: 'Pilot read back FL200. Cleared level is FL210 (@{c1}).',
-          escalate: {
-            at: 14, level: 'warning', short: 'FL200 not corrected',
-            detail: 'The wrong readback has not been corrected. Possible missed hearback.',
-          },
         }],
       },
       { id: 'c2', t: 12, type: 'TX', rb: true, text: '[Wizz Air 4GK], climb {flight level 340}', sets: { cs: 'WZZ4GK', cfl: 340 } },
