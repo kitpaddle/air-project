@@ -100,6 +100,12 @@ Keep these in mind when writing scenarios or describing what the system checks:
   (another pilot or the controller), or after 12 s of silence after the instruction. Amber for now.
   Missing elements in a readback are purple for now. Colour choice for these needs more thought
   (show what's missing without fatigue).
+- **Phone coordinations get the same checks as R/T** (scenario 7): when items are coordinated by
+  phone, their readback is checked: times/estimates, levels, headings, fixes/waypoints, SIDs/STARs,
+  callsigns, runways, QNH and anything else that is mandatory to read back in ATC. Wrong readbacks,
+  blocked transmissions and low-confidence words are marked the same way in the phone transcript.
+- **Coordination as context**: a phone agreement counts as context until it has been met, or the
+  aircraft leaves the frequency. A clearance contradicting it gets a "Coordination Warning".
 - **Existence check** (scenario 3): anything said that does not exist in the system data is flagged:
   arrival routes, waypoints and other fixes, VORs, and frequencies. It applies to the controller's own
   transmissions as well as readbacks.
@@ -149,9 +155,11 @@ showing the correct value on the line, and flag timing. The old "similar callsig
 (2026-12-10) into **4 (unknown-callsign)** and **5 (wrong-aircraft; was similar-callsigns)**, both with
 card and notes written. **6 (missing-readback)**: incomplete readback made a purple notice
 ("Incomplete Read-Back"), no readback stays amber ("No Read-Back"); card and notes written. Next:
-**7 (coordination)**. The wrong-frequency scenario was dropped (2026-12-10) as too close to 3 (old
-links redirect to 3). Scenarios 7 (coordination) and 8 (uncertain) still use specific label texts and
-haven't been reworked to the new card/notes structure yet.
+**7 (coordination, "Phone coordination")**: "Coordination Warning" for a clearance against a phone
+agreement, plus a phone readback error (estimate) to show phone lines get the same checks; card and
+notes written. The wrong-frequency scenario was dropped (2026-12-10) as too close to 3 (old links
+redirect to 3). Next: **8 (uncertain)**, the last one; it still uses specific label texts and hasn't
+been reworked to the new card/notes structure yet.
 
 ## Open questions / likely next steps
 

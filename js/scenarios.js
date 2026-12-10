@@ -399,18 +399,42 @@
 
   {
     id: 'coordination',
-    title: 'Clearance against a phone coordination',
+    title: 'Phone coordination',
     start: '15:12:20',
     // earlier, uneventful exchanges that pre-fill the transcripts (js/history.js)
     history: ['sas1422-call', 'dlh2tc-call', 'klm1104-descend', 'nax7rk-call', 'ph-app-arr', 'ph-s2-wzz4gk'],
     init: [{ cs: 'FIN3AB', cfl: 320, xfl: 360 }],
     description:
-      'Sector 7 phones and asks for Finnair 3AB at FL340 because of traffic at FL360. Shortly after, the pilot asks for FL360 and you give it.',
+      'The phone transcript works as context for the R/T, and gets the same checks as the R/T. Sector 7 phones and asks for Finnair 3AB at FL340 because of traffic at FL360, and you agree. Shortly after, the pilot asks for FL360 and you give it. The system connects what was agreed on the phone with what you say on frequency. Later, Approach gives you an estimate by phone and you read it back wrong: phone readbacks are checked like R/T readbacks.',
     lookFor: [
-      'Phone calls are transcribed too and used as context, just like R/T.',
-      'XFL in the lists changes to 340 after the call.',
-      'The climb to FL360 is flagged against the coordination, with a reference to the call.',
+      'After the call you enter XFL 340 in the label (the traffic list shows it).',
+      'When you clear Finnair to FL360, "flight level 360" turns amber, an amber dot appears on the left, and a "Coordination Warning" label on the right. Hover it for the agreement and when it was made.',
+      'The agreement counts as context until it has been met, or the aircraft leaves the frequency.',
+      'You correct to FL340 and the pilot reads it back: the warning clears itself (✓).',
+      'In the phone panel, Approach gives ELTOK 1517 for Norwegian 7RK and you read back 1527: the phone line gets the same amber "Read-Back Warning" as on R/T. Approach corrects, you confirm, and it clears.',
     ],
+    notes: {
+      pros: [
+        'Uses the phone transcript as context: verbal coordination is linked to later R/T, which nothing does today.',
+        'Two sources agree: the phone agreement and the XFL 340 you entered yourself. A clearance that contradicts both can be flagged with fair confidence.',
+        'Catches a classic slip: an agreement made a minute ago is forgotten when the pilot asks for something else.',
+        'Phone coordinations get the same checks as R/T, so coordinated estimates, levels and other items are readback-checked too.',
+      ],
+      cons: [
+        'Coordinations are often informal, conditional or revised later ("340 unless…", another call, a system message the transcript does not hear), which gives false flags.',
+        'Phone conversations are harder to understand than R/T: free-form language, two parties, no standard phraseology. Working out what was agreed, and by whom, is less reliable.',
+        'The phone call may have scrolled out of the 5 phone rows; the reference is then only in the tooltip or HIST.',
+      ],
+      decisions: [
+        'Label "Coordination Warning" for a clearance that contradicts a phone agreement (2026-12-10).',
+        'A phone agreement counts as context until it has been met, or the aircraft leaves the frequency.',
+        'Phone coordinations get the same checks as R/T when such items are coordinated: readback of times/estimates, levels, headings, fixes/waypoints, SIDs/STARs, callsigns, runways, QNH and anything else that is mandatory to read back in ATC; plus wrong readbacks, blocked transmissions and low-confidence words.',
+      ],
+      open: [
+        'Checking clearances against phone coordination is an idea worth discussing, but it may not be practical or feasible: agreements are often informal, conditional, or changed by other means.',
+        'Should the agreement line in the phone panel also be marked when an R/T clearance contradicts it (linking the two panels)?',
+      ],
+    },
     events: [
       { t: 1, type: 'PH', who: 'S7', text: 'Sector 4, Sector 7. [Finnair 3AB], can I have it at {flight level 340}? Traffic at 360' },
       { id: 'p2', t: 9.5, type: 'PH', who: 'S4', text: '{Flight level 340}, [Finnair 3AB]. Approved', sets: { cs: 'FIN3AB', xfl: 340 } },
@@ -419,14 +443,27 @@
         id: 'c1', t: 20, type: 'TX', rb: true, text: '[Finnair 3AB], climb {flight level 360|e1}', sets: { cs: 'FIN3AB', cfl: 360 },
         issues: [{
           id: 'e1', level: 'caution', resolvedBy: 'r2',
-          short: 'FL360 ≠ coord FL340',
-          title: 'Conflicts with coordination',
-          detail: 'Agreed with Sector 7 (@{p2}): FIN3AB to be transferred at FL340, traffic at FL360.',
+          short: 'Coordination Warning',
+          title: 'Conflicts with a phone coordination',
+          detail: 'Agreed with Sector 7 (@{p2}): FIN3AB to be transferred at FL340, traffic at FL360. Valid until met, or the flight leaves the frequency.',
         }],
       },
       { t: 25, type: 'RX', readbackOf: 'c1', text: 'Climb {flight level 360|e1}, [Finnair 3AB]' },
       { id: 'c2', t: 31, type: 'TX', rb: true, text: '[Finnair 3AB], correction, climb {flight level 340} only, traffic above', sets: { cs: 'FIN3AB', cfl: 340 } },
       { id: 'r2', t: 37, type: 'RX', readbackOf: 'c2', text: 'Climb {flight level 340}, [Finnair 3AB]' },
+      // phone readback check: an estimate read back wrong
+      { id: 'p3', t: 42, type: 'PH', who: 'APP', rb: true, text: 'Sector 4, Approach. [Norwegian 7RK], estimate {ELTOK 1517}, {flight level 130}' },
+      {
+        id: 'p4', t: 49, type: 'PH', who: 'S4', readbackOf: 'p3', text: '{ELTOK 1527|e2}, {flight level 130}, [Norwegian 7RK]. Sector 4',
+        issues: [{
+          id: 'e2', level: 'caution', when: 'end', resolvedBy: 'p6', cs: ['NAX7RK'],
+          short: 'Read-Back Warning',
+          title: 'Estimate read back wrong',
+          detail: 'Approach gave ELTOK 1517 for NAX7RK (@{p3}); it was read back as 1527.',
+        }],
+      },
+      { id: 'p5', t: 55, type: 'PH', who: 'APP', rb: true, text: 'Negative, estimate {ELTOK 1517}' },
+      { id: 'p6', t: 58.5, type: 'PH', who: 'S4', readbackOf: ['p3', 'p5'], text: '{1517}, copied. Sector 4' },
     ],
   },
 
