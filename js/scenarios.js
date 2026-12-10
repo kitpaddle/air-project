@@ -229,35 +229,98 @@
   },
 
   {
-    id: 'similar-callsigns',
-    title: 'Similar callsigns',
+    id: 'unknown-callsign',
+    title: 'Callsign that does not exist',
+    start: '14:44:20',
+    // earlier, uneventful exchanges that pre-fill the transcripts (js/history.js)
+    history: ['dlh2tc-call', 'sas1422-call', 'klm1104-descend', 'nax7rk-call', 'ph-app-arr', 'ph-s7-sas1242'],
+    description:
+      'You mean Scandinavian 1422 but say "Scandinavian 1424", a callsign that is not in any list, flight plan or on the radar. The system reads which flights exist from the system data, so a callsign that does not exist is flagged as you say it, with a light amber dotted underline. It is a softer flag than a readback error: often the right pilot simply asks "was that for us?".',
+    lookFor: [
+      'As soon as "1424" is said, the callsign gets a light amber dotted underline, an amber dot appears on the left, and a "Callsign Warning" label on the right.',
+      'Hover the label: no SAS1424 in the system, but SAS1422 is on frequency, and you just entered FL210 in SAS1422\'s label. That is a strong hint which flight you meant.',
+      'SAS1422 asks if it was for them; you confirm with the right callsign, it reads back, and the warning clears itself (✓).',
+    ],
+    notes: {
+      pros: [
+        'Catches a slip of the tongue on the callsign before anyone acts on it, using only data the system already has (which flights exist).',
+        'The label data can point to the flight that was probably meant (the one you just entered the clearance for).',
+        'A light, dotted style fits the risk: usually the pilots notice and ask, so it is less urgent than a wrong readback.',
+      ],
+      cons: [
+        'A misrecognised callsign (speech-to-text error) looks exactly like a callsign that does not exist, so false flags are likely, especially for callsigns with many digits.',
+        'Flights that are not yet in the system (pop-ups, VFR, military, a late flight plan) would be flagged although the controller said them correctly.',
+        'Pilots and controllers often shorten callsigns ("1422" or "Scandinavian 22"); the check must accept known abbreviations or it flags them.',
+      ],
+      decisions: [
+        'Split from the old "similar callsigns" scenario (2026-12-10): one scenario for a callsign that does not exist, one for a readback by the wrong aircraft.',
+        'A callsign that does not exist gets a light amber dotted underline and the label "Callsign Warning".',
+      ],
+      open: [
+        'Which "does not exist" sources count: sector lists only, all flight plans, the whole radar picture?',
+        'Should abbreviated callsigns be accepted if they uniquely match one flight on frequency?',
+      ],
+    },
+    events: [
+      {
+        id: 'c1', t: 1, type: 'TX', rb: true, text: '[Scandinavian 1424|e1], descend {flight level 210}',
+        sets: { cs: 'SAS1422', cfl: 210 }, // you enter it in the label of the flight you meant
+        issues: [{
+          id: 'e1', level: 'caution', soft: true, resolvedBy: 'r3', cs: ['SAS1422'],
+          short: 'Callsign Warning',
+          title: 'Callsign not in the system',
+          detail: 'There is no SAS1424 in the system data. Similar callsign on frequency: SAS1422, for which FL210 was just entered in the label.',
+        }],
+      },
+      { t: 6.5, type: 'RX', text: 'Stockholm Control, [Scandinavian 1422], was that for us?' },
+      { id: 'c3', t: 12, type: 'TX', rb: true, text: '[Scandinavian 1422], affirm, descend {flight level 210}' },
+      { id: 'r3', t: 17.5, type: 'RX', readbackOf: ['c1', 'c3'], text: 'Descend {flight level 210}, [Scandinavian 1422]' },
+    ],
+  },
+
+  {
+    id: 'wrong-aircraft',
+    title: 'Read back by the wrong aircraft',
     start: '14:47:30',
     // earlier, uneventful exchanges that pre-fill the transcripts (js/history.js)
     history: ['sas1422-call', 'dlh2tc-call', 'sas1242-climb', 'klm1104-descend', 'ph-s7-sas1242', 'ph-app-arr'],
     description:
-      'SAS1242 and SAS1422 are both on frequency. A climb meant for SAS1242 is read back by SAS1422.',
+      'SAS1242 and SAS1422 are both on frequency, a classic similar-callsign pair. You clear SAS1242 to climb to FL340, but SAS1422 takes the clearance and reads it back. If nobody catches it, the wrong aircraft may leave its level. The system knows who the clearance was for and who answered, and flags the readback.',
     lookFor: [
-      'The system knows both similar callsigns are on frequency, so a short info hint appears in the transcript when you call one of them. It is not an alert.',
-      'A readback from the wrong aircraft is a warning (red), one of the few cases that justify red.',
+      'When the readback is complete, the callsign that answered ("Scandinavian 1422") turns amber and underlined: the system believes the clearance was read back by a flight it was not for.',
+      'An amber dot on the left marks both your clearance and the readback; the readback gets a "Read-Back Warning" label. Hover it for who was addressed and who answered.',
+      'There is no separate hint about similar callsigns beforehand; only the actual wrong readback is flagged.',
+      'You tell SAS1422 "negative" and it confirms its level: the warning clears itself (✓). Then you repeat the climb to SAS1242.',
     ],
+    notes: {
+      pros: [
+        'Addresses a known, frequent problem using data the system already has: which callsigns are on frequency, and whom the clearance was for.',
+        'Specific: the highlighted callsign shows exactly who answered.',
+        'No extra hint just because similar callsigns exist, so no noise every time one of them is called.',
+      ],
+      cons: [
+        'The highest false-alarm risk: 1242 and 1422 use the same digits, which is why they are confusing, and the speech-to-text can mix them up just as easily as a pilot can.',
+        'The silent case is not covered: if the wrong aircraft takes the clearance without reading back, the transcript sees nothing.',
+        'Pilots often say callsigns unclearly or shorten them, which makes the check harder.',
+      ],
+      decisions: [
+        'Amber, not red (2026-12-10): an amber underline on the callsign that read back, amber dots on the left, label "Read-Back Warning".',
+        'No blue "similar callsign on frequency" hint.',
+      ],
+      open: [
+        'Should the transcript read the Mode S selected level of SAS1422 to confirm whether it actually set FL340? That would also catch the silent case.',
+        'Label wording: "Read-Back Warning" (as now) or "Callsign Warning"?',
+      ],
+    },
     events: [
-      {
-        id: 'c1', t: 1, type: 'TX', rb: true, text: '[Scandinavian 1242|i1], climb {flight level 340|e1}',
-        sets: { cs: 'SAS1242', cfl: 340 },
-        issues: [{
-          id: 'i1', level: 'info', resolvedBy: 'r3',
-          short: '≈ SAS1422 on freq',
-          title: 'Similar callsign on frequency',
-          detail: 'SAS1242 and SAS1422 are both on this frequency.',
-        }],
-      },
+      { id: 'c1', t: 1, type: 'TX', rb: true, text: '[Scandinavian 1242], climb {flight level 340}', sets: { cs: 'SAS1242', cfl: 340 } },
       {
         id: 'r1', t: 6, type: 'RX', readbackOf: 'c1', text: 'Climb {flight level 340}, [Scandinavian 1422|e1]',
         issues: [{
-          id: 'e1', level: 'warning', when: 'end', resolvedBy: 'r2', cs: ['SAS1422', 'SAS1242'],
-          short: 'Wrong callsign',
-          title: 'Readback from a different aircraft',
-          detail: 'The climb to FL340 (@{c1}) was for SAS1242, but SAS1422 read it back. SAS1422 is descending to ESSA.',
+          id: 'e1', level: 'caution', when: 'end', resolvedBy: 'r2', cs: ['SAS1422', 'SAS1242'],
+          short: 'Read-Back Warning',
+          title: 'Read back by a different aircraft',
+          detail: 'The climb to FL340 (@{c1}) was for SAS1242, but it was read back by SAS1422 (similar callsign on frequency). SAS1422 is cleared FL250, descending to ESSA.',
         }],
       },
       { id: 'c2', t: 12, type: 'TX', rb: true, text: '[Scandinavian 1422], negative, maintain {flight level 250}' },

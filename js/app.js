@@ -131,7 +131,7 @@
   }
 
   // old scenario ids that may still be in shared links
-  const ALIASES = { 'invalid-star': 'invalid-clearance' };
+  const ALIASES = { 'invalid-star': 'invalid-clearance', 'similar-callsigns': 'wrong-aircraft' };
 
   function loadScenario(id, at) {
     id = ALIASES[id] || id;
@@ -187,7 +187,10 @@
   function spanClass(tk) {
     const c = [tk.kind];
     const s = tk.issue && states[tk.issue];
-    if (s && s.visible) c.push('iss', s.resolved ? 'res' : s.expired ? 'exp' : 'lvl-' + s.level);
+    if (s && s.visible) {
+      c.push('iss', s.resolved ? 'res' : s.expired ? 'exp' : 'lvl-' + s.level);
+      if (s.issue.soft) c.push('soft'); // lighter, dotted (e.g. a callsign that does not exist)
+    }
     return c.join(' ');
   }
 
@@ -222,7 +225,7 @@
     let cls = 'pill ';
     if (s.resolved) cls += 'res';
     else if (s.expired) cls += 'exp';
-    else cls += 'lvl-' + level + (level === 'warning' ? ' esc' : '');
+    else cls += 'lvl-' + level + (level === 'warning' ? ' esc' : '') + (s.issue.soft ? ' soft' : '');
     const icon = s.resolved ? '✓' : s.expired ? '–' : ICON[level];
     return `<span class="${cls}" data-issue="${esc(s.id)}"><b>${icon}</b>${esc(short)}</span>`;
   }

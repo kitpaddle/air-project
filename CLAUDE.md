@@ -49,17 +49,23 @@ Repo: kitpaddle/air-project (public). Push straight to `main` with no PR.
   (○ awaiting readback, ✓ ok/corrected, amber ● = line involved in an open caution, red ▲ = warning,
   blue ● info, blue ? = readback not verifiable) and, on the **right**, only the highlighted label on the
   line that owns the issue. Labels are **generic categories**: "Read-Back Warning" (readback errors,
-  scenario 2), "Clearance Warning" (something in a clearance that is wrong against the system data,
-  scenario 3). The specifics are in the tooltip and in the highlighted words.
-- **Scenario 2 stays amber; no escalation to red** (owner prefers it). The engine still supports
-  `escalate`, but no scenario uses it now.
+  incl. a readback by the wrong aircraft; scenarios 2 and 5), "Clearance Warning" (something in a
+  clearance that is wrong against the system data, scenario 3), "Callsign Warning" (a callsign that
+  does not exist in the system, scenario 4). The specifics are in the tooltip and highlighted words.
+- **Amber everywhere, no red in use** (2026-12-10): the owner preferred amber for the wrong readback
+  (scenario 2, no escalation) and for the wrong-aircraft readback (scenario 5). The warning level and
+  `escalate` still exist in the engine but no scenario uses them.
+- **Soft caution** (`soft: true` on an issue): light amber, dotted underline, dashed label. Used for a
+  callsign that does not exist (scenario 4).
+- **No "similar callsign on frequency" hint**: the owner dropped the blue info hint; only an actual
+  wrong readback is flagged.
 - **8 rows (R/T) / 5 rows (phone)** by default, **newest at the bottom**. Only the newest line is slightly brighter; older
   lines all look the same (a graded fade was tried and dropped 2026-12-09). The oldest line
-  collapses/slides out at the top as a new one arrives. **HIST** grows the panel to **10 rows** and makes it scrollable through the whole
+  collapses/slides out at the top as a new one arrives. **HIST** grows the panel (R/T 16, phone 10 rows) and makes it scrollable through the whole
   history. It follows the newest line unless the user has scrolled back.
 - **Calm by default** to avoid alarm fatigue: no colour unless something is wrong. Levels: info
-  (blue, never an alert), caution (amber), warning (red, rare: wrong aircraft, uncorrected wrong
-  readback). Recognised items are **not** underlined; only problem words are.
+  (blue, never an alert) and caution (amber); red warning exists but is currently unused.
+  Recognised items are **not** underlined; only problem words are.
 - The system **knows the context** (flight plans, next-sector frequencies, published arrivals, phone
   coordination), so it can flag the controller's own transmissions too. The owner's example: clearing
   the NORTEL5Q arrival when only NORTEL6Q exists.
@@ -129,8 +135,10 @@ stored in `js/scenarios.js`:
 Done so far: **1 (normal)**, **2 (wrong-level)**: notes written, open questions on Mode S selected
 level, styling of the correct vs wrong value, and the label wording. **3 (invalid-clearance, "Clearance that cannot be correct"; was invalid-star)**: card
 and notes written, scope = routes/fixes/VORs/frequencies, label "Clearance Warning"; still open:
-showing the correct value on the line, and flag timing. Scenarios 4–8 still use specific label texts and haven't been
-reworked to the new card/notes structure yet.
+showing the correct value on the line, and flag timing. The old "similar callsigns" scenario was split
+(2026-12-10) into **4 (unknown-callsign)** and **5 (wrong-aircraft; was similar-callsigns)**, both with
+card and notes written. Next: **6 (missing-readback)**. Scenarios 6–9 still use specific label texts
+and haven't been reworked to the new card/notes structure yet.
 
 ## Open questions / likely next steps
 

@@ -51,7 +51,8 @@ for (const raw of scenarios) {
     ev.tokens.forEach((t) => { if (t.issue && !sc.issues[t.issue]) err(sc.id, `${ev.id}: markup refers to unknown issue ${t.issue}`); });
     Object.values(ev.spans).forEach((s) => {
       const known = ctx.traffic.some((f) => f.rt.toLowerCase() === s.text.toLowerCase());
-      if (s.kind === 'cs' && !known && !/~/.test(ev.text)) warn(sc.id, `${ev.id}: callsign "${s.text}" not in context.traffic`);
+      // an unknown callsign is fine if it is deliberately flagged (issue) or uncertain (~)
+      if (s.kind === 'cs' && !known && !s.issue && !/~/.test(ev.text)) warn(sc.id, `${ev.id}: callsign "${s.text}" not in context.traffic`);
     });
     ev.sets.forEach((s) => {
       if (!ctx.traffic.some((f) => f.cs === s.cs)) err(sc.id, `${ev.id}: sets unknown flight ${s.cs}`);

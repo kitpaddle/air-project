@@ -204,6 +204,8 @@ select {
 .iss.lvl-caution { color: var(--caution); text-decoration-color: var(--caution); }
 .iss.lvl-warning { color: var(--warning); text-decoration-color: var(--warning); }
 .iss.lvl-info { text-decoration-style: dotted; text-decoration-color: var(--info); }
+/* soft caution: light amber, dotted (e.g. a callsign that does not exist) */
+.iss.lvl-caution.soft { color: #f6d58f; text-decoration-style: dotted; text-decoration-color: #f6d58f; }
 .iss.res { text-decoration-line: none; }
 .lc {
   opacity: .72; font-style: italic;
@@ -240,6 +242,7 @@ select {
 .pill b { font-size: 10.5px; }
 .pill.lvl-info { color: var(--info); border-color: rgba(134, 191, 214, .38); border-style: dashed; font-weight: 500; }
 .pill.lvl-caution { color: var(--caution); border-color: rgba(242, 181, 58, .65); background: rgba(242, 181, 58, .09); }
+.pill.lvl-caution.soft { color: #f6d58f; border-style: dashed; border-color: rgba(246, 213, 143, .6); background: transparent; }
 .pill.lvl-warning { color: #ffdedc; border-color: var(--warning); background: rgba(255, 107, 102, .3); }
 .pill.res { color: var(--g-dim); font-weight: 500; text-decoration: line-through; text-decoration-color: rgba(133, 141, 150, .7); }
 .pill.res b { color: var(--ok); }
