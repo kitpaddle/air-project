@@ -83,6 +83,9 @@ Keep these in mind when writing scenarios or describing what the system checks:
   italic "uncertain word" style. How strictly to accept or flag these needs tuning (open question).
 - Controllers enter clearances in the flight's label; Mode S already flags label input vs the pilot's
   selected level. The transcript check compares speech with the label input in the same spirit.
+- **Existence check** (scenario 3): anything said that does not exist in the system data is flagged:
+  arrival routes, waypoints and other fixes, VORs, and frequencies. It applies to the controller's own
+  transmissions as well as readbacks.
 
 ## Code map
 
@@ -123,8 +126,10 @@ stored in `js/scenarios.js`:
 - `notes.pros`, `notes.cons`, `notes.open` are shown under "Design notes" (right column, show/hide)
 - `notes.decisions` is kept as a record in the data but not shown on the page.
 Done so far: **1 (normal)**, **2 (wrong-level)**: notes written, open questions on Mode S selected
-level, styling of the correct vs wrong value, and the label wording. Next: 3 (invalid-star). Scenarios
-3–8 still use specific label texts and haven't been reworked to the new card/notes structure yet.
+level, styling of the correct vs wrong value, and the label wording. **3 (invalid-star)**: card
+and notes written, scope = routes/fixes/VORs/frequencies; awaiting answers on label wording, showing
+the correct value, and flag timing. Scenarios 4–8 still use specific label texts and haven't been
+reworked to the new card/notes structure yet.
 
 ## Open questions / likely next steps
 

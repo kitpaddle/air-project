@@ -177,12 +177,38 @@
     // earlier, uneventful exchanges that pre-fill the transcripts (js/history.js)
     history: ['dlh2tc-call', 'klm1104-descend', 'sas1242-climb', 'nax7rk-speed', 'ph-app-arr', 'ph-s7-sas1242'],
     description:
-      'You clear Scandinavian 1422 for the NORTEL 5Q arrival, a route that does not exist. The correct one is NORTEL 6Q. The system knows the published arrivals, so it flags your own transmission while you are still talking.',
+      'The system catches the controller\'s own mistake, not only the pilot\'s. You clear Scandinavian 1422 for the NORTEL 5Q arrival, a route that does not exist; the correct one is NORTEL 6Q. The transcript knows from the system data what exists: arrival routes, waypoints and other fixes, VORs and frequencies. Anything that is said but does not exist in the system is flagged, while you are still talking. The transcript only reads that data; the flag is shown only in the transcript.',
     lookFor: [
-      'The mistake is flagged in your own TX line about a second after you say it.',
-      'The readback repeats the error. It matches your clearance but is still wrong, so it gets a linked marker.',
-      'The check uses the published arrivals from the system data. The traffic list just shows what you entered (NORTEL5Q); the flag itself is only in the transcript.',
+      'About a second after "5Q" is said, "NORTEL 5Q" turns amber and underlined, an amber dot appears on the left, and a label on the right. Hover the label for the valid route (NORTEL 6Q).',
+      'The readback repeats the error: it matches your clearance but is still wrong, so it gets the same amber marking.',
+      'When you correct it and the pilot reads back NORTEL 6Q, both lines get ✓ and the label stays as a struck-through record.',
+      'The same check applies to waypoints and other fixes, VORs and frequencies that do not exist in the system.',
+      'The traffic list just shows what you entered in the label (NORTEL5Q); the flag itself is only in the transcript.',
     ],
+    notes: {
+      pros: [
+        'Catches the controller\'s own slip before the pilot even answers; often it can be corrected in the same breath or the next transmission.',
+        'Catches a classic real-world error: designators change with AIRAC cycles and the old one stays in habit (5Q after it became 6Q).',
+        'Saves frequency time: otherwise the pilot finds no NORTEL 5Q in the FMS and has to query it.',
+        'One check for everything that can be looked up in the system: arrival routes, waypoints and other fixes, VORs, frequencies.',
+        'Same visual language as a wrong readback (amber words, amber dot, label), so nothing new to learn.',
+      ],
+      cons: [
+        'A false flag on the controller\'s own correct clearance hurts trust a lot: if the speech-to-text hears "six" as "five", the system says you made a mistake you did not make. Probably needs a higher confidence threshold than readback checks.',
+        'Names of fixes, waypoints and VORs are unusual words and hard for speech-to-text, which makes false flags more likely for exactly this check.',
+        'The system data must be current: an out-of-date route or fix list (AIRAC, runway in use) produces false flags.',
+        'Two amber dots for one error (clearance and readback). Correct, since both contain the wrong value, but it doubles the colour on screen.',
+        'The flag appears while the controller is still talking and probably looking at the radar, so it may only be noticed after the transmission.',
+      ],
+      decisions: [
+        'The check covers arrival routes, waypoints and other fixes, VORs and frequencies that do not exist in the system data (2026-12-10).',
+      ],
+      open: [
+        'Label wording: a generic category like "Clearance Warning" (next to "Read-Back Warning"), or something else, given it is the controller\'s own transmission?',
+        'Should the system show the correct value (NORTEL 6Q) directly on the line, or only in the tooltip? Showing it is faster, but moves the system from spotting to advising (trust, liability).',
+        'Flag as soon as the wrong word appears (now), or wait until the transmission is finished?',
+      ],
+    },
     events: [
       { t: 1, type: 'RX', text: 'Stockholm Control, [Scandinavian 1422], {flight level 250}' },
       {
