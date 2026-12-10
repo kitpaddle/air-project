@@ -130,7 +130,11 @@
     return { id, at: parseFloat(at) };
   }
 
+  // old scenario ids that may still be in shared links
+  const ALIASES = { 'invalid-star': 'invalid-clearance' };
+
   function loadScenario(id, at) {
+    id = ALIASES[id] || id;
     sc = scenarios.find((s) => s.id === id) || scenarios[0];
     $('#scenario').value = sc.id;
     T = isFinite(at) ? Math.max(0, Math.min(at, duration())) : 0;

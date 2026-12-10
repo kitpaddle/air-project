@@ -127,7 +127,7 @@ stored in `js/scenarios.js`:
 - `notes.pros`, `notes.cons`, `notes.open` are shown under "Design notes" (right column, show/hide)
 - `notes.decisions` is kept as a record in the data but not shown on the page.
 Done so far: **1 (normal)**, **2 (wrong-level)**: notes written, open questions on Mode S selected
-level, styling of the correct vs wrong value, and the label wording. **3 (invalid-star)**: card
+level, styling of the correct vs wrong value, and the label wording. **3 (invalid-clearance, "Clearance that cannot be correct"; was invalid-star)**: card
 and notes written, scope = routes/fixes/VORs/frequencies, label "Clearance Warning"; still open:
 showing the correct value on the line, and flag timing. Scenarios 4–8 still use specific label texts and haven't been
 reworked to the new card/notes structure yet.

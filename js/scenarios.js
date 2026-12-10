@@ -171,8 +171,8 @@
   },
 
   {
-    id: 'invalid-star',
-    title: 'Arrival route that does not exist',
+    id: 'invalid-clearance',
+    title: 'Clearance that cannot be correct',
     start: '14:40:12',
     // earlier, uneventful exchanges that pre-fill the transcripts (js/history.js)
     history: ['dlh2tc-call', 'klm1104-descend', 'sas1242-climb', 'nax7rk-speed', 'ph-app-arr', 'ph-s7-sas1242'],
