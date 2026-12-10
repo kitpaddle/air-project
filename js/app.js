@@ -131,7 +131,7 @@
   }
 
   // old scenario ids that may still be in shared links
-  const ALIASES = { 'invalid-star': 'invalid-clearance', 'similar-callsigns': 'wrong-aircraft' };
+  const ALIASES = { 'invalid-star': 'invalid-clearance', 'similar-callsigns': 'wrong-aircraft', 'wrong-frequency': 'invalid-clearance' };
 
   function loadScenario(id, at) {
     id = ALIASES[id] || id;

@@ -149,8 +149,9 @@ showing the correct value on the line, and flag timing. The old "similar callsig
 (2026-12-10) into **4 (unknown-callsign)** and **5 (wrong-aircraft; was similar-callsigns)**, both with
 card and notes written. **6 (missing-readback)**: incomplete readback made a purple notice
 ("Incomplete Read-Back"), no readback stays amber ("No Read-Back"); card and notes written. Next:
-**7 (wrong-frequency)**. Scenarios 7–9 still use specific label texts and haven't been reworked to the
-new card/notes structure yet.
+**7 (coordination)**. The wrong-frequency scenario was dropped (2026-12-10) as too close to 3 (old
+links redirect to 3). Scenarios 7 (coordination) and 8 (uncertain) still use specific label texts and
+haven't been reworked to the new card/notes structure yet.
 
 ## Open questions / likely next steps
 

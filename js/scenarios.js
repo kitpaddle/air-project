@@ -205,6 +205,7 @@
       decisions: [
         'The check covers arrival routes, waypoints and other fixes, VORs and frequencies that do not exist in the system data (2026-12-10).',
         'The label is the generic category "Clearance Warning" (next to "Read-Back Warning" for readback errors); details in the tooltip.',
+        'A separate scenario for a frequency that exists but does not fit the flight (transfer to the wrong next sector) was dropped as too close to this one (2026-12-10).',
       ],
       open: [
         'Should the system show the correct value (NORTEL 6Q) directly on the line, or only in the tooltip? Showing it is faster, but moves the system from spotting to advising (trust, liability).',
@@ -393,37 +394,6 @@
       { t: 34, type: 'RX', readbackOf: 'c4', text: '{128.175}, [Lufthansa 2TC]', sets: { cs: 'DLH2TC', transferred: true } },
       { id: 'c5', t: 39.5, type: 'TX', rb: true, text: '[KLM 1104], I say again, turn left {heading 250}' },
       { id: 'r3', t: 45.5, type: 'RX', readbackOf: ['c3', 'c5'], text: 'Left {heading 250}, [KLM 1104], sorry' },
-    ],
-  },
-
-  {
-    id: 'wrong-frequency',
-    title: 'Wrong frequency (context check)',
-    start: '15:03:44',
-    // earlier, uneventful exchanges that pre-fill the transcripts (js/history.js)
-    history: ['sas1422-call', 'klm1104-descend', 'dlh2tc-call', 'sas1242-climb', 'ph-s7-sas1242', 'ph-app-arr'],
-    description:
-      'You transfer Lufthansa 2TC to 134.640 (Sector 2) instead of 128.175 (Sector 7). The pilot reads it back correctly, so the readback is fine but the clearance is not.',
-    lookFor: [
-      'The system compares the frequency with the next sector in the flight plan.',
-      'A correct readback does not clear the issue. Only the correction does.',
-    ],
-    events: [
-      { t: 1, type: 'RX', text: 'Stockholm Control, [Wizz Air 4GK], passing {flight level 260} for {flight level 300}' },
-      { id: 'c0', t: 8.5, type: 'TX', rb: true, text: '[Wizz Air 4GK], Stockholm Control, identified, climb {flight level 340}', sets: { cs: 'WZZ4GK', cfl: 340 } },
-      { t: 15.5, type: 'RX', readbackOf: 'c0', text: 'Climb {flight level 340}, [Wizz Air 4GK]' },
-      {
-        id: 'c1', t: 21, type: 'TX', rb: true, text: '[Lufthansa 2TC], contact Stockholm Control {134.640|e1}',
-        issues: [{
-          id: 'e1', level: 'caution', resolvedBy: 'r2',
-          short: '134.640 ≠ S7 128.175',
-          title: 'Frequency does not match next sector',
-          detail: 'DLH2TC is transferred to Sector 7 (128.175). 134.640 is Sector 2.',
-        }],
-      },
-      { t: 27, type: 'RX', readbackOf: 'c1', text: '{134.640|e1}, [Lufthansa 2TC], good day' },
-      { id: 'c2', t: 32.5, type: 'TX', rb: true, text: '[Lufthansa 2TC], correction, contact Stockholm Control {128.175}' },
-      { id: 'r2', t: 39, type: 'RX', readbackOf: 'c2', text: '{128.175}, [Lufthansa 2TC]', sets: { cs: 'DLH2TC', transferred: true } },
     ],
   },
 
