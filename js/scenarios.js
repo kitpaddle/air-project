@@ -40,7 +40,8 @@
  *   resolvedBy   id of the event that resolves it
  *   escalate     {at, level, short, detail}: escalate if not resolved by then
  *                (seconds after this event starts)
- *   cs           ICAO callsigns to mark in the lists (default: this event's)
+ *   cs           ICAO callsigns the issue concerns (default: this event's).
+ *                Issues are only ever shown in the transcripts, never in the lists.
  *
  * description + lookFor: what the scenario is for and how the display helps
  * (shown in the scenario card).
@@ -72,7 +73,7 @@
         'Shows the core idea: the system understands the transmissions, not just transcribes them.',
       ],
       cons: [
-        'Movement pulls the eye: streaming text, the blinking cursor and values lighting up in the list are all motion in the controller\'s peripheral vision next to the radar. The panel could be quieter still.',
+        'Movement pulls the eye: streaming text and the blinking cursor are motion in the controller\'s peripheral vision next to the radar. The panel could be quieter still.',
         '○/✓ on every clearance adds many small symbols. Showing nothing when all is well is calmer, but then "checked and OK" looks like "not checked" (e.g. system down). A status indicator in the header could cover that.',
         '4 rows is only 15–30 s of history when it is busy (HIST covers looking further back).',
       ],
@@ -81,11 +82,13 @@
         'Phone calls get their own transcript window instead of sharing the R/T panel.',
         'The transfer window is removed; next sector and its frequency are columns in the traffic list.',
         'No highlight of the flight in the traffic list when its callsign is mentioned (highlighting the radar label instead is an open question).',
+        'The transcripts are stand-alone: they read flight, flight plan and label data from the other systems, but never write back. Every marking, caution and warning is shown only in the phone and R/T transcripts; the lists are plain context.',
         'Frequency readbacks are often shortened: pilots drop the first, sometimes also the second digit, and "decimal" (118.505 read back as "18505"). The check must accept that as correct.',
       ],
       open: [
         'Show ✓ for a correct readback, or keep "all OK" invisible?',
         'Should the callsign in the flight\'s radar label be highlighted for a few seconds when it is mentioned on frequency?',
+        'Could the radar labels be a place to feed information from the live transcript back to the controller (e.g. marking a flight with an open readback issue)? For now the transcripts are stand-alone and show everything themselves.',
         'How strictly shortened readbacks (e.g. "28175" for 128.175) are accepted or flagged needs tuning. Is a wavy blue underline (accepted, but not a full readback) the right way to show it, or should an accepted readback look completely normal?',
       ],
     },
@@ -146,7 +149,7 @@
     lookFor: [
       'The mistake is flagged in your own TX line about a second after you say it.',
       'The readback repeats the error. It matches your clearance but is still wrong, so it gets a linked marker.',
-      'The STAR column in the traffic list shows the route that does not exist.',
+      'The check uses the published arrivals from the system data. The traffic list just shows what you entered (NORTEL5Q); the flag itself is only in the transcript.',
     ],
     events: [
       { t: 1, type: 'RX', text: 'Stockholm Control, [Scandinavian 1422], {flight level 250}' },
@@ -174,10 +177,8 @@
     description:
       'SAS1242 and SAS1422 are both on frequency. A climb meant for SAS1242 is read back by SAS1422.',
     lookFor: [
-      'The ≈ in the traffic list marks the similar callsigns before anything goes wrong.',
-      'A short info hint appears when you call one of them. It is not an alert.',
+      'The system knows both similar callsigns are on frequency, so a short info hint appears in the transcript when you call one of them. It is not an alert.',
       'A readback from the wrong aircraft is a warning (red), one of the few cases that justify red.',
-      'Both flights are marked in the traffic list until it is sorted out.',
     ],
     events: [
       {

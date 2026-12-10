@@ -28,10 +28,12 @@ information should be presented to the ATCO.
 - **The controller will normally not interact with the panel.** Nothing has to be acknowledged or
   clicked, so every marking must clear itself (for example when the correction is heard on frequency).
   The only interaction is the optional **HIST** for looking further back.
-- The secondary screen has the sector traffic list (with next sector and frequency) and weather at the
-  top, then a **phone transcript** (3 rows) and the **R/T transcript** (4 rows) at the bottom. Newest
-  line at the bottom and slightly brighter than the rest; the oldest slides out as a new one arrives. **HIST** grows a
-  panel to **10** rows and lets you scroll back through its whole history.
+- The secondary screen has the sector traffic list (with next sector and frequency) and weather on the
+  left, and the **phone transcript** (5 rows) above the **R/T transcript** (8 rows) on the right. Newest
+  line at the bottom and slightly brighter than the rest; the oldest slides out as a new one arrives.
+  **HIST** grows a panel (phone 10, R/T 16 rows) and lets you scroll back through its whole history.
+- **The transcripts are stand-alone.** They read flight, flight plan and label data from the other
+  systems but never write back: every marking, caution and warning is shown only in the transcripts.
 - **The system compares, it does not fill in.** The controller enters clearances in the flight's label
   (CFL/XFL in the traffic list, simulated here). The AI checks what was said against what was entered,
   like today's Mode S check that flags when the controller's input differs from what the pilot has set.

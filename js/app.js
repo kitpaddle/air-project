@@ -15,9 +15,9 @@
 
   /* ---------- settings ---------- */
 
-  // Display behaviour is fixed: words stream in 1.5 s behind the speech,
-  // R/T panel 4 rows, phone panel 3 rows, 10 rows when HIST is open, newest line at the bottom.
-  const DISPLAY = { mode: 'word', latency: 1.5, rows: 4, phoneRows: 3, histRows: 10 };
+  // Display behaviour is fixed: words stream in 1.5 s behind the speech, newest line at the bottom.
+  // Phone panel 5 rows (10 with HIST), R/T panel 8 rows (16 with HIST); HIST also scrolls.
+  const DISPLAY = { mode: 'word', latency: 1.5 };
   const STORE = 'air-project:prefs';
   const saved = readStore();
   const opts = Object.assign({}, DISPLAY, {
@@ -53,8 +53,8 @@
 
   // Two transcript windows with the same behaviour: radio (R/T) and phone.
   const PANELS = [
-    { key: 'rt', types: ['TX', 'RX'], rows: DISPLAY.rows, sel: ['#t-body', '#t-badge', '#t-expand', '#t-activity'] },
-    { key: 'ph', types: ['PH'], rows: DISPLAY.phoneRows, sel: ['#p-body', '#p-badge', '#p-expand', '#p-activity'] },
+    { key: 'rt', types: ['TX', 'RX'], rows: 8, histRows: 16, sel: ['#t-body', '#t-badge', '#t-expand', '#t-activity'] },
+    { key: 'ph', types: ['PH'], rows: 5, histRows: 10, sel: ['#p-body', '#p-badge', '#p-expand', '#p-activity'] },
   ].map((p) => {
     const [body, badge, expand, activity] = p.sel.map($);
     // instant: next update without enter/leave animation; stick: scroll to the newest line
@@ -302,7 +302,7 @@
     // Newest at the bottom; empty rows keep the panel at a fixed size.
     // Default: the last few lines. HIST: 10 rows tall, scrollable through the whole history.
     const started = sc.events.filter((ev) => T >= ev.t && p.types.includes(ev.type));
-    const n = p.expanded ? opts.histRows : p.rows;
+    const n = p.expanded ? p.histRows : p.rows;
     const lines = p.expanded ? started : started.slice(-n);
     const items = [];
     for (let i = lines.length; i < n; i++) items.push({ key: 'f' + i, filler: true });
@@ -353,40 +353,20 @@
 
   /* ---------- lists ---------- */
 
+  // The lists stand for the existing systems (flight plans, label input) and are plain context.
+  // The transcripts read from them but never write back: no markers, highlights or flags here.
   function renderLists() {
     const traffic = E.trafficAt(sc, ctx, T, opts);
-    // (No highlight of a flight's row when its callsign is mentioned: dropped 2026-12-09.
-    // Whether to highlight the callsign in the radar label instead is an open question.)
-    const marks = {};
-    Object.values(states).forEach((s) => {
-      if (!isOpenAlert(s)) return;
-      const rank = SEV[s.level];
-      s.issue.cs.forEach((c) => {
-        if (!marks[c] || rank > marks[c].rank) marks[c] = { rank, cls: 'lvl-' + s.level };
-      });
-    });
-    const similar = {};
-    (ctx.similar || []).forEach((g) => g.forEach((c) => { similar[c] = g.filter((x) => x !== c); }));
-    const fresh = (f, k) => (f.changed[k] != null && T - f.changed[k] < 4 ? ' chg' : '');
-
     const rows = traffic.map((f) => {
-      const mk = marks[f.cs];
-      const stars = ctx.stars[f.ades];
-      const starBad = f.star && stars && !stars.includes(f.star);
-      const sim = similar[f.cs]
-        ? `<span class="sim" data-tip="Similar callsign on frequency: ${esc(similar[f.cs].join(', '))}">≈</span>`
-        : '';
-      const starTip = starBad ? ` data-tip="${esc(f.star)} is not a published arrival for ${esc(f.ades)}"` : '';
       const nx = ctx.sectors[f.next] || {};
       const nxTip = nx.name ? ` data-tip="${esc(nx.name)}${f.transferred ? ' (transferred)' : ''}"` : '';
       return (
         `<tr class="${f.transferred ? 'done' : ''}">` +
-        `<td class="mk ${mk ? mk.cls : ''}"></td>` +
-        `<td class="cs">${esc(f.cs)}${sim}</td>` +
-        `<td>${esc(f.type)}</td><td>${esc(f.ades)}</td>` +
-        `<td class="num${fresh(f, 'cfl')}">${pad3(f.cfl)}</td>` +
-        `<td class="num${fresh(f, 'xfl')}">${pad3(f.xfl)}</td>` +
-        `<td class="${starBad ? 'bad' : ''}${fresh(f, 'star')}"${starTip}>${esc(f.star || '')}</td>` +
+        `<td class="cs">${esc(f.cs)}</td>` +
+        `<td>${esc(f.ades)}</td>` +
+        `<td class="num">${pad3(f.cfl)}</td>` +
+        `<td class="num">${pad3(f.xfl)}</td>` +
+        `<td>${esc(f.star || '')}</td>` +
         `<td${nxTip}>${esc(f.next || '')}${f.transferred ? ' <span class="st">✓</span>' : ''}</td>` +
         `<td class="num">${esc(nx.freq || '')}</td></tr>`
       );

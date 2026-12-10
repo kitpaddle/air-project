@@ -121,8 +121,10 @@ select {
   color: var(--g-dim); font: 12px var(--mono); letter-spacing: .06em;
 }
 /* row 1: traffic + weather; then the phone transcript and the R/T transcript, full width */
-.gadgets { display: grid; grid-template-columns: 1.65fr 1fr; gap: 12px; padding: 14px; align-items: start; }
-.g-phone, .g-rt { grid-column: 1 / -1; }
+/* left: lists (narrow, context only); right: phone transcript above the R/T transcript */
+.gadgets { display: grid; grid-template-columns: minmax(300px, 340px) minmax(0, 1fr); gap: 12px; padding: 14px; align-items: start; }
+.gcol { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+@media (max-width: 900px) { .gadgets { grid-template-columns: 1fr; } }
 @media (max-width: 900px) { .gadgets { grid-template-columns: 1fr; } }
 
 .gadget {
@@ -254,25 +256,19 @@ select {
 
 /* ---------- lists ---------- */
 
-.gtable { width: 100%; border-collapse: collapse; font: 12.5px var(--mono); }
+.gtable { width: 100%; border-collapse: collapse; font: 12px var(--mono); }
 .gtable th {
   text-align: left; font-weight: 600; font-size: 11px; letter-spacing: .06em;
-  color: var(--g-dim); padding: 5px 8px; border-bottom: 1px solid var(--g-rule);
+  color: var(--g-dim); padding: 5px 6px; border-bottom: 1px solid var(--g-rule);
 }
-.gtable td { padding: 4px 8px; border-bottom: 1px solid rgba(255, 255, 255, .035); white-space: nowrap; }
+.gtable td { padding: 4px 6px; border-bottom: 1px solid rgba(255, 255, 255, .035); white-space: nowrap; }
 .gtable tr:last-child td { border-bottom: 0; }
 .gtable .num { text-align: right; }
 .gtable td.cs { color: var(--g-cs); font-weight: 600; }
-.gtable th.mk, .gtable td.mk { width: 4px; padding: 0; }
-.gtable td.mk.lvl-caution { background: var(--caution); }
-.gtable td.mk.lvl-warning { background: var(--warning); }
-.gtable td.chg { background: rgba(141, 180, 226, .26); color: #fff; }
-.gtable td.bad { color: var(--caution); }
 .gtable tr.done td { color: var(--g-dim); }
 .gtable tr.done td.cs { color: var(--g-dim); font-weight: 400; }
 .gtable td.st { color: var(--ok); }
 .gtable td.qnh { color: var(--g-cs); font-weight: 600; }
-.sim { color: var(--info); margin-left: 5px; font-weight: 700; cursor: help; }
 .metar { padding: 6px 8px 8px; border-top: 1px solid var(--g-rule); color: var(--g-dim); font: 11.5px/1.5 var(--mono); }
 
 /* ---------- presenter panel ---------- */

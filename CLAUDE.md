@@ -24,12 +24,16 @@ Repo: kitpaddle/air-project (public). Push straight to `main` with no PR.
 - **Unclear audio** (owner asked for it to be shown explicitly): `~word~` is uncertain (italic, dotted
   blue underline) and `~?word~` is not understood at all (a `?` box). A readback that can't be verified
   gives an info item and a blue `?` on the clearance instead of ✓. All of this is info only, never an alert.
-- The gadget is one window among others (weather, departure/transfer lists) on the screen next to
-  the radar. Mock screen layout (2026-12-09): **sector traffic list** (incl. NXT sector + FREQ columns;
-  the separate transfer window was dropped as it added little) and **weather** on top, then a
-  **phone transcript** (3 rows, lines labelled with who speaks: APP/S7, or S4 = us) and the **R/T
-  transcript** (4 rows) at the bottom. The phone window was put full width, not in the old transfer
-  slot, so lines fit on one row.
+- **The transcripts are stand-alone** (decided 2026-12-10). The phone and R/T transcripts may READ
+  anything from lists, flight plans, radar labels and other systems, but never write back or mark
+  anything there. **Every marking, caution and warning is shown only in the transcripts.** The lists
+  are plain context: no issue markers, no ≈ similar-callsign symbol, no highlighted STAR, no changed-value
+  flash. Whether radar labels could later carry feedback from the transcript is an open question
+  (scenario 1). A small fake radar with labels was considered and dropped for now.
+- Mock screen layout (2026-12-10): left column (narrow) = **sector traffic list** (CS, ADES, CFL, XFL,
+  STAR, NXT, FREQ; TYPE dropped; the separate transfer window was dropped earlier) above **weather**.
+  Middle/right column = **phone transcript** (5 rows, lines labelled with who speaks: APP/S7, or S4 = us)
+  above the **R/T transcript** (8 rows). HIST: phone 10 rows, R/T 16 rows, both scrollable.
 - **The system compares, it never fills in** (decided 2026-12-09). The ACC controller enters clearances
   in the flight's label; CFL/XFL in the traffic list represent that input (simulated via `sets`). The AI
   checks what was said against what was entered and can flag a mismatch, like today's Mode S check
@@ -41,7 +45,7 @@ Repo: kitpaddle/air-project (public). Push straight to `main` with no PR.
 - **No highlighting of a flight's row in the traffic list when its callsign is mentioned**, in any
   scenario (removed 2026-12-09; the owner felt it added nothing). Highlighting the callsign in the
   radar label instead is an open question.
-- **4 rows** by default, **newest at the bottom**. Only the newest line is slightly brighter; older
+- **8 rows (R/T) / 5 rows (phone)** by default, **newest at the bottom**. Only the newest line is slightly brighter; older
   lines all look the same (a graded fade was tried and dropped 2026-12-09). The oldest line
   collapses/slides out at the top as a new one arrives. **HIST** grows the panel to **10 rows** and makes it scrollable through the whole
   history. It follows the newest line unless the user has scrolled back.

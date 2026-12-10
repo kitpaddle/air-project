@@ -33,7 +33,6 @@
             <span class="unk">?</span><span>word not understood</span>
             <span class="rbq">?</span><span>readback could not be verified</span>
             <span><span class="pill exp"><b>–</b>faded</span></span><span>not resolved within 2 min (warnings never fade)</span>
-            <span class="sim">≈</span><span>similar callsign on frequency</span>
           </div>
           <p class="keys">Space play/pause · ← → step · R restart · E history · V voice · hover a line to see what it belongs to</p>
         </div>
@@ -75,10 +74,12 @@
           <span id="screen-clock">--:--:--</span>
         </div>
         <div class="gadgets">
+          <!-- left: existing systems, plain context (the transcripts read from them, never write back) -->
+          <div class="gcol gcol-lists">
           <section class="gadget">
             <header class="ghead"><span class="gtitle">SECTOR TRAFFIC</span></header>
             <table class="gtable">
-              <thead><tr><th class="mk"></th><th>CS</th><th>TYPE</th><th>ADES</th><th class="num">CFL</th><th class="num">XFL</th><th>STAR</th><th>NXT</th><th class="num">FREQ</th></tr></thead>
+              <thead><tr><th>CS</th><th>ADES</th><th class="num">CFL</th><th class="num">XFL</th><th>STAR</th><th>NXT</th><th class="num">FREQ</th></tr></thead>
               <tbody id="traffic-rows"></tbody>
             </table>
           </section>
@@ -91,7 +92,10 @@
             </table>
             <div class="metar" id="metar"></div>
           </section>
+          </div>
 
+          <!-- right: the live transcripts, where every marking and warning is shown -->
+          <div class="gcol gcol-transcripts">
           <section class="gadget g-phone">
             <header class="ghead">
               <span class="gtitle">PHONE TRANSCRIPT</span>
@@ -110,10 +114,11 @@
               <span class="activity" id="t-activity"></span>
               <span class="spacer"></span>
               <button type="button" class="badge" id="t-badge" title="Show history" hidden></button>
-              <button type="button" class="gbtn" id="t-expand" title="History: 10 rows, scroll for more (E)">HIST</button>
+              <button type="button" class="gbtn" id="t-expand" title="History: 16 rows, scroll for more (E)">HIST</button>
             </header>
             <div class="tbody" id="t-body"></div>
           </section>
+          </div>
         </div>
       </div>
       <p class="disclaimer">Mockup for discussion. Scenarios are scripted and all flight, frequency and route data is fictitious.</p>
