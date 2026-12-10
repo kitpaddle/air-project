@@ -9,7 +9,7 @@ const root = path.join(__dirname, '..');
 const sandbox = {};
 sandbox.window = sandbox;
 vm.createContext(sandbox);
-for (const f of ['js/context.js', 'js/scenarios.js', 'js/engine.js']) {
+for (const f of ['js/context.js', 'js/history.js', 'js/scenarios.js', 'js/engine.js']) {
   vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), sandbox, { filename: f });
 }
 const { context: ctx, scenarios, engine: E } = sandbox.AIR;
@@ -34,7 +34,13 @@ for (const raw of scenarios) {
     if (i && e.t < raw.events[i - 1].t) warn(raw.id, `events not in time order at t=${e.t}`);
   });
 
+  (raw.history || []).forEach((id) => { if (!sandbox.AIR.history[id]) err(raw.id, `unknown history entry ${id}`); });
+
   const sc = E.prepare(raw, ctx);
+  sc.events.filter((ev) => ev.history).forEach((ev) => {
+    if (ev.issues.length || ev.tokens.some((t) => t.issue)) err(sc.id, `${ev.id}: history must not contain issues`);
+    if (E.completeTime(ev, o) > 0) err(sc.id, `${ev.id}: history line not complete before the scenario starts`);
+  });
 
   sc.events.forEach((ev) => {
     if (!['TX', 'RX', 'PH'].includes(ev.type)) err(sc.id, `${ev.id}: unknown type ${ev.type}`);

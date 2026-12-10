@@ -164,9 +164,9 @@
     const d = duration();
     el.scrub.max = String(Math.round(d * 10));
     const pct = (x) => ((x / d) * 100).toFixed(2) + '%';
-    const out = sc.events.map(
-      (ev) => `<i class="tk ${ev.type.toLowerCase()}" style="left:${pct(ev.t)};width:${pct(ev.dur)}"></i>`
-    );
+    const out = sc.events
+      .filter((ev) => ev.t >= 0) // pre-filled history is not on the timeline
+      .map((ev) => `<i class="tk ${ev.type.toLowerCase()}" style="left:${pct(ev.t)};width:${pct(ev.dur)}"></i>`);
     Object.values(sc.issues).forEach((is) => {
       if (SEV[is.level] < 2) return;
       const tm = E.issueTimes(sc, is, opts);

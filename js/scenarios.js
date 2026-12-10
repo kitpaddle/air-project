@@ -1,6 +1,9 @@
 /*
  * Scenarios. Each one is a scripted piece of frequency activity.
  *
+ * history: ids from js/history.js (oldest first) that pre-fill the transcripts
+ * before t = 0, so the scenario starts with the panels already running.
+ *
  * Event fields
  *   t          seconds from scenario start when the transmission starts
  *   type       'TX' (controller), 'RX' (pilot) or 'PH' (phone; shown in the
@@ -56,6 +59,8 @@
     id: 'normal',
     title: 'Normal traffic',
     start: '14:20:00',
+    // earlier, uneventful exchanges that pre-fill the transcripts (js/history.js)
+    history: ['nax7rk-call', 'sas1242-climb', 'wzz4gk-call', 'klm1104-descend', 'ph-app-arr', 'ph-s7-sas1242'],
     description:
       'The baseline: what the panels look like most of the time. A calm minute on the sector where every clearance is read back correctly, so nothing is coloured. A tool like this only works if it is almost invisible when all is well; if it draws attention in normal operations, controllers learn to ignore it and then miss the moments that matter.',
     lookFor: [
@@ -75,7 +80,7 @@
       cons: [
         'Movement pulls the eye: streaming text and the blinking cursor are motion in the controller\'s peripheral vision next to the radar. The panel could be quieter still.',
         '○/✓ on every clearance adds many small symbols. Showing nothing when all is well is calmer, but then "checked and OK" looks like "not checked" (e.g. system down). A status indicator in the header could cover that.',
-        '4 rows is only 15–30 s of history when it is busy (HIST covers looking further back).',
+        '8 rows is only 30–60 s of history when it is busy (HIST covers looking further back).',
       ],
       decisions: [
         'The system does not fill in the lists. The controller enters clearances in the flight\'s label (here: CFL/XFL in the traffic list, simulated). The AI compares what was said with what was entered and flags a mismatch, like today\'s Mode S check that flags when the controller\'s input differs from what the pilot has set.',
@@ -111,6 +116,8 @@
     id: 'wrong-level',
     title: 'Wrong readback, missed hearback',
     start: '14:31:40',
+    // earlier, uneventful exchanges that pre-fill the transcripts (js/history.js)
+    history: ['dlh2tc-call', 'sas1242-climb', 'nax7rk-call', 'wzz4gk-call', 'ph-s2-wzz4gk', 'ph-app-arr'],
     description:
       'The classic dangerous case: Norwegian 7RK is cleared to FL210 but reads back FL200. You are busy with Wizz Air and do not catch it (a missed hearback). The system acts as a second pair of ears and flags the wrong readback the moment it has been said, before the pilot has even set the level.',
     lookFor: [
@@ -167,6 +174,8 @@
     id: 'invalid-star',
     title: 'Arrival route that does not exist',
     start: '14:40:12',
+    // earlier, uneventful exchanges that pre-fill the transcripts (js/history.js)
+    history: ['dlh2tc-call', 'klm1104-descend', 'sas1242-climb', 'nax7rk-speed', 'ph-app-arr', 'ph-s7-sas1242'],
     description:
       'You clear Scandinavian 1422 for the NORTEL 5Q arrival, a route that does not exist. The correct one is NORTEL 6Q. The system knows the published arrivals, so it flags your own transmission while you are still talking.',
     lookFor: [
@@ -197,6 +206,8 @@
     id: 'similar-callsigns',
     title: 'Similar callsigns',
     start: '14:47:30',
+    // earlier, uneventful exchanges that pre-fill the transcripts (js/history.js)
+    history: ['sas1422-call', 'dlh2tc-call', 'sas1242-climb', 'klm1104-descend', 'ph-s7-sas1242', 'ph-app-arr'],
     description:
       'SAS1242 and SAS1422 are both on frequency. A climb meant for SAS1242 is read back by SAS1422.',
     lookFor: [
@@ -234,6 +245,8 @@
     id: 'missing-readback',
     title: 'Incomplete and missing readback',
     start: '14:55:02',
+    // earlier, uneventful exchanges that pre-fill the transcripts (js/history.js)
+    history: ['sas1422-call', 'nax7rk-call', 'wzz4gk-call', 'sas1242-climb', 'ph-app-arr', 'ph-s2-wzz4gk'],
     description:
       'Two common cases: a readback that leaves out an element (the frequency) and an instruction that gets no reply at all.',
     lookFor: [
@@ -274,6 +287,8 @@
     id: 'wrong-frequency',
     title: 'Wrong frequency (context check)',
     start: '15:03:44',
+    // earlier, uneventful exchanges that pre-fill the transcripts (js/history.js)
+    history: ['sas1422-call', 'klm1104-descend', 'dlh2tc-call', 'sas1242-climb', 'ph-s7-sas1242', 'ph-app-arr'],
     description:
       'You transfer Lufthansa 2TC to 134.640 (Sector 2) instead of 128.175 (Sector 7). The pilot reads it back correctly, so the readback is fine but the clearance is not.',
     lookFor: [
@@ -303,6 +318,8 @@
     id: 'coordination',
     title: 'Clearance against a phone coordination',
     start: '15:12:20',
+    // earlier, uneventful exchanges that pre-fill the transcripts (js/history.js)
+    history: ['sas1422-call', 'dlh2tc-call', 'klm1104-descend', 'nax7rk-call', 'ph-app-arr', 'ph-s2-wzz4gk'],
     init: [{ cs: 'FIN3AB', cfl: 320, xfl: 360 }],
     description:
       'Sector 7 phones and asks for Finnair 3AB at FL340 because of traffic at FL360. Shortly after, the pilot asks for FL360 and you give it.',
@@ -334,6 +351,8 @@
     id: 'uncertain',
     title: 'Unclear words and blocked transmission',
     start: '15:20:05',
+    // earlier, uneventful exchanges that pre-fill the transcripts (js/history.js)
+    history: ['sas1422-call', 'klm1104-descend', 'dlh2tc-call', 'sas1242-climb', 'ph-app-arr', 'ph-s7-sas1242'],
     description:
       'Not everything comes through clearly: bad radio, strong accents, stepped-on transmissions. Words the system is unsure of are shown in italics with a dotted blue underline, words it could not make out at all are shown as a ? box, and a blocked transmission is shown as blocked rather than as garbage text.',
     lookFor: [

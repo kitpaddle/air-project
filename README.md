@@ -58,6 +58,7 @@ information should be presented to the ATCO.
 |---|---|
 | `index.html`, `css/style.css` | Page and styling |
 | `js/context.js` | Sector context: traffic, next sectors, arrivals, weather (all fictitious) |
+| `js/history.js` | Earlier, uneventful exchanges that pre-fill the transcripts at the start of a scenario |
 | `js/scenarios.js` | The scenarios, with the data format documented at the top |
 | `js/engine.js` | Timing, parsing and issue logic (no DOM) |
 | `js/app.js` | Rendering and controls |

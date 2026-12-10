@@ -88,6 +88,11 @@ Keep these in mind when writing scenarios or describing what the system checks:
 
 - `js/context.js`: sector context. **All data is fictitious** (repo is public). The arrival names
   besides NORTEL6Q, the sector numbers and the frequencies were invented.
+- `js/history.js`: library of earlier, uneventful exchanges (R/T and phone). Each scenario's `history`
+  list picks some; the engine lays them out before t = 0 so the transcripts start already "running"
+  (R/T full, phone nearly full). They must agree with the starting state and contain no issues
+  (the validator checks). Don't pick an exchange that clashes with the scenario, e.g. a flight's
+  initial call when it calls in during the scenario.
 - `js/scenarios.js`: the scenarios. The format and text markup are documented at the top of the file
   (`[callsign]`, `{element}`, `{element|issueId}`, `~lowconf~`, issues with `when`/`at`/`escalate`/`resolvedBy`).
 - `js/engine.js`: pure functions. Everything shown is computed from scenario time `T`, so play, step

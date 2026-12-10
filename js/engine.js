@@ -111,6 +111,50 @@
 
   /* ---------- scenario preparation ---------- */
 
+  function estDur(text) {
+    let s = 0;
+    parseText(text || '').tokens.forEach((tk) => {
+      s += tk.unk ? Math.max(1, spokenCount(tk.say)) : spokenCount(tk.text);
+    });
+    return 0.35 + 0.31 * Math.max(s, 1);
+  }
+
+  // Pre-fill: lay the scenario's `history` exchanges (from js/history.js) out before t = 0,
+  // radio and phone separately, newest ending just before the scenario starts.
+  const HIST = {
+    rt: { end: -3.5, gaps: [8, 13, 10, 15, 9, 12] },
+    ph: { end: -25, gaps: [40, 55, 35] },
+  };
+  function expandHistory(raw) {
+    const lib = AIR.history || {};
+    const channels = { rt: [], ph: [] };
+    (raw.history || []).forEach((id) => {
+      const ex = lib[id];
+      if (ex) channels[ex[0].type === 'PH' ? 'ph' : 'rt'].push({ id, ex });
+    });
+    const out = [];
+    Object.keys(channels).forEach((ch) => {
+      const list = channels[ch];
+      let cursor = HIST[ch].end;
+      for (let k = list.length - 1; k >= 0; k--) {
+        const { id, ex } = list[k];
+        const durs = ex.map((e) => estDur(e.text));
+        const total = durs.reduce((a, b) => a + b, 0) + 1.2 * (ex.length - 1);
+        const start = cursor - total;
+        let t = start;
+        ex.forEach((e, i) => {
+          const ev = Object.assign({}, e, { id: `h_${id}_${i}`, t: Math.round(t * 100) / 100, history: true });
+          if (e.rbOf != null) ev.readbackOf = `h_${id}_${e.rbOf}`;
+          delete ev.rbOf;
+          out.push(ev);
+          t += durs[i] + 1.2;
+        });
+        cursor = start - HIST[ch].gaps[(list.length - 1 - k) % HIST[ch].gaps.length];
+      }
+    });
+    return out;
+  }
+
   function prepare(raw, ctx) {
     const byRt = {};
     ctx.traffic.forEach((f) => { byRt[f.rt.toLowerCase()] = f.cs; });
@@ -118,7 +162,8 @@
     const issues = {};
     const uniq = (a) => Array.from(new Set(a));
 
-    const ordered = raw.events.map((e, i) => ({ e, i })).sort((a, b) => a.e.t - b.e.t || a.i - b.i);
+    const allEvents = expandHistory(raw).concat(raw.events);
+    const ordered = allEvents.map((e, i) => ({ e, i })).sort((a, b) => a.e.t - b.e.t || a.i - b.i);
     const events = ordered.map(({ e }, idx) => {
       const ev = Object.assign({}, e);
       ev.id = e.id || 'ev' + idx;
@@ -275,7 +320,7 @@
       if (isFinite(tm.expire)) out.push(tm.expire);
     });
     const uniq = Array.from(new Set(out.map((x) => Math.round(x * 100) / 100 + 0.001)));
-    return uniq.sort((a, b) => a - b);
+    return uniq.filter((x) => x > 0).sort((a, b) => a - b); // pre-filled history is before 0
   }
 
   /* ---------- traffic ---------- */
