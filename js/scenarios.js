@@ -480,9 +480,9 @@
     // earlier, uneventful exchanges that pre-fill the transcripts (js/history.js)
     history: ['sas1422-call', 'klm1104-descend', 'dlh2tc-call', 'sas1242-climb', 'ph-app-arr', 'ph-s7-sas1242'],
     description:
-      'Not everything comes through clearly: bad radio, strong accents, stepped-on transmissions. The system should be honest about what it did not understand instead of showing confident but wrong text. The speech-to-text gives a certainty for every word: words below 90 % get a wavy blue underline (noteworthy, not necessarily wrong), and words too unclear to transcribe are shown as ? boxes. A callsign that does not match any flight in the system is shown in blue with the label "Callsign not in system". Blue is information: it stays on the line and never fades. And whenever two stations are detected transmitting at the same time, an amber ▲ marks the point in the text where it happened.',
+      'Not everything comes through clearly: bad radio, strong accents, stepped-on transmissions. The system should be honest about what it did not understand instead of showing confident but wrong text. The speech-to-text gives a certainty for every word: words below 90 % get a wavy blue underline (noteworthy, not necessarily wrong), and words too unclear to transcribe are shown as ? boxes. A callsign that does not match any flight in the system gets a wavy blue underline and a blue "Callsign Warning" label. Blue is information: it stays on the line and never fades. And whenever two stations are detected transmitting at the same time, an amber ▲ marks the point in the text where it happened.',
     lookFor: [
-      'A pilot calls in as "Swiss 4GK". "Swiss" was recognised with only 71 % certainty: a wavy blue underline, which means noteworthy but not necessarily wrong. The callsign does not match any flight, so it is shown in blue with a blue "Callsign not in system" label: either a wrong callsign, or a flight not (yet) in the system, e.g. calling up from elsewhere. It is information: never an alert, and it stays on the line even after you have identified the flight.',
+      'A pilot calls in as "Swiss 4GK". "Swiss" was recognised with only 71 % certainty: a wavy blue underline, which means noteworthy but not necessarily wrong. The callsign does not match any flight, so the whole callsign gets a wavy blue underline, a blue dot and a blue "Callsign Warning" label, the same as in scenario 4: either a wrong callsign, or a flight not (yet) in the system, e.g. calling up from elsewhere. It is information: never an alert, and it stays on the line even after you have identified the flight.',
       'Any row with a wavy blue underline also gets a blue dot on the left, in the same colour.',
       'KLM 1104 reads back on a bad radio: some words below 90 % (wavy blue underline) and some too unclear to transcribe (? boxes). The readback cannot be verified, so your clearance gets a blue ? on the left.',
       'After "readability two, say again" the clear readback removes the ?.',
@@ -491,7 +491,7 @@
     notes: {
       pros: [
         'Honest about uncertainty: every word below 90 % certainty is marked, so the controller sees exactly which words are the system\'s guess. That is what makes the other alerts trustworthy.',
-        '"Callsign not in system" tells the controller something useful without guessing which flight was meant: it is either a wrong callsign or a flight not (yet) in the system.',
+        '"Callsign Warning" tells the controller something useful without guessing which flight was meant: it is either a wrong callsign or a flight not (yet) in the system.',
         'Blocked transmissions are flagged even when they sounded fine, and the ▲ shows from where on the text may be incomplete or partly from another station.',
         'Calm: uncertain words and unknown callsigns are blue and never count as alerts; only the blocked transmission is amber, and it greys out after 1 minute.',
         'Words too unclear to transcribe are kept as ? boxes rather than dropped, so the controller sees that something was said.',
@@ -507,7 +507,7 @@
         'Words recognised with less than 90 % certainty get a wavy blue underline (2026-12-12). Wavy blue means noteworthy but not necessarily wrong, which is why it is also used for accepted shortened readbacks ("28175", scenario 1).',
         'Blue is information: blue labels, markings and dots stay on the line and never fade or disappear.',
         'A pilot using a callsign that is not in the system is blue, and so is the controller saying one (scenario 4).',
-        'A callsign heard that does not match any flight in the system is shown in blue with a blue label "Callsign not in system" (wrong callsign, or a flight not (yet) in the system). No suggestion of which flight was meant.',
+        'A callsign heard that does not match any flight in the system gets a wavy blue underline and a blue "Callsign Warning" label, exactly like a callsign the controller says that is not in the system (scenario 4) (2026-12-12). No suggestion of which flight was meant.',
         'Whenever two stations are detected transmitting at the same time: an amber ▲ in the text where it was detected, and an amber "Blocked Transmission" label that greys out after 1 minute. Shown even if the transmission sounded fine. Only if the system can detect it; otherwise nothing.',
         'Words too unclear to transcribe are shown as ? boxes.',
       ],
@@ -521,8 +521,8 @@
       {
         id: 'r0', t: 1, type: 'RX', text: 'Stockholm Control, [~Swiss%71~ 4GK|i1], {flight level 300}',
         issues: [{
-          id: 'i1', level: 'info', when: 'end', resolvedBy: 'c1',
-          short: 'Callsign not in system',
+          id: 'i1', level: 'info', wavy: true, when: 'end', resolvedBy: 'c1',
+          short: 'Callsign Warning',
           title: 'Callsign not in the system',
           detail: 'Heard "Swiss 4GK", which does not match any flight in the system: either a wrong callsign, or a flight that is not (yet) in the system, e.g. calling up from elsewhere.',
         }],

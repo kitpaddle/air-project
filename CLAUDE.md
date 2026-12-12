@@ -26,11 +26,10 @@ Repo: kitpaddle/air-project (public). Push straight to `main` with no PR.
   "noteworthy, but not necessarily wrong"**: it informs the controller of something that could perhaps
   be wrong. That is why it is deliberately reused for accepted shortened readbacks ("28175",
   `{28175|=128.175}`); the owner confirmed this 2026-12-12. Words too unclear to transcribe are
-  `?` boxes (`~?word~`). A callsign heard from a pilot that matches no flight in the system: blue
-  callsign and a blue label "Callsign not in system" (no suggestion of which flight was meant). The
-  controller saying one is also blue (scenario 4, owner changed his mind 2026-12-12): wavy blue
-  underline on the callsign (issue `wavy: true`, normal text colour), blue dot, blue label
-  "Callsign Warning".
+  `?` boxes (`~?word~`). **A callsign that matches no flight in the system, whether the controller
+  (scenario 4) or a pilot (scenario 8) said it, looks the same** (2026-12-12): wavy blue underline on
+  the callsign (issue `level: 'info', wavy: true`, normal text colour), blue dot, blue label
+  "Callsign Warning". No suggestion of which flight was meant.
 - **Blue = information and never fades** (2026-12-12): blue labels, markings and dots stay on the line
   even after the situation is cleared; info has no time-out. (The clearance's blue `?` disappears once
   a clear readback is heard.)
@@ -186,7 +185,7 @@ card and notes written. **6 (missing-readback)**: incomplete readback made a pur
 agreement, plus a phone readback error (estimate) to show phone lines get the same checks; card and
 notes written. The wrong-frequency scenario was dropped (2026-12-10) as too close to 3 (old links
 redirect to 3). **8 (uncertain)**: revised 2026-12-12 (see "Unclear audio" above: <90 % blue
-underline, "Callsign not in system", amber ▲ for detected blocked transmissions); card and notes
+underline, blue "Callsign Warning", amber ▲ for detected blocked transmissions); card and notes
 written. **First pass of the review is complete (2026-12-12).** Open questions are in each scenario's
 notes (Design notes on the page).
 
