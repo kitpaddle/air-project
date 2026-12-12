@@ -209,7 +209,10 @@
         open = tk.span;
       } else if (tk.space) out += ' ';
       const w = esc(tk.text);
-      if (tk.block) out += '<span class="blk">▲</span>';
+      if (tk.block) {
+        const s = tk.issue && states[tk.issue];
+        out += `<span class="blk${s && s.resolved ? ' res' : ''}">▲</span>`; // greys out once corrected
+      }
       else if (tk.unk) out += `<span class="unk">?</span>${w}`;
       else if (tk.lc) out += `<span class="lc">${w}</span>`;
       else out += w;

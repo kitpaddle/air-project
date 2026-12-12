@@ -208,18 +208,20 @@ select {
 .iss.lvl-info { color: var(--info); text-decoration-thickness: 1px; text-decoration-color: rgba(134, 191, 214, .85); }
 .iss.lvl-notice { color: var(--notice); text-decoration-color: var(--notice); text-decoration-thickness: 1.5px; }
 /* info with a wavy underline (e.g. a callsign you said that does not exist): keeps its normal colour */
-.ttext .iss.lvl-info.wavy { color: inherit; text-decoration-style: wavy; }
-.ttext .cs.iss.lvl-info.wavy { color: var(--g-cs); }
+/* wavy blue underline: the text is blue too (owner 2026-12-12) */
+.ttext .iss.lvl-info.wavy { color: var(--info); text-decoration-style: wavy; }
 /* soft caution: light amber, dotted (currently unused) */
 .iss.lvl-caution.soft { color: #f6d58f; text-decoration-style: dotted; text-decoration-color: #f6d58f; }
 .iss.res { text-decoration-line: none; }
 /* recognised with less than 90 % certainty: wavy blue underline */
 .lc {
+  color: var(--info);
   text-decoration: underline wavy rgba(134, 191, 214, .85);
   text-decoration-thickness: 1px; text-underline-offset: 4px;
 }
 /* blocked transmission detected from this point */
 .blk { color: var(--caution); font-size: 11px; margin: 0 3px; vertical-align: 1px; }
+.blk.res { color: var(--g-dim); }
 .unk {
   display: inline-block; min-width: 1.7em; padding: 0 4px; text-align: center;
   border: 1px dashed rgba(134, 191, 214, .6); border-radius: 3px;
@@ -228,6 +230,7 @@ select {
 .iss.exp { text-decoration-line: none; }
 /* accepted, but not a full readback (e.g. shortened frequency): wavy blue, not italic */
 .inf {
+  color: var(--info);
   text-decoration: underline wavy rgba(134, 191, 214, .85);
   text-decoration-thickness: 1px; text-underline-offset: 4px;
 }

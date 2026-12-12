@@ -43,16 +43,16 @@ information should be presented to the ATCO.
   like today's Mode S check that flags when the controller's input differs from what the pilot has set.
 - One line per transmission: `TX`/`RX`/`PH`, start time `HH:MM:SS`, then the text streaming in word
   by word about **1.5 s** behind the speech.
-- Calm by default: no colour unless something is wrong. Levels: **info** (blue: information, never an
-  alert, never fades), **notice** (purple: something minor is missing, e.g. an incomplete readback; the
-  controller decides), **caution** (amber: a likely error). Red exists but is currently not used.
-- How issues go away, since nobody acknowledges them: **corrected** when the fix is heard on frequency.
-  Otherwise cautions and notices **fade to neutral after 2 minutes** (a blocked transmission after 1
-  minute). Blue information stays. Provisional, to be revisited.
+- Calm by default: no colour unless something is wrong. Colours follow severity while keeping alert
+  fatigue low: **blue** = information (never an alert), **purple** = caution (something minor, e.g. an
+  incomplete readback; the controller decides), **amber** = warning (a likely, more serious error).
+- How issues go away, since nobody acknowledges them: only when the correction is heard on frequency.
+  **Nothing times out**; blue information always stays. Lines still scroll away as new ones arrive.
 - Rows alternate between two very subtle shades per **discussion** (R/T: the same flight, e.g. clearance
   and readback; phone: one call), so each discussion reads as one block.
-- **Wavy blue underline = noteworthy, but not necessarily wrong.** Used for words recognised with less
-  than 90 % certainty, and for a shortened readback that was accepted ("28175" for 128.175).
+- **Wavy blue underline (with blue text) = noteworthy, but not necessarily wrong.** Used for words
+  recognised with less than 90 % certainty, a shortened readback that was accepted ("28175" for
+  128.175), and a callsign that is not in the system.
 - Unclear audio: words too unclear to transcribe are shown as `?` boxes, a readback that cannot be
   verified gives the clearance a blue `?`, a callsign that matches no flight gets a wavy blue underline
   and a blue "Callsign Warning" label (whether you or a pilot said it), and a detected blocked transmission gets

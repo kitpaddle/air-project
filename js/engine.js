@@ -14,13 +14,17 @@
     Q: 'quebec', R: 'romeo', S: 'sierra', T: 'tango', U: 'uniform', V: 'victor', W: 'whiskey',
     X: 'x-ray', Y: 'yankee', Z: 'zulu',
   };
-  // info: the system is unsure (blue); notice: worth a look, the controller decides (purple, not
-  // counted as an alert); caution: likely error (amber); warning: red (currently unused)
+  // Internal level names and what the owner calls them on screen:
+  //   info    = blue   "information"  (never an alert, always stays)
+  //   notice  = purple "caution"      (something minor, the controller decides)
+  //   caution = amber  "warning"      (a likely, more serious error)
+  //   warning = red                   (exists, currently unused)
   const SEV = { info: 1, notice: 1.5, caution: 2, warning: 3 };
   // Unresolved issues fade to neutral after this many seconds; warnings never do.
   // (Owner's provisional rule 2026-12-08: cautions after 2 min, to be revisited.)
-  // Info (blue) never fades: it is information and stays on the line (owner, 2026-12-12).
-  const TIMEOUT = { notice: 120, caution: 120 };
+  // Nothing times out (owner, 2026-12-12): amber and purple items stay until the system hears the
+  // correction, and blue information always stays. A per-issue `timeout` is still possible but unused.
+  const TIMEOUT = {};
 
   /* ---------- text ---------- */
 

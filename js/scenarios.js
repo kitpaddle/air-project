@@ -39,7 +39,8 @@
  *                           linked to issue e1
  *
  * Issue fields
- *   id, level ('info' | 'caution' | 'warning'), short (status text),
+ *   id, level, short (label text), where level is 'info' (blue, information),
+ *   'notice' (purple, caution), 'caution' (amber, warning) or 'warning' (red, unused),
  *   title, detail (notes for the design discussion, not shown on the
  *                screen; @{eventId} becomes "TX 14:31:41")
  *   when: 'end'  show when the transmission is complete instead of
@@ -59,8 +60,9 @@
  * notes (optional): the design discussion, shown under "Design notes" (show/hide):
  *   {pros[], cons[], open[]}, plus decisions[] which is kept here as a record
  *   but not shown on the page.
- *   timeout      seconds until an unresolved issue fades to neutral
- *                (default: info/caution 120 s, warnings never; see engine.js)
+ *   timeout      seconds until an unresolved issue fades to neutral. Unused:
+ *                nothing times out, issues only clear when the correction
+ *                is heard (owner, 2026-12-12)
  */
 (window.AIR = window.AIR || {}).scenarios = [
   {
@@ -84,7 +86,6 @@
       ],
       cons: [
         'Movement pulls the eye: streaming text and the blinking cursor are motion in the controller\'s peripheral vision next to the radar. The panel could be quieter still.',
-        'With nothing shown when all is well, "checked and OK" looks the same as "not checked" (e.g. if the system is down). A status indicator in the panel header could cover that.',
         '8 rows is only 30–60 s of history when it is busy (HIST covers looking further back).',
       ],
       decisions: [
@@ -139,7 +140,7 @@
         'A generic "Read-Back Warning" label is quick to read and the same for every readback error; the dot on the left makes it easy to scan the column.',
       ],
       cons: [
-        'A false alarm stays until it times out: if the speech-to-text mishears "two one zero" as "two zero zero", the controller heard it right and nothing gets "corrected", so the caution stays for 2 minutes.',
+        'A false alarm never goes away: if the speech-to-text mishears "two one zero" as "two zero zero", the controller heard it right and nothing gets "corrected", so the amber warning stays on the line (it only scrolls away).',
         'Without escalation, a wrong readback that has been missed for 20 seconds looks exactly like one that just appeared.',
         'The correct value in the clearance (FL210) is highlighted the same way as the wrong one (FL200), so the controller must read which one is wrong.',
         'The generic label does not say what is wrong; the details are only in the underlined words.',
@@ -147,14 +148,13 @@
         'Once the lines scroll out of the 8 rows, nothing on screen shows that something is still unresolved (there is deliberately no counter); only HIST shows it. This is why the number of rows matters.',
       ],
       decisions: [
-        'Stays a caution (amber); no escalation to red (2026-12-10).',
-        'A small status column on the LEFT of each line (amber dot, red ▲, purple dot, blue dot, ?) instead of symbols on the right; the right only has the highlighted label.',
+        'Stays amber; no escalation to red (2026-12-10).',
+        'A small status column on the LEFT of each line (amber, purple or blue dot, ?) instead of symbols on the right; the right only has the highlighted label.',
         'The label is generic: "Read-Back Warning"; the details are in the underlined words.',
       ],
       open: [
-        'Should the transcript read the Mode S selected level (it may read any system data) to confirm a wrong readback, or to clear the caution if the selected level shows the right value?',
+        'Should the transcript read the Mode S selected level (it may read any system data) to confirm a wrong readback, or to clear the warning if the selected level shows the right value?',
         'Should the correct value in the clearance look different from the wrong value in the readback?',
-        'Is "Read-Back Warning" the right wording when the colour is amber (caution)?',
       ],
     },
     events: [
@@ -353,13 +353,13 @@
       ],
       cons: [
         'Which elements must be read back (levels, headings, speeds, frequencies, SSR codes, runway...) is defined by procedure; a missing frequency is formally a readback error, so making it purple downgrades it. The rules for what is purple and what is amber must be set carefully.',
-        'A fourth colour (blue, purple, amber, and red in reserve) is more to learn; purple is also close to the lavender used for other units in the phone transcript.',
+        'A third colour (blue, purple, amber) is more to learn; purple is also close to the lavender used for other units in the phone transcript.',
         'Purple items do not count as open, so once a line has scrolled away nothing reminds the controller. That is the intention, but it is a trade-off.',
         'A pilot who is simply slow to answer on a quiet frequency is flagged after 12 s; the check must also accept non-standard replies ("roger", "wilco").',
       ],
       decisions: [
-        'For now every missing element in a readback is a purple notice, "Incomplete Read-Back": visible but low-key, the controller decides (2026-12-10).',
-        'Purple = notice: the system is sure something is missing but it is minor. Blue stays for "the system is unsure" (uncertain words, readback that cannot be verified).',
+        'For now every missing element in a readback is a purple caution, "Incomplete Read-Back": visible but low-key, the controller decides (2026-12-10).',
+        'Purple = caution: the system is sure something is missing but it is minor. Blue stays for "the system is unsure" (uncertain words, readback that cannot be verified).',
         'No readback at all is amber, "No Read-Back", for now.',
         '"No Read-Back" appears as soon as someone else transmits first (another pilot or the controller), or after 12 s of silence.',
       ],
@@ -476,14 +476,14 @@
       '"Swiss 4GK" is uncertain and not in the system: wavy blue underline and a blue "Callsign Warning".',
       'KLM\'s readback has ? boxes and cannot be verified, so your clearance gets a blue ?.',
       'Norwegian\'s readback sounds fine, but an amber ▲ shows where a second station was detected; you ask the pilot to confirm.',
-      'Blue stays on the line; the amber "Blocked Transmission" greys out after 1 minute.',
+      'Blue stays on the line; the amber "Blocked Transmission" clears once the pilot has confirmed.',
     ],
     notes: {
       pros: [
         'Honest about uncertainty: every word below 90 % certainty is marked, so the controller sees exactly which words are the system\'s guess. That is what makes the other alerts trustworthy.',
         '"Callsign Warning" tells the controller something useful without guessing which flight was meant: it is either a wrong callsign or a flight not (yet) in the system.',
         'Blocked transmissions are flagged even when they sounded fine, and the ▲ shows from where on the text may be incomplete or partly from another station.',
-        'Calm: uncertain words and unknown callsigns are blue and never count as alerts; only the blocked transmission is amber, and it greys out after 1 minute.',
+        'Calm: uncertain words and unknown callsigns are blue and never count as alerts; only the blocked transmission is amber, and it clears once the pilot has confirmed.',
         'Words too unclear to transcribe are kept as ? boxes rather than dropped, so the controller sees that something was said.',
       ],
       cons: [
@@ -498,7 +498,7 @@
         'Blue is information: blue labels, markings and dots stay on the line and never fade or disappear.',
         'A pilot using a callsign that is not in the system is blue, and so is the controller saying one (scenario 4).',
         'A callsign heard that does not match any flight in the system gets a wavy blue underline and a blue "Callsign Warning" label, exactly like a callsign the controller says that is not in the system (scenario 4) (2026-12-12). No suggestion of which flight was meant.',
-        'Whenever two stations are detected transmitting at the same time: an amber ▲ in the text where it was detected, and an amber "Blocked Transmission" label that greys out after 1 minute. Shown even if the transmission sounded fine. Only if the system can detect it; otherwise nothing.',
+        'Whenever two stations are detected transmitting at the same time: an amber ▲ in the text where it was detected, and an amber "Blocked Transmission" label that stays until the pilot has confirmed (no time-out). Shown even if the transmission sounded fine. Only if the system can detect it; otherwise nothing.',
         'Words too unclear to transcribe are shown as ? boxes.',
       ],
       open: [
@@ -535,7 +535,7 @@
         // sounds like a normal readback, but a second station was detected from "230" onwards
         id: 'b1', t: 37.5, type: 'RX', text: 'Descend flight level ^^e1 230, [Norwegian 7RK]',
         issues: [{
-          id: 'e1', level: 'caution', timeout: 60, cs: ['NAX7RK'],
+          id: 'e1', level: 'caution', resolvedBy: 'r3', cs: ['NAX7RK'],
           short: 'Blocked Transmission',
           title: 'Blocked transmission detected',
           detail: 'Two stations were transmitting at the same time from the ▲ onwards. What follows may be incomplete or partly from another station, even if it sounded fine. A readback from NAX7RK was expected (@{c2}).',
@@ -543,7 +543,7 @@
       },
       { id: 'c3', t: 42, type: 'TX', rb: true, text: '[Norwegian 7RK], confirm descending {flight level 230}' },
       { id: 'r3', t: 48.5, type: 'RX', readbackOf: ['c2', 'c3'], text: 'Affirm, descending {flight level 230}, [Norwegian 7RK]' },
-      // routine traffic until the blocked-transmission label greys out
+      // routine traffic after the blocked transmission
       { id: 'n1', t: 55, type: 'TX', rb: true, text: '[Scandinavian 1422], descend {flight level 130}, cleared {NORTEL 6Q} arrival', sets: { cs: 'SAS1422', cfl: 130 } },
       { t: 61.5, type: 'RX', readbackOf: 'n1', text: 'Descend {flight level 130}, cleared {NORTEL 6Q} arrival, [Scandinavian 1422]' },
       { t: 66, type: 'PH', who: 'APP', text: 'Sector 4, Approach. [KLM 1104] and [Norwegian 7RK], {speed 250} at the entry points' },

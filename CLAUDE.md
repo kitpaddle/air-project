@@ -18,24 +18,30 @@ Repo: kitpaddle/air-project (public). Push straight to `main` with no PR.
   time to click or acknowledge, so there is no acknowledge/"seen" state (it was built and then removed).
   Every marking must clear itself, e.g. when the correction is heard on frequency, and the number of
   alerts must stay low. The only interaction is the optional HIST button for looking further back.
-- **Time-outs (provisional, owner wants to revisit):** cautions (and info) that are never resolved
-  fade to neutral after **2 min**, and **warnings never fade** (nor do cautions that escalated to warnings).
-  Set in `TIMEOUT` in `js/engine.js`, with an optional per-issue `timeout`.
+- **Nothing times out** (owner, 2026-12-12; replaces the earlier provisional 2-min rule): amber and
+  purple items stay until the system recognises the correction (`resolvedBy`); blue always stays.
+  `TIMEOUT` in `js/engine.js` is empty; a per-issue `timeout` is still supported but unused.
+- **Colour names on screen** (owner, 2026-12-12): **blue = information, purple = caution, amber =
+  warning**. Colours follow severity while keeping alert fatigue low. Internal level names differ:
+  `info` = blue, `notice` = purple, `caution` = amber, `warning` = red (unused and not in the legend).
+  Use the owner's names in all user-facing text.
 - **Unclear audio** (revised 2026-12-12): the speech-to-text gives a certainty per word. Words below
   **90 %** get a **wavy** blue underline (`~word~` or `~word%71~`; the % is a note only, not shown). **Wavy blue means
   "noteworthy, but not necessarily wrong"**: it informs the controller of something that could perhaps
   be wrong. That is why it is deliberately reused for accepted shortened readbacks ("28175",
-  `{28175|=128.175}`); the owner confirmed this 2026-12-12. Words too unclear to transcribe are
+  `{28175|=128.175}`); the owner confirmed this 2026-12-12. Text with a wavy blue underline is blue
+  too (2026-12-12). Words too unclear to transcribe are
   `?` boxes (`~?word~`). **A callsign that matches no flight in the system, whether the controller
   (scenario 4) or a pilot (scenario 8) said it, looks the same** (2026-12-12): wavy blue underline on
-  the callsign (issue `level: 'info', wavy: true`, normal text colour), blue dot, blue label
+  the callsign (issue `level: 'info', wavy: true`), blue dot, blue label
   "Callsign Warning". No suggestion of which flight was meant.
 - **Blue = information and never fades** (2026-12-12): blue labels, markings and dots stay on the line
   even after the situation is cleared; info has no time-out. (The clearance's blue `?` disappears once
   a clear readback is heard.)
 - **Blocked transmissions**: whenever two stations are detected transmitting at once: an amber ▲ in the
-  text at that point (`^^e1`) and an amber "Blocked Transmission" label that greys out after 1 min, even
-  if the transmission sounded fine. Shown only if the system can detect it.
+  text at that point (`^^e1`) and an amber "Blocked Transmission" label, even if the transmission
+  sounded fine. It stays until the pilot has confirmed (no time-out). Shown only if the system can
+  detect it.
 - A readback that can't be verified gives an info item and a blue `?` on the left of the clearance.
 - **The transcripts are stand-alone** (decided 2026-12-10). The phone and R/T transcripts may READ
   anything from lists, flight plans, radar labels and other systems, but never write back or mark
@@ -59,8 +65,8 @@ Repo: kitpaddle/air-project (public). Push straight to `main` with no PR.
   scenario (removed 2026-12-09; the owner felt it added nothing). Highlighting the callsign in the
   radar label instead is an open question.
 - **Two status places per line** (2026-12-10): a narrow **left column** with one small symbol, only when
-  there is something to say (amber ● = line involved in an open caution, purple ● notice, red ▲ =
-  warning, blue ● = blue info label in the row OR a wavy blue underline in the row (owner 2026-12-12),
+  there is something to say (amber ● = line involved in an amber warning, purple ● = purple caution,
+  blue ● = blue info label in the row OR a wavy blue underline in the row (owner 2026-12-12),
   blue ? = readback not verifiable). **No ○ "awaiting readback" or ✓ "readback
   OK/corrected" symbols** (removed 2026-12-12, the owner felt they added nothing): all OK is invisible,
   and a corrected label is just struck through, without a ✓. On the **right**, only the highlighted label on the
@@ -94,11 +100,11 @@ Repo: kitpaddle/air-project (public). Push straight to `main` with no PR.
   lines all look the same (a graded fade was tried and dropped 2026-12-09). The oldest line
   collapses/slides out at the top as a new one arrives. **HIST** grows the panel (R/T 16, phone 10 rows) and makes it scrollable through the whole
   history. It follows the newest line unless the user has scrolled back.
-- **Calm by default** to avoid alarm fatigue: no colour unless something is wrong. Levels:
-  **info** (blue: the system is unsure, e.g. uncertain words, readback not verifiable),
-  **notice** (purple, added 2026-12-10: the system is sure something is missing but it's minor, e.g. an
-  incomplete readback; the controller decides; not counted in the OPEN counter),
-  **caution** (amber: likely error), and **warning** (red, currently unused).
+- **Calm by default** to avoid alarm fatigue: no colour unless something is wrong. On screen: **blue
+  information** (`info`: e.g. uncertain words, readback not verifiable, callsign not in system),
+  **purple caution** (`notice`, added 2026-12-10: something minor is missing, e.g. an incomplete
+  readback; the controller decides), **amber warning** (`caution`: a likely, more serious error).
+  Red (`warning`) is unused and not shown in the legend.
   Recognised items are **not** underlined; only problem words are.
 - The system **knows the context** (flight plans, next-sector frequencies, published arrivals, phone
   coordination), so it can flag the controller's own transmissions too. The owner's example: clearing
@@ -201,4 +207,4 @@ notes (Design notes on the page).
 
 See "Open questions for the team" in README.md. Proposed to the owner on 2026-12-08 and not built yet:
 also clear items when **superseded** by a new clearance to the same flight, or when the **flight leaves
-the frequency**. The 2-min time-out is in place but no scenario is long enough to show it yet.
+the frequency**. (Time-outs were dropped altogether on 2026-12-12.)
