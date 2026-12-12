@@ -474,19 +474,42 @@
     // earlier, uneventful exchanges that pre-fill the transcripts (js/history.js)
     history: ['sas1422-call', 'klm1104-descend', 'dlh2tc-call', 'sas1242-climb', 'ph-app-arr', 'ph-s7-sas1242'],
     description:
-      'Not everything comes through clearly: bad radio, strong accents, stepped-on transmissions. Words the system is unsure of are shown in italics with a dotted blue underline, words it could not make out at all are shown as a ? box, and a blocked transmission is shown as blocked rather than as garbage text.',
+      'Not everything comes through clearly: bad radio, strong accents, stepped-on transmissions. The system should be honest about what it did not understand instead of showing confident but wrong text. Words it is unsure of get a wavy blue underline, words it could not make out at all are shown as a ? box, and a blocked transmission (if the system can detect it) is shown as blocked rather than as garbage text.',
     lookFor: [
-      '"Swiss 4GK" is uncertain. The system suggests the matching flight on frequency (WZZ4GK) as info only.',
-      'KLM 1104 reads back on a bad radio: some words are uncertain and some not understood at all. The readback cannot be verified, so the clearance gets a blue ? instead of a ✓ (info, not an alert).',
+      'A pilot calls in as "Swiss 4GK": the callsign gets a wavy blue underline, and since Wizz Air 4GK is on frequency at that level, a blue label asks "Did they mean WZZ4GK?". Info only, never an alert.',
+      'KLM 1104 reads back on a bad radio: some words are uncertain (wavy blue) and some not understood at all (? box). The readback cannot be verified, so your clearance gets a blue ? instead of a ✓.',
       'After "readability two, say again" the clear readback turns the ? into a ✓.',
-      'The blocked transmission is flagged as a possibly missing readback.',
+      'The reply from Norwegian 7RK is blocked: the line says "blocked transmission", with an amber "Blocked Transmission" label that greys out after 1 minute.',
     ],
+    notes: {
+      pros: [
+        'Being honest about uncertainty is what makes the other alerts trustworthy.',
+        'Calm: uncertain words and callsigns are blue and never count as alerts.',
+        'Context helps: an uncertain callsign is matched against who is actually on frequency, and the system asks "did they mean…?" instead of guessing silently.',
+        'A blocked transmission while a readback is expected is flagged, which catches the case where the controller assumes the blocked transmission was the readback.',
+      ],
+      cons: [
+        'Blue words, a blue dot on the left and a blue label on the right may be more marking than uncertainty deserves.',
+        'The controller usually heard the bad audio too, so marking it may tell them what they already know; the real value is the context match and the "readback not verified" ?.',
+        'Suggesting a callsign moves the system from spotting to advising; a wrong guess could lead the controller astray (automation bias).',
+      ],
+      decisions: [
+        'Blocked transmissions, if the system can detect them, are an amber "Blocked Transmission" that greys out after 1 minute. If they cannot be detected, nothing is shown (2026-12-10).',
+        'Uncertain words get a wavy blue underline.',
+        'An uncertain callsign gets a wavy blue underline and a blue label on the right: "Did they mean WZZ4GK?".',
+      ],
+      open: [
+        'Can the speech-to-text system actually detect blocked transmissions (two stations at once)?',
+        'Uncertain words and accepted-but-shortened readbacks ("28175") now share the wavy blue underline, meaning "the system\'s best guess". Fine, or should they look different?',
+        'Wording of the label for a readback that could not be verified ("RB unclear" for now).',
+      ],
+    },
     events: [
       {
         id: 'r0', t: 1, type: 'RX', text: 'Stockholm Control, [~Swiss~ 4GK|i1], {flight level 300}',
         issues: [{
           id: 'i1', level: 'info', when: 'end', resolvedBy: 'c1', cs: ['WZZ4GK'],
-          short: 'Callsign? WZZ4GK',
+          short: 'Did they mean WZZ4GK?',
           title: 'Uncertain callsign',
           detail: 'Heard "Swiss 4GK" with low confidence. No such flight in the sector. Best match on frequency: WZZ4GK (Wizz Air 4GK) at FL300.',
         }],
@@ -508,10 +531,10 @@
       {
         id: 'b1', t: 37.5, type: 'RX', blocked: true, dur: 2.6,
         issues: [{
-          id: 'e1', level: 'caution', resolvedBy: 'r3', cs: ['NAX7RK'],
-          short: 'Blocked, readback?',
+          id: 'e1', level: 'caution', timeout: 60, cs: ['NAX7RK'],
+          short: 'Blocked Transmission',
           title: 'Blocked transmission',
-          detail: 'Two stations transmitted at the same time. The readback expected from NAX7RK (@{c2}) has not been received.',
+          detail: 'Two stations transmitted at the same time. A readback from NAX7RK was expected (@{c2}).',
         }],
       },
       { id: 'c3', t: 42, type: 'TX', rb: true, text: 'Blocked. [Norwegian 7RK], I say again, descend {flight level 230}' },

@@ -205,14 +205,15 @@ select {
 .iss { text-decoration-line: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .iss.lvl-caution { color: var(--caution); text-decoration-color: var(--caution); }
 .iss.lvl-warning { color: var(--warning); text-decoration-color: var(--warning); }
-.iss.lvl-info { text-decoration-style: dotted; text-decoration-color: var(--info); }
+/* blue wavy = the system's best guess, not certain (uncertain words and callsigns) */
+.iss.lvl-info { text-decoration-style: wavy; text-decoration-thickness: 1px; text-decoration-color: rgba(134, 191, 214, .85); }
 .iss.lvl-notice { color: var(--notice); text-decoration-color: var(--notice); text-decoration-thickness: 1.5px; }
 /* soft caution: light amber, dotted (e.g. a callsign that does not exist) */
 .iss.lvl-caution.soft { color: #f6d58f; text-decoration-style: dotted; text-decoration-color: #f6d58f; }
 .iss.res { text-decoration-line: none; }
 .lc {
-  opacity: .72; font-style: italic;
-  text-decoration: underline dotted var(--info); text-decoration-thickness: 1.5px; text-underline-offset: 4px;
+  text-decoration: underline wavy rgba(134, 191, 214, .85);
+  text-decoration-thickness: 1px; text-underline-offset: 4px; cursor: help;
 }
 .unk {
   display: inline-block; min-width: 1.7em; padding: 0 4px; text-align: center;

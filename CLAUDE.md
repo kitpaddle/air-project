@@ -21,8 +21,9 @@ Repo: kitpaddle/air-project (public). Push straight to `main` with no PR.
 - **Time-outs (provisional, owner wants to revisit):** cautions (and info) that are never resolved
   fade to neutral after **2 min**, and **warnings never fade** (nor do cautions that escalated to warnings).
   Set in `TIMEOUT` in `js/engine.js`, with an optional per-issue `timeout`.
-- **Unclear audio** (owner asked for it to be shown explicitly): `~word~` is uncertain (italic, dotted
-  blue underline) and `~?word~` is not understood at all (a `?` box). A readback that can't be verified
+- **Unclear audio** (owner asked for it to be shown explicitly): `~word~` is uncertain (wavy blue
+  underline, same style as an accepted shortened readback: "the system's best guess") and `~?word~` is
+  not understood at all (a `?` box). A readback that can't be verified
   gives an info item and a blue `?` on the clearance instead of ✓. All of this is info only, never an alert.
 - **The transcripts are stand-alone** (decided 2026-12-10). The phone and R/T transcripts may READ
   anything from lists, flight plans, radar labels and other systems, but never write back or mark
@@ -158,8 +159,11 @@ card and notes written. **6 (missing-readback)**: incomplete readback made a pur
 **7 (coordination, "Phone coordination")**: "Coordination Warning" for a clearance against a phone
 agreement, plus a phone readback error (estimate) to show phone lines get the same checks; card and
 notes written. The wrong-frequency scenario was dropped (2026-12-10) as too close to 3 (old links
-redirect to 3). Next: **8 (uncertain)**, the last one; it still uses specific label texts and hasn't
-been reworked to the new card/notes structure yet.
+redirect to 3). **8 (uncertain)**: blocked transmission = amber "Blocked Transmission" that greys out
+after 1 min (only if the system can detect it, otherwise nothing); uncertain words and callsigns get a
+wavy blue underline; an uncertain callsign gets a blue "Did they mean WZZ4GK?" label; card and notes
+written. **First pass of the review is complete (2026-12-12).** Open questions are in each scenario's
+notes (Design notes on the page).
 
 ## Open questions / likely next steps
 
