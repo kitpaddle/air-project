@@ -45,6 +45,8 @@ information should be presented to the ATCO.
 - How issues go away, since nobody acknowledges them: **corrected** when the fix is heard on frequency.
   Otherwise cautions and notices **fade to neutral after 2 minutes** (a blocked transmission after 1
   minute). Blue information stays. Provisional, to be revisited.
+- Rows alternate between two very subtle shades per **discussion** (R/T: the same flight, e.g. clearance
+  and readback; phone: one call), so each discussion reads as one block.
 - **Wavy blue underline = noteworthy, but not necessarily wrong.** Used for words recognised with less
   than 90 % certainty, and for a shortened readback that was accepted ("28175" for 128.175).
 - Unclear audio: words too unclear to transcribe are shown as `?` boxes, a readback that cannot be

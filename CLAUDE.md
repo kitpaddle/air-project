@@ -71,6 +71,11 @@ Repo: kitpaddle/air-project (public). Push straight to `main` with no PR.
   callsign that does not exist (scenario 4).
 - **No "similar callsign on frequency" hint**: the owner dropped the blue info hint; only an actual
   wrong readback is flagged.
+- **Discussion bands** (2026-12-12): rows alternate between two very subtle background shades, switching
+  every time the discussion changes. R/T: a line continues the discussion if it's about the same flight
+  or linked to it (readback, correction); phone: one call is one discussion (new call = >4 s silence,
+  or `newCall: true`). No special meaning for any line type. Counted from the start of the history, so a
+  band keeps its shade while lines scroll. Computed in `prepare()` in engine.js (`ev.band`).
 - **8 rows (R/T) / 5 rows (phone)** by default, **newest at the bottom**. Only the newest line is slightly brighter; older
   lines all look the same (a graded fade was tried and dropped 2026-12-09). The oldest line
   collapses/slides out at the top as a new one arrives. **HIST** grows the panel (R/T 16, phone 10 rows) and makes it scrollable through the whole

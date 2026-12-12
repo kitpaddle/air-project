@@ -303,6 +303,7 @@
     const cls = ['tline', 't-' + ev.type.toLowerCase()];
     if (!done) cls.push('live');
     if (it.rank === 0) cls.push('newest'); // only the newest line stands out slightly; no graded fade
+    if (ev.band) cls.push('band1'); // alternating subtle shade per discussion
     if (hoverEv === ev.id) cls.push('hover');
     else if (hoverEv && ev.rel.includes(hoverEv)) cls.push('rel');
     // phone lines are labelled with who is speaking (our own sector in the TX colour)

@@ -237,6 +237,31 @@
       members.forEach((a) => members.forEach((b) => link(a, b)));
     });
 
+    // Discussion bands: two alternating, very subtle row shades so each discussion reads as one block.
+    // R/T: a line continues the discussion if it is about the same flight or linked to it (e.g. a
+    // readback); otherwise the shade switches. Phone: one call is one discussion (a new call starts
+    // when there is more than 4 s of silence, or with newCall: true). Counted from the first line of
+    // the history, so a band keeps its shade while lines scroll.
+    let band = 0;
+    let group = null;
+    events.filter((ev) => ev.type !== 'PH').forEach((ev) => {
+      const same = group && (ev.callsigns.some((c) => group.cs.has(c)) || ev.rel.some((id) => group.ids.has(id)));
+      if (!same) {
+        if (group) band = 1 - band;
+        group = { cs: new Set(), ids: new Set() };
+      }
+      ev.callsigns.forEach((c) => group.cs.add(c));
+      group.ids.add(ev.id);
+      ev.band = band;
+    });
+    let pband = 0;
+    let prevEnd = null;
+    events.filter((ev) => ev.type === 'PH').forEach((ev) => {
+      if (prevEnd != null && (ev.newCall || ev.t - prevEnd > 4)) pband = 1 - pband;
+      ev.band = pband;
+      prevEnd = ev.t + ev.dur;
+    });
+
     // "@{c1}" in issue texts -> "TX 14:31:41"
     const sub = (s) => s && s.replace(/@\{(\w+)\}/g, (m0, id) => (byId[id] ? `${byId[id].type} ${byId[id].clock}` : m0));
     Object.values(issues).forEach((is) => {

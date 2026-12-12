@@ -9,6 +9,8 @@
  *   type       'TX' (controller), 'RX' (pilot) or 'PH' (phone; shown in the
  *              separate phone transcript window)
  *   who        PH only: who is speaking, e.g. 'APP', 'S7', or 'S4' (us)
+ *   newCall    PH only: true = this line starts a new phone call (otherwise a
+ *              new call is assumed after more than 4 s of silence)
  *   text       what is said, with light markup (see below)
  *   id         needed if other events/issues refer to this one
  *   rb         true = this is a clearance that expects a readback
