@@ -126,28 +126,32 @@
     <aside class="doc-side">
       <section class="card">
         <h2>Legend</h2>
-        <div class="legend">
-          <span class="ttype tx">TX</span><span>your transmission</span>
-          <span class="ttype rx">RX</span><span>pilot transmission</span>
-          <span class="ttype ph">APP</span><span>phone: the unit speaking (S4 = you)</span>
-          <span class="legend-sub">Left column</span><span></span>
-          <span class="lm lvl-caution">●</span><span>line involved in an amber warning</span>
-          <span class="lm lvl-notice">●</span><span>line involved in a purple caution: worth a look, you decide</span>
-          <span class="lm info">●</span><span>blue information in the row (a blue label or a wavy blue underline)</span>
-          <span class="lm info q">?</span><span>readback could not be verified</span>
-          <span class="legend-sub">Rows</span><span></span>
-          <span class="legend-band"></span><span>faint background alternates per discussion (R/T: the same flight; phone: one call)</span>
-          <span class="legend-sub">Right label</span><span></span>
-          <span><span class="pill lvl-caution"><b>▲</b>Read-Back Warning</span></span><span>amber warning: what kind of issue</span>
-          <span><span class="pill lvl-notice"><b>•</b>Incomplete Read-Back</span></span><span>purple caution, e.g. an element missing from a readback</span>
-          <span><span class="pill lvl-info"><b>i</b>Callsign Warning</span></span><span>blue information; stays on the line</span>
-          <span><span class="pill res">Read-Back Warning</span></span><span>corrected: struck through, kept as a record</span>
-          <span class="legend-sub">In the text</span><span></span>
-          <span class="iss lvl-caution">FL200</span><span>wrong value or callsign (amber warning)</span>
-          <span class="iss lvl-notice">128.175</span><span>missing from the readback (purple caution)</span>
-          <span class="lc">28175</span><span>wavy blue: noteworthy, not necessarily wrong (below 90 % certainty, accepted shortened readback, callsign not in the system)</span>
-          <span class="unk">?</span><span>word too unclear to transcribe</span>
-          <span class="blk">▲</span><span>blocked transmission detected from here on</span>
+        <div class="legend-cols">
+          <div class="legend">
+            <span class="legend-sub">Lines</span><span></span>
+            <span class="ttype tx">TX</span><span>your transmission</span>
+            <span class="ttype rx">RX</span><span>pilot transmission</span>
+            <span class="ttype ph">APP</span><span>phone: the unit speaking (S4 = you)</span>
+            <span class="legend-band"></span><span>faint background alternates per discussion</span>
+            <span class="legend-sub">Left column</span><span></span>
+            <span class="lm lvl-caution">●</span><span>amber warning on this line</span>
+            <span class="lm lvl-notice">●</span><span>purple caution: you decide</span>
+            <span class="lm info">●</span><span>blue information in this line</span>
+            <span class="lm info q">?</span><span>readback could not be verified</span>
+          </div>
+          <div class="legend">
+            <span class="legend-sub">In the text</span><span></span>
+            <span class="iss lvl-caution">FL200</span><span>wrong value or callsign</span>
+            <span class="iss lvl-notice">128.175</span><span>missing from the readback</span>
+            <span class="lc">28175</span><span>noteworthy, not necessarily wrong</span>
+            <span class="unk">?</span><span>too unclear to transcribe</span>
+            <span class="blk">▲</span><span>blocked from here on</span>
+            <span class="legend-sub">Right label</span><span></span>
+            <span><span class="pill lvl-caution"><b>▲</b>Warning</span></span><span>amber</span>
+            <span><span class="pill lvl-notice"><b>•</b>Caution</span></span><span>purple</span>
+            <span><span class="pill lvl-info"><b>i</b>Info</span></span><span>blue, stays</span>
+            <span><span class="pill res">Corrected</span></span><span>kept as a record</span>
+          </div>
         </div>
         <p class="keys">Scenarios page: Space play/pause · ← → step · R restart · E history · V voice</p>
       </section>

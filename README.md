@@ -23,9 +23,8 @@ information should be presented to the ATCO.
 - **Voice** (next to the playback buttons, or **V**) reads the transmissions aloud with the browser's
   speech synthesis.
 - Link straight to a moment: `index.html#wrong-level@20` opens that scenario paused at 20 s.
-- **Design notes** (right column, click to show/hide) hold the design discussion for each scenario:
-  pros, cons and risks, and open questions. The purpose and how the display helps are in the
-  scenario description above it.
+- **Pros and cons** of each scenario are shown in the right column, below the description. The open
+  questions are gathered on the Description page.
 
 ## Design principles so far
 

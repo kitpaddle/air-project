@@ -308,9 +308,13 @@ select {
 
 /* ---------- description page ---------- */
 
-.doc-layout { display: flex; gap: 22px; padding: 22px 24px 40px; align-items: flex-start; }
-.doc { flex: 1 1 auto; min-width: 0; max-width: 860px; }
-.doc-side { flex: 0 0 420px; position: sticky; top: 16px; }
+/* text in the left two-thirds, legend in the right third (two legend columns, no scrolling) */
+.doc-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 22px; padding: 22px 24px 40px; align-items: start; }
+.doc { min-width: 0; }
+.doc-side { position: sticky; top: 16px; min-width: 0; }
+.legend-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
+.legend-cols .legend { font-size: 12px; gap: 7px 9px; padding: 10px; }
+.legend-cols .legend .pill { font-size: 11px; padding: 1px 5px; }
 .doc h1 { margin: 0 0 6px; font-size: 22px; font-weight: 600; }
 .doc .lead { margin: 0 0 22px; color: var(--soft); font-size: 15px; line-height: 1.55; }
 .doc section { margin: 0 0 16px; }
@@ -329,28 +333,19 @@ select {
 .doc .card { padding: 16px 18px; }
 .doc-side .card h2 { margin: 0 0 10px; font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); }
 @media (max-width: 1180px) {
-  .doc-layout { flex-direction: column; }
-  .doc-side { position: static; flex-basis: auto; width: 100%; }
+  .doc-layout { grid-template-columns: 1fr; }
+  .doc-side { position: static; }
 }
 .card h3 { margin: 0 0 8px; font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); }
 .card p { margin: 0 0 14px; color: var(--soft); }
 .card ul { margin: 0; padding-left: 18px; }
 .card li { margin: 5px 0; color: var(--soft); }
 
-/* design notes (show/hide) */
-.notes summary {
-  cursor: pointer; list-style: none; display: flex; align-items: baseline; gap: 10px;
-  font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .09em; color: var(--muted);
-}
-.notes summary::-webkit-details-marker { display: none; }
-.notes summary::before { content: '▸'; font-size: 11px; transition: transform .15s ease; }
-.notes[open] summary::before { transform: rotate(90deg); }
-.notes summary:hover { color: var(--text); }
-.sum-hint { text-transform: none; letter-spacing: 0; font-weight: 400; font-size: 12px; }
-.notes h4 { margin: 14px 0 4px; font-size: 13px; font-weight: 600; color: var(--text); }
+/* pros and cons (always visible) */
+.notes h4 { margin: 12px 0 4px; font-size: 13px; font-weight: 600; color: var(--text); }
+.notes h3 + div > h4:first-child { margin-top: 0; }
 .notes h4.pro { color: var(--ok); }
 .notes h4.con { color: var(--caution); }
-.notes h4.open { color: var(--ph); }
 .notes p, .notes li { font-size: 13px; line-height: 1.5; }
 .notes p { margin: 0; }
 .notes-empty { margin: 10px 0 0 !important; color: var(--muted) !important; font-style: italic; }

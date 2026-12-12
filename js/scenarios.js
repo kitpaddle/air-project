@@ -57,7 +57,8 @@
  *
  * description + lookFor: what the scenario is for and how the display helps
  * (shown in the scenario card).
- * notes (optional): the design discussion, shown under "Design notes" (show/hide):
+ * notes (optional): the design discussion. pros/cons are shown on the Scenarios page,
+ *   open questions on the Description page:
  *   {pros[], cons[], open[]}, plus decisions[] which is kept here as a record
  *   but not shown on the page.
  *   timeout      seconds until an unresolved issue fades to neutral. Unused:

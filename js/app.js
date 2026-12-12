@@ -22,14 +22,13 @@
   const opts = Object.assign({}, DISPLAY, {
     voice: saved.voice === true,
     speed: [0.5, 1, 2].includes(saved.speed) ? saved.speed : 1,
-    notesOpen: saved.notesOpen === true,
     lastScenario: typeof saved.lastScenario === 'string' ? saved.lastScenario : null,
   });
   function readStore() {
     try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; }
   }
   function saveStore() {
-    const prefs = { voice: opts.voice, speed: opts.speed, notesOpen: opts.notesOpen, lastScenario: opts.lastScenario };
+    const prefs = { voice: opts.voice, speed: opts.speed, lastScenario: opts.lastScenario };
     try { localStorage.setItem(STORE, JSON.stringify(prefs)); } catch (e) { /* storage unavailable */ }
   }
 
@@ -149,8 +148,9 @@
     render();
   }
 
-  // The design discussion for this scenario (right column, show/hide).
-  // Purpose and "how it helps" live in the description above; decisions are kept in the data only.
+  // Pros and cons of this scenario (right column, always visible). Purpose and "how it helps" are in
+  // the description above; open questions are gathered on the Description page; decisions are kept in
+  // the data only.
   function renderNotes() {
     const n = sc.notes;
     const body = $('#notes-body');
@@ -160,7 +160,7 @@
     }
     const list = (title, items, cls) =>
       items && items.length ? `<h4 class="${cls}">${title}</h4><ul>${items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
-    body.innerHTML = list('Pros', n.pros, 'pro') + list('Cons and risks', n.cons, 'con') + list('Open questions', n.open, 'open');
+    body.innerHTML = list('Pros', n.pros, 'pro') + list('Cons and risks', n.cons, 'con');
   }
 
   function renderTicks() {
@@ -558,13 +558,6 @@
 
     PANELS.forEach((p) => {
       p.expand.addEventListener('click', () => toggleExpand(p));
-    });
-
-    const notes = $('#notes');
-    notes.open = opts.notesOpen;
-    notes.addEventListener('toggle', () => {
-      opts.notesOpen = notes.open;
-      saveStore();
     });
 
     // keep Space for play/pause instead of re-clicking the last button

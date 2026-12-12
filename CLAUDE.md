@@ -186,7 +186,8 @@ how the display helps, pros, cons. The owner responds and changes are agreed. Th
 stored in `js/scenarios.js`:
 - purpose and "how the display helps" are merged into the scenario's `description` and `lookFor`
   (scenario card; the owner found separate purpose/helps sections redundant)
-- `notes.pros`, `notes.cons`, `notes.open` are shown under "Design notes" (right column, show/hide)
+- `notes.pros`, `notes.cons` are shown in an always-visible "Pros and cons" card (right column of the
+  Scenarios page); `notes.open` is shown only on the Description page, gathered with the general points
 - `notes.decisions` is kept as a record in the data but not shown on the page.
 Done so far: **1 (normal)**, **2 (wrong-level)**: notes written, open questions on Mode S selected
 level, styling of the correct vs wrong value, and the label wording. **3 (invalid-clearance, "Clearance that cannot be correct"; was invalid-star)**: card
@@ -201,7 +202,7 @@ notes written. The wrong-frequency scenario was dropped (2026-12-10) as too clos
 redirect to 3). **8 (uncertain)**: revised 2026-12-12 (see "Unclear audio" above: <90 % blue
 underline, blue "Callsign Warning", amber ▲ for detected blocked transmissions); card and notes
 written. **First pass of the review is complete (2026-12-12).** Open questions are in each scenario's
-notes (Design notes on the page).
+notes, and all of them are listed on the Description page.
 
 ## Open questions / likely next steps
 
