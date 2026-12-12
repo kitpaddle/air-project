@@ -243,17 +243,18 @@
     // earlier, uneventful exchanges that pre-fill the transcripts (js/history.js)
     history: ['dlh2tc-call', 'sas1422-call', 'klm1104-descend', 'nax7rk-call', 'ph-app-arr', 'ph-s7-sas1242'],
     description:
-      'You mean Scandinavian 1422 but say "Scandinavian 1424", a callsign that is not in any list, flight plan or on the radar. The system reads which flights exist from the system data, so a callsign that does not exist is flagged as you say it, with a light amber dotted underline. It is a softer flag than a readback error: often the right pilot simply asks "was that for us?".',
+      'You mean Scandinavian 1422 but say "Scandinavian 1424", a callsign that is not in any list, flight plan or on the radar. The system reads which flights exist from the system data, so a callsign that does not exist is marked as you say it, in blue: information, noteworthy but not necessarily wrong (it could also be a flight that is simply not in the system yet). Often the right pilot simply asks "was that for us?".',
     lookFor: [
-      'As soon as "1424" is said, the callsign gets a light amber dotted underline, an amber dot appears on the left, and a "Callsign Warning" label on the right.',
+      'As soon as "1424" is said, the callsign gets a wavy blue underline, a blue dot appears on the left, and a blue "Callsign Warning" label on the right.',
+      'Blue is information: it never counts as an alert, and the label stays on the line, also after the situation is sorted out.',
       'Behind the flag: there is no SAS1424 in the system, while SAS1422 is on frequency and you just entered FL210 in its label, a strong hint which flight you meant. The panel itself only shows the flag.',
-      'SAS1422 asks if it was for them; you confirm with the right callsign, it reads back, and the warning clears itself.',
+      'SAS1422 asks if it was for them; you confirm with the right callsign and it reads back.',
     ],
     notes: {
       pros: [
         'Catches a slip of the tongue on the callsign before anyone acts on it, using only data the system already has (which flights exist).',
         'The label data could point to the flight that was probably meant (the one you just entered the clearance for), if that should be shown.',
-        'A light, dotted style fits the risk: usually the pilots notice and ask, so it is less urgent than a wrong readback.',
+        'Blue fits the risk: usually the pilots notice and ask, and the callsign may simply be a flight not yet in the system, so it informs rather than alerts.',
       ],
       cons: [
         'A misrecognised callsign (speech-to-text error) looks exactly like a callsign that does not exist, so false flags are likely, especially for callsigns with many digits.',
@@ -262,8 +263,7 @@
       ],
       decisions: [
         'Split from the old "similar callsigns" scenario (2026-12-10): one scenario for a callsign that does not exist, one for a readback by the wrong aircraft.',
-        'A callsign that does not exist gets a light amber dotted underline and the label "Callsign Warning".',
-        'Stays (soft) amber when the controller says it, because that is more serious; a pilot using a callsign that is not in the system is blue information (scenario 8) (2026-12-12).',
+        'A callsign the controller says that does not exist is blue information: wavy blue underline, blue dot, blue label "Callsign Warning". It never fades (2026-12-12; first light amber, then changed to blue).',
       ],
       open: [
         'Which "does not exist" sources count: sector lists only, all flight plans, the whole radar picture?',
@@ -275,7 +275,7 @@
         id: 'c1', t: 1, type: 'TX', rb: true, text: '[Scandinavian 1424|e1], descend {flight level 210}',
         sets: { cs: 'SAS1422', cfl: 210 }, // you enter it in the label of the flight you meant
         issues: [{
-          id: 'e1', level: 'caution', soft: true, resolvedBy: 'r3', cs: ['SAS1422'],
+          id: 'e1', level: 'info', wavy: true, resolvedBy: 'r3', cs: ['SAS1422'],
           short: 'Callsign Warning',
           title: 'Callsign not in the system',
           detail: 'There is no SAS1424 in the system data. Similar callsign on frequency: SAS1422, for which FL210 was just entered in the label.',
@@ -506,7 +506,7 @@
       decisions: [
         'Words recognised with less than 90 % certainty get a wavy blue underline (2026-12-12). Wavy blue means noteworthy but not necessarily wrong, which is why it is also used for accepted shortened readbacks ("28175", scenario 1).',
         'Blue is information: blue labels, markings and dots stay on the line and never fade or disappear.',
-        'A pilot using a callsign that is not in the system is blue; you saying one (scenario 4) stays soft amber because that is more serious.',
+        'A pilot using a callsign that is not in the system is blue, and so is the controller saying one (scenario 4).',
         'A callsign heard that does not match any flight in the system is shown in blue with a blue label "Callsign not in system" (wrong callsign, or a flight not (yet) in the system). No suggestion of which flight was meant.',
         'Whenever two stations are detected transmitting at the same time: an amber ▲ in the text where it was detected, and an amber "Blocked Transmission" label that greys out after 1 minute. Shown even if the transmission sounded fine. Only if the system can detect it; otherwise nothing.',
         'Words too unclear to transcribe are shown as ? boxes.',

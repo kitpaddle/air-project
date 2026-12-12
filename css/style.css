@@ -209,7 +209,10 @@ select {
 /* info on words (e.g. a callsign not in the system): blue text, thin straight underline */
 .iss.lvl-info { color: var(--info); text-decoration-thickness: 1px; text-decoration-color: rgba(134, 191, 214, .85); }
 .iss.lvl-notice { color: var(--notice); text-decoration-color: var(--notice); text-decoration-thickness: 1.5px; }
-/* soft caution: light amber, dotted (e.g. a callsign that does not exist) */
+/* info with a wavy underline (e.g. a callsign you said that does not exist): keeps its normal colour */
+.ttext .iss.lvl-info.wavy { color: inherit; text-decoration-style: wavy; }
+.ttext .cs.iss.lvl-info.wavy { color: var(--g-cs); }
+/* soft caution: light amber, dotted (currently unused) */
 .iss.lvl-caution.soft { color: #f6d58f; text-decoration-style: dotted; text-decoration-color: #f6d58f; }
 .iss.res { text-decoration-line: none; }
 /* recognised with less than 90 % certainty: wavy blue underline */

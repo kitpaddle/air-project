@@ -187,7 +187,8 @@
     if (s && s.visible) {
       // info stays blue for good; other levels change when corrected or timed out
       c.push('iss', isInfo(s) ? 'lvl-info' : s.resolved ? 'res' : s.expired ? 'exp' : 'lvl-' + s.level);
-      if (s.issue.soft) c.push('soft'); // lighter, dotted (e.g. a callsign that does not exist)
+      if (s.issue.soft) c.push('soft'); // lighter, dotted
+      if (s.issue.wavy) c.push('wavy'); // wavy blue underline on the words, normal text colour
     }
     return c.join(' ');
   }

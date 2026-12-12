@@ -28,7 +28,9 @@ Repo: kitpaddle/air-project (public). Push straight to `main` with no PR.
   `{28175|=128.175}`); the owner confirmed this 2026-12-12. Words too unclear to transcribe are
   `?` boxes (`~?word~`). A callsign heard from a pilot that matches no flight in the system: blue
   callsign and a blue label "Callsign not in system" (no suggestion of which flight was meant). The
-  controller saying one stays soft amber (scenario 4), as that is more serious.
+  controller saying one is also blue (scenario 4, owner changed his mind 2026-12-12): wavy blue
+  underline on the callsign (issue `wavy: true`, normal text colour), blue dot, blue label
+  "Callsign Warning".
 - **Blue = information and never fades** (2026-12-12): blue labels, markings and dots stay on the line
   even after the situation is cleared; info has no time-out. (The clearance's blue `?` disappears once
   a clear readback is heard.)
@@ -74,7 +76,8 @@ Repo: kitpaddle/air-project (public). Push straight to `main` with no PR.
 - **Amber everywhere, no red in use** (2026-12-10): the owner preferred amber for the wrong readback
   (scenario 2, no escalation) and for the wrong-aircraft readback (scenario 5). The warning level and
   `escalate` still exist in the engine but no scenario uses them.
-- **Soft caution** (`soft: true` on an issue): light amber, dotted underline, dashed label. Used for a
+- **Soft caution** (`soft: true` on an issue): light amber, dotted underline, dashed label. Currently
+  unused (scenario 4 moved to blue on 2026-12-12). Was used for a
   callsign that does not exist (scenario 4).
 - **No "similar callsign on frequency" hint**: the owner dropped the blue info hint; only an actual
   wrong readback is flagged.
