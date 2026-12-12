@@ -25,6 +25,8 @@
 
   function stripMarkup(text) {
     return String(text || '')
+      .replace(/\^\^\w*/g, '') // blocked-transmission marker
+      .replace(/%\d+(?=~)/g, '') // certainty in ~word%72~
       .replace(/~\?([^~]*)~/g, '$1') // not understood: keep what was actually said (for speech)
       .replace(/\|[^\]}]*(?=[\]}])/g, '')
       .replace(/[[\]{}~]/g, '');
@@ -73,12 +75,21 @@
           body = body.slice(0, bar);
         }
         key = 's' + n++;
-        spans[key] = { kind, issue, inferred, text: body.replace(/~/g, '').replace(/\s+/g, ' ').trim() };
+        const plain = body.replace(/%\d+(?=~)/g, '').replace(/~/g, '').replace(/\s+/g, ' ').trim();
+        spans[key] = { kind, issue, inferred, text: plain };
       }
       for (const part of body.match(/\s+|\S+/g) || []) {
         if (/^\s/.test(part)) { pendingSpace = true; continue; }
+        const bm = /^\^\^(\w*)$/.exec(part);
+        if (bm) {
+          // ^^e1 : blocked transmission detected from this point (amber triangle, linked to issue e1)
+          tokens.push({ text: '', block: true, kind, issue: bm[1] || issue, span: key, space: pendingSpace && tokens.length > 0 });
+          pendingSpace = false;
+          continue;
+        }
         let text = part;
         let lc = false;
+        let conf = null;
         let unk = false;
         let say = '';
         const lm = /^~([^~]+)~(.*)$/.exec(part);
@@ -88,10 +99,13 @@
           say = lm[1].slice(1);
           text = lm[2];
         } else if (lm) {
-          text = lm[1] + lm[2];
+          // ~word~ or ~word%72~ : recognised with less than 90 % certainty
+          const [w, pct] = lm[1].split('%');
+          text = w + lm[2];
           lc = true;
+          conf = pct ? Number(pct) : null;
         }
-        tokens.push({ text, lc, unk, say, kind, issue, span: key, space: pendingSpace && tokens.length > 0 });
+        tokens.push({ text, lc, conf, unk, say, kind, issue, span: key, space: pendingSpace && tokens.length > 0 });
         pendingSpace = false;
       }
     }

@@ -211,8 +211,14 @@
         open = tk.span;
       } else if (tk.space) out += ' ';
       const w = esc(tk.text);
-      if (tk.unk) out += `<span class="unk" data-tip="Not understood">?</span>${w}`;
-      else out += tk.lc ? `<span class="lc" data-tip="Uncertain word (low confidence)">${w}</span>` : w;
+      if (tk.block) {
+        const s = tk.issue && states[tk.issue];
+        out += `<span class="blk"${s && s.visible ? ` data-issue="${esc(tk.issue)}"` : ''}>▲</span>`;
+      } else if (tk.unk) out += `<span class="unk" data-tip="Not understood">?</span>${w}`;
+      else if (tk.lc) {
+        const tip = tk.conf != null ? `Recognised with ${tk.conf} % certainty (below 90 %)` : 'Recognised with less than 90 % certainty';
+        out += `<span class="lc" data-tip="${tip}">${w}</span>`;
+      } else out += w;
     });
     if (open) out += '</span>';
     return out;

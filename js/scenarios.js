@@ -29,9 +29,12 @@
  *   [Scandinavian 1422|e1]  same for callsigns
  *   {28175|=128.175}        accepted, but not a full readback: thin blue
  *                           underline, tooltip "taken as 128.175"
- *   ~Swiss~                 low-confidence word (shown, but uncertain)
- *   ~?descend~              word not understood at all: shown as a ? box;
+ *   ~Swiss~ or ~Swiss%71~   recognised with less than 90 % certainty (the % is
+ *                           shown in the tooltip): thin blue underline
+ *   ~?descend~              word too unclear to transcribe: shown as a ? box;
  *                           "descend" is only used for timing and read-aloud
+ *   ^^e1                    blocked transmission detected here (amber ▲),
+ *                           linked to issue e1
  *
  * Issue fields
  *   id, level ('info' | 'caution' | 'warning'), short (status text),
@@ -474,50 +477,55 @@
     // earlier, uneventful exchanges that pre-fill the transcripts (js/history.js)
     history: ['sas1422-call', 'klm1104-descend', 'dlh2tc-call', 'sas1242-climb', 'ph-app-arr', 'ph-s7-sas1242'],
     description:
-      'Not everything comes through clearly: bad radio, strong accents, stepped-on transmissions. The system should be honest about what it did not understand instead of showing confident but wrong text. Words it is unsure of get a wavy blue underline, words it could not make out at all are shown as a ? box, and a blocked transmission (if the system can detect it) is shown as blocked rather than as garbage text.',
+      'Not everything comes through clearly: bad radio, strong accents, stepped-on transmissions. The system should be honest about what it did not understand instead of showing confident but wrong text. The speech-to-text gives a certainty for every word: words below 90 % get a thin blue underline, and words too unclear to transcribe are shown as ? boxes. A callsign that does not match any flight in the system is shown in blue with the label "Callsign not in system". And whenever two stations are detected transmitting at the same time, an amber ▲ marks the point in the text where it happened.',
     lookFor: [
-      'A pilot calls in as "Swiss 4GK": the callsign gets a wavy blue underline, and since Wizz Air 4GK is on frequency at that level, a blue label asks "Did they mean WZZ4GK?". Info only, never an alert.',
-      'KLM 1104 reads back on a bad radio: some words are uncertain (wavy blue) and some not understood at all (? box). The readback cannot be verified, so your clearance gets a blue ? instead of a ✓.',
+      'A pilot calls in as "Swiss 4GK". "Swiss" was recognised with only 71 % certainty (thin blue underline; hover for the %). The callsign does not match any flight, so it is shown in blue with a blue "Callsign not in system" label: either a wrong callsign, or a flight not (yet) in the system, e.g. calling up from elsewhere. Info only, never an alert.',
+      'KLM 1104 reads back on a bad radio: some words below 90 % (blue underline) and some too unclear to transcribe (? boxes). The readback cannot be verified, so your clearance gets a blue ? instead of a ✓.',
       'After "readability two, say again" the clear readback turns the ? into a ✓.',
-      'The reply from Norwegian 7RK is blocked: the line says "blocked transmission", with an amber "Blocked Transmission" label that greys out after 1 minute.',
+      'Norwegian 7RK\'s readback sounds fine, but the system detects a second station transmitting at the same time from "230" onwards: an amber ▲ appears in the text at that point and an amber "Blocked Transmission" label on the right. What follows the ▲ may be incomplete or partly from someone else, so you ask the pilot to confirm. The label greys out after 1 minute.',
     ],
     notes: {
       pros: [
-        'Being honest about uncertainty is what makes the other alerts trustworthy.',
-        'Calm: uncertain words and callsigns are blue and never count as alerts.',
-        'Context helps: an uncertain callsign is matched against who is actually on frequency, and the system asks "did they mean…?" instead of guessing silently.',
-        'A blocked transmission while a readback is expected is flagged, which catches the case where the controller assumes the blocked transmission was the readback.',
+        'Honest about uncertainty: every word below 90 % certainty is marked, so the controller sees exactly which words are the system\'s guess. That is what makes the other alerts trustworthy.',
+        '"Callsign not in system" tells the controller something useful without guessing which flight was meant: it is either a wrong callsign or a flight not (yet) in the system.',
+        'Blocked transmissions are flagged even when they sounded fine, and the ▲ shows from where on the text may be incomplete or partly from another station.',
+        'Calm: uncertain words and unknown callsigns are blue and never count as alerts; only the blocked transmission is amber, and it greys out after 1 minute.',
+        'Words too unclear to transcribe are kept as ? boxes rather than dropped, so the controller sees that something was said.',
       ],
       cons: [
-        'Blue words, a blue dot on the left and a blue label on the right may be more marking than uncertainty deserves.',
-        'The controller usually heard the bad audio too, so marking it may tell them what they already know; the real value is the context match and the "readback not verified" ?.',
-        'Suggesting a callsign moves the system from spotting to advising; a wrong guess could lead the controller astray (automation bias).',
+        'A fixed 90 % threshold may mark many words in normal operations (accents, noise) and fill the panel with blue; it will need tuning.',
+        'The controller usually heard the bad audio too, so marking it may tell them what they already know.',
+        'Detecting two simultaneous transmissions depends on the speech system; whether and how precisely it can do this is unknown.',
+        'A small ▲ in the middle of a line is easy to miss; the label on the right says that a transmission was blocked, but not where.',
+        'A pilot using a callsign that is not in the system is blue here, while you saying one (scenario 4) is soft amber: two styles for a similar detection.',
       ],
       decisions: [
-        'Blocked transmissions, if the system can detect them, are an amber "Blocked Transmission" that greys out after 1 minute. If they cannot be detected, nothing is shown (2026-12-10).',
-        'Uncertain words get a wavy blue underline.',
-        'An uncertain callsign gets a wavy blue underline and a blue label on the right: "Did they mean WZZ4GK?".',
+        'Words recognised with less than 90 % certainty get a thin, straight blue underline; the certainty is in the tooltip (2026-12-12). The wavy blue underline is only for accepted-but-shortened readbacks ("28175").',
+        'A callsign heard that does not match any flight in the system is shown in blue with a blue label "Callsign not in system" (wrong callsign, or a flight not (yet) in the system). No suggestion of which flight was meant.',
+        'Whenever two stations are detected transmitting at the same time: an amber ▲ in the text where it was detected, and an amber "Blocked Transmission" label that greys out after 1 minute. Shown even if the transmission sounded fine. Only if the system can detect it; otherwise nothing.',
+        'Words too unclear to transcribe are shown as ? boxes.',
       ],
       open: [
-        'Can the speech-to-text system actually detect blocked transmissions (two stations at once)?',
-        'Uncertain words and accepted-but-shortened readbacks ("28175") now share the wavy blue underline, meaning "the system\'s best guess". Fine, or should they look different?',
+        'Is 90 % the right certainty threshold, and should it be tunable (per system, frequency or controller)?',
+        'Can the speech-to-text system detect simultaneous transmissions, and pinpoint where in the transmission they start?',
+        'A pilot using an unknown callsign is blue, you saying one (scenario 4) is soft amber. Keep them different, or align them?',
         'Wording of the label for a readback that could not be verified ("RB unclear" for now).',
       ],
     },
     events: [
       {
-        id: 'r0', t: 1, type: 'RX', text: 'Stockholm Control, [~Swiss~ 4GK|i1], {flight level 300}',
+        id: 'r0', t: 1, type: 'RX', text: 'Stockholm Control, [~Swiss%71~ 4GK|i1], {flight level 300}',
         issues: [{
-          id: 'i1', level: 'info', when: 'end', resolvedBy: 'c1', cs: ['WZZ4GK'],
-          short: 'Did they mean WZZ4GK?',
-          title: 'Uncertain callsign',
-          detail: 'Heard "Swiss 4GK" with low confidence. No such flight in the sector. Best match on frequency: WZZ4GK (Wizz Air 4GK) at FL300.',
+          id: 'i1', level: 'info', when: 'end', resolvedBy: 'c1',
+          short: 'Callsign not in system',
+          title: 'Callsign not in the system',
+          detail: 'Heard "Swiss 4GK", which does not match any flight in the system: either a wrong callsign, or a flight that is not (yet) in the system, e.g. calling up from elsewhere.',
         }],
       },
       { id: 'c1', t: 6.5, type: 'TX', text: '[Wizz Air 4GK], Stockholm Control, identified' },
       { id: 'c4', t: 11, type: 'TX', rb: true, text: '[KLM 1104], descend {flight level 190}', sets: { cs: 'KLM1104', cfl: 190 } },
       {
-        id: 'r4', t: 16, type: 'RX', readbackOf: 'c4', text: '~?descend~ {flight level ~190~}, ~?KLM~ ~1104~',
+        id: 'r4', t: 16, type: 'RX', readbackOf: 'c4', text: '~?descend~ {flight level ~190%64~}, ~?KLM~ ~1104%58~',
         issues: [{
           id: 'i2', level: 'info', when: 'end', resolvedBy: 'r5', cs: ['KLM1104'],
           short: 'RB unclear',
@@ -529,16 +537,17 @@
       { id: 'r5', t: 27, type: 'RX', readbackOf: ['c4', 'c5'], text: 'Descend {flight level 190}, [KLM 1104]' },
       { id: 'c2', t: 33, type: 'TX', rb: true, text: '[Norwegian 7RK], descend {flight level 230}', sets: { cs: 'NAX7RK', cfl: 230 } },
       {
-        id: 'b1', t: 37.5, type: 'RX', blocked: true, dur: 2.6,
+        // sounds like a normal readback, but a second station was detected from "230" onwards
+        id: 'b1', t: 37.5, type: 'RX', text: 'Descend flight level ^^e1 230, [Norwegian 7RK]',
         issues: [{
           id: 'e1', level: 'caution', timeout: 60, cs: ['NAX7RK'],
           short: 'Blocked Transmission',
-          title: 'Blocked transmission',
-          detail: 'Two stations transmitted at the same time. A readback from NAX7RK was expected (@{c2}).',
+          title: 'Blocked transmission detected',
+          detail: 'Two stations were transmitting at the same time from the ▲ onwards. What follows may be incomplete or partly from another station, even if it sounded fine. A readback from NAX7RK was expected (@{c2}).',
         }],
       },
-      { id: 'c3', t: 42, type: 'TX', rb: true, text: 'Blocked. [Norwegian 7RK], I say again, descend {flight level 230}' },
-      { id: 'r3', t: 48.5, type: 'RX', readbackOf: ['c2', 'c3'], text: 'Descend {flight level 230}, [Norwegian 7RK]' },
+      { id: 'c3', t: 42, type: 'TX', rb: true, text: '[Norwegian 7RK], confirm descending {flight level 230}' },
+      { id: 'r3', t: 48.5, type: 'RX', readbackOf: ['c2', 'c3'], text: 'Affirm, descending {flight level 230}, [Norwegian 7RK]' },
     ],
   },
 ];
