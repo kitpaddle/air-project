@@ -134,16 +134,10 @@
     notes: {
       pros: [
         'Catches the most serious common readback error at the earliest moment: when the readback is spoken. Today\'s Mode S check only reacts once the pilot has set the wrong level.',
-        'The same mechanism covers what Mode S does not show: frequencies, routes, speeds.',
-        'Fits the label comparison: you said 210 and entered 210, only the readback differs, so the system can be fairly sure where the error is.',
         'A generic "Read-Back Warning" label is quick to read and the same for every readback error; the dot on the left makes it easy to scan the column.',
       ],
       cons: [
-        'A false alarm never goes away: if the speech-to-text mishears "two one zero" as "two zero zero", the controller heard it right and nothing gets "corrected", so the amber warning stays on the line (it only scrolls away).',
-        'Without escalation, a wrong readback that has been missed for 20 seconds looks exactly like one that just appeared.',
-        'The correct value in the clearance (FL210) is highlighted the same way as the wrong one (FL200), so the controller must read which one is wrong.',
-        'The generic label does not say what is wrong; the details are only in the underlined words.',
-        'If the controller accepts the readback ("descend FL200") instead of correcting it, the issue should count as superseded; that is not built yet.',
+        'If the controller re-clears the flight to FL200 instead of correcting the readback, the issue is superseded. That case has not been thought through yet.',
         'Once the lines scroll out of the 8 rows, nothing on screen shows that something is still unresolved (there is deliberately no counter); only HIST shows it. This is why the number of rows matters.',
       ],
       decisions: [
