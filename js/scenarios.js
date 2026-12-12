@@ -74,7 +74,7 @@
       'One line per transmission: RX (pilot), TX (you). Phone calls have their own window, labelled with who is speaking.',
       'Words stream in about 1.5 s behind the speech. The "live" cues are small: a thin bar on the line being received, a cursor, and ● RX/TX in the panel header.',
       'Callsigns are the only bright text; the newest line is slightly brighter than the rest, which all look the same.',
-      'Finnair reads back the frequency the way pilots often do, shortened: "28175" for 128.175. The system accepts it, but a wavy blue underline informs you that it is not a full readback. Wavy blue always means noteworthy, but not necessarily wrong. Hover it to see what it was matched to.',
+      'Finnair reads back the frequency the way pilots often do, shortened: "28175" for 128.175. The system accepts it, but a wavy blue underline (and a blue dot on the left) informs you that it is not a full readback. Wavy blue always means noteworthy, but not necessarily wrong. Hover it to see what it was matched to.',
       'CFL/XFL in the traffic list are what you enter in the label (simulated). The system compares them with what was said; here they match.',
     ],
     notes: {
@@ -482,6 +482,7 @@
       'Not everything comes through clearly: bad radio, strong accents, stepped-on transmissions. The system should be honest about what it did not understand instead of showing confident but wrong text. The speech-to-text gives a certainty for every word: words below 90 % get a wavy blue underline (noteworthy, not necessarily wrong), and words too unclear to transcribe are shown as ? boxes. A callsign that does not match any flight in the system is shown in blue with the label "Callsign not in system". Blue is information: it stays on the line and never fades. And whenever two stations are detected transmitting at the same time, an amber ▲ marks the point in the text where it happened.',
     lookFor: [
       'A pilot calls in as "Swiss 4GK". "Swiss" was recognised with only 71 % certainty: a wavy blue underline, which means noteworthy but not necessarily wrong (hover for the %). The callsign does not match any flight, so it is shown in blue with a blue "Callsign not in system" label: either a wrong callsign, or a flight not (yet) in the system, e.g. calling up from elsewhere. It is information: never an alert, and it stays on the line even after you have identified the flight.',
+      'Any row with a wavy blue underline also gets a blue dot on the left, in the same colour.',
       'KLM 1104 reads back on a bad radio: some words below 90 % (wavy blue underline) and some too unclear to transcribe (? boxes). The readback cannot be verified, so your clearance gets a blue ? on the left.',
       'After "readability two, say again" the clear readback removes the ?.',
       'Norwegian 7RK\'s readback sounds fine, but the system detects a second station transmitting at the same time from "230" onwards: an amber ▲ appears in the text at that point and an amber "Blocked Transmission" label on the right. What follows the ▲ may be incomplete or partly from someone else, so you ask the pilot to confirm. The label greys out after 1 minute.',

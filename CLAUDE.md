@@ -59,7 +59,8 @@ Repo: kitpaddle/air-project (public). Push straight to `main` with no PR.
   radar label instead is an open question.
 - **Two status places per line** (2026-12-10): a narrow **left column** with one small symbol, only when
   there is something to say (amber ● = line involved in an open caution, purple ● notice, red ▲ =
-  warning, blue ● info, blue ? = readback not verifiable). **No ○ "awaiting readback" or ✓ "readback
+  warning, blue ● = blue info label in the row OR a wavy blue underline in the row (owner 2026-12-12),
+  blue ? = readback not verifiable). **No ○ "awaiting readback" or ✓ "readback
   OK/corrected" symbols** (removed 2026-12-12, the owner felt they added nothing): all OK is invisible,
   and a corrected label is just struck through, without a ✓. On the **right**, only the highlighted label on the
   line that owns the issue. Labels are **generic categories**: "Read-Back Warning" (readback errors,
