@@ -82,8 +82,6 @@
     ],
     notes: {
       pros: [
-        'No amber or red at all in this scenario.',
-        'Shows the core idea: the system understands the transmissions, not just transcribes them.',
         'Fairly minimalist, but it still shows when something is happening (a transmission coming in, the system writing it) without drawing too much attention. How visible the cursor and streaming text should be can be balanced.',
       ],
       cons: [
