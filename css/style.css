@@ -211,9 +211,9 @@ select {
 /* soft caution: light amber, dotted (e.g. a callsign that does not exist) */
 .iss.lvl-caution.soft { color: #f6d58f; text-decoration-style: dotted; text-decoration-color: #f6d58f; }
 .iss.res { text-decoration-line: none; }
-/* recognised with less than 90 % certainty: thin straight blue underline */
+/* recognised with less than 90 % certainty: wavy blue underline */
 .lc {
-  text-decoration: underline solid rgba(134, 191, 214, .85);
+  text-decoration: underline wavy rgba(134, 191, 214, .85);
   text-decoration-thickness: 1px; text-underline-offset: 4px; cursor: help;
 }
 /* blocked transmission detected from this point */

@@ -188,7 +188,8 @@
     const c = [tk.kind];
     const s = tk.issue && states[tk.issue];
     if (s && s.visible) {
-      c.push('iss', s.resolved ? 'res' : s.expired ? 'exp' : 'lvl-' + s.level);
+      // info stays blue for good; other levels change when corrected or timed out
+      c.push('iss', isInfo(s) ? 'lvl-info' : s.resolved ? 'res' : s.expired ? 'exp' : 'lvl-' + s.level);
       if (s.issue.soft) c.push('soft'); // lighter, dotted (e.g. a callsign that does not exist)
     }
     return c.join(' ');
@@ -224,7 +225,11 @@
     return out;
   }
 
+  // blue labels are information: they never fade, strike through or disappear
+  const isInfo = (s) => s.issue.level === 'info';
+
   function pill(s) {
+    if (isInfo(s)) return `<span class="pill lvl-info" data-issue="${esc(s.id)}"><b>${ICON.info}</b>${esc(s.issue.short)}</span>`;
     const settled = s.resolved || s.expired;
     const level = settled ? s.issue.level : s.level;
     const short = settled ? s.issue.short : s.short;
@@ -248,7 +253,7 @@
     const own = ev.issues.map((is) => states[is.id]).filter((s) => s.visible);
     const ownOpen = own.filter((s) => isLive(s) && isAlert(s)).sort(bySev);
     const ownNotice = own.filter((s) => isLive(s) && s.level === 'notice');
-    const ownInfo = own.filter((s) => isLive(s) && s.level === 'info');
+    const ownInfo = own.filter(isInfo); // stays, also after the situation is cleared
     const ownDone = own.filter((s) => !isLive(s) && SEV[s.issue.level] >= SEV.notice);
 
     // issues that live on another line but concern this one (via words already shown, or via its readback)
@@ -398,13 +403,16 @@
     if (tip.text) return esc(tip.text);
     const s = states[tip.issue];
     const is = s.issue;
-    const lv = s.resolved ? 'res' : s.expired ? 'exp' : 'lvl-' + s.level;
-    const label = s.resolved ? 'CORRECTED' : s.expired ? 'TIMED OUT' : LEVEL_NAME[s.level];
+    const info = isInfo(s);
+    const lv = info ? 'lvl-info' : s.resolved ? 'res' : s.expired ? 'exp' : 'lvl-' + s.level;
+    const label = info ? 'INFO' : s.resolved ? 'CORRECTED' : s.expired ? 'TIMED OUT' : LEVEL_NAME[s.level];
     let h = `<div class="tt"><span class="lv ${lv}">${label}</span>${esc(is.title)}</div><p>${esc(is.detail)}</p>`;
     if (s.escalated && is.escalate.detail) h += `<p>${esc(is.escalate.detail)}</p>`;
     let meta = '';
     const mins = (x) => (x % 60 ? `${x} s` : `${x / 60} min`);
-    if (s.resolved) {
+    if (info) {
+      meta = 'Information: stays on the line, never fades.';
+    } else if (s.resolved) {
       const r = sc.byId[is.resolvedBy];
       meta = `Resolved by ${r.type} ${r.clock}`;
     } else if (s.expired) {

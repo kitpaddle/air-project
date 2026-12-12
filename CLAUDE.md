@@ -22,10 +22,14 @@ Repo: kitpaddle/air-project (public). Push straight to `main` with no PR.
   fade to neutral after **2 min**, and **warnings never fade** (nor do cautions that escalated to warnings).
   Set in `TIMEOUT` in `js/engine.js`, with an optional per-issue `timeout`.
 - **Unclear audio** (revised 2026-12-12): the speech-to-text gives a certainty per word. Words below
-  **90 %** get a thin straight blue underline (`~word~` or `~word%71~`, % in the tooltip). Words too
-  unclear to transcribe are `?` boxes (`~?word~`). The **wavy** blue underline is reserved for accepted
-  shortened readbacks ("28175"). A callsign heard that matches no flight in the system: blue callsign
-  and a blue label "Callsign not in system" (no suggestion of which flight was meant). Whenever two
+  **90 %** get a **wavy** blue underline (`~word~` or `~word%71~`, % in the tooltip); accepted shortened
+  readbacks ("28175") also use wavy blue for now (open question). Words too unclear to transcribe are
+  `?` boxes (`~?word~`). A callsign heard from a pilot that matches no flight in the system: blue
+  callsign and a blue label "Callsign not in system" (no suggestion of which flight was meant). The
+  controller saying one stays soft amber (scenario 4), as that is more serious.
+- **Blue = information and never fades** (2026-12-12): blue labels, markings and dots stay on the line
+  even after the situation is cleared; info has no time-out. (The clearance's blue `?` still turns into
+  ✓ once a clear readback is heard.) Whenever two
   stations are detected transmitting at once: an amber ▲ in the text at that point (`^^e1`) and an
   amber "Blocked Transmission" label that greys out after 1 min, even if the transmission sounded
   fine. Shown only if the system can detect it. A readback that can't be verified

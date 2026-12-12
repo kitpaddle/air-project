@@ -19,7 +19,8 @@
   const SEV = { info: 1, notice: 1.5, caution: 2, warning: 3 };
   // Unresolved issues fade to neutral after this many seconds; warnings never do.
   // (Owner's provisional rule 2026-12-08: cautions after 2 min, to be revisited.)
-  const TIMEOUT = { info: 120, notice: 120, caution: 120 };
+  // Info (blue) never fades: it is information and stays on the line (owner, 2026-12-12).
+  const TIMEOUT = { notice: 120, caution: 120 };
 
   /* ---------- text ---------- */
 

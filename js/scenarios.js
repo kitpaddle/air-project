@@ -261,6 +261,7 @@
       decisions: [
         'Split from the old "similar callsigns" scenario (2026-12-10): one scenario for a callsign that does not exist, one for a readback by the wrong aircraft.',
         'A callsign that does not exist gets a light amber dotted underline and the label "Callsign Warning".',
+        'Stays (soft) amber when the controller says it, because that is more serious; a pilot using a callsign that is not in the system is blue information (scenario 8) (2026-12-12).',
       ],
       open: [
         'Which "does not exist" sources count: sector lists only, all flight plans, the whole radar picture?',
@@ -477,10 +478,10 @@
     // earlier, uneventful exchanges that pre-fill the transcripts (js/history.js)
     history: ['sas1422-call', 'klm1104-descend', 'dlh2tc-call', 'sas1242-climb', 'ph-app-arr', 'ph-s7-sas1242'],
     description:
-      'Not everything comes through clearly: bad radio, strong accents, stepped-on transmissions. The system should be honest about what it did not understand instead of showing confident but wrong text. The speech-to-text gives a certainty for every word: words below 90 % get a thin blue underline, and words too unclear to transcribe are shown as ? boxes. A callsign that does not match any flight in the system is shown in blue with the label "Callsign not in system". And whenever two stations are detected transmitting at the same time, an amber ▲ marks the point in the text where it happened.',
+      'Not everything comes through clearly: bad radio, strong accents, stepped-on transmissions. The system should be honest about what it did not understand instead of showing confident but wrong text. The speech-to-text gives a certainty for every word: words below 90 % get a wavy blue underline, and words too unclear to transcribe are shown as ? boxes. A callsign that does not match any flight in the system is shown in blue with the label "Callsign not in system". Blue is information: it stays on the line and never fades. And whenever two stations are detected transmitting at the same time, an amber ▲ marks the point in the text where it happened.',
     lookFor: [
-      'A pilot calls in as "Swiss 4GK". "Swiss" was recognised with only 71 % certainty (thin blue underline; hover for the %). The callsign does not match any flight, so it is shown in blue with a blue "Callsign not in system" label: either a wrong callsign, or a flight not (yet) in the system, e.g. calling up from elsewhere. Info only, never an alert.',
-      'KLM 1104 reads back on a bad radio: some words below 90 % (blue underline) and some too unclear to transcribe (? boxes). The readback cannot be verified, so your clearance gets a blue ? instead of a ✓.',
+      'A pilot calls in as "Swiss 4GK". "Swiss" was recognised with only 71 % certainty (wavy blue underline; hover for the %). The callsign does not match any flight, so it is shown in blue with a blue "Callsign not in system" label: either a wrong callsign, or a flight not (yet) in the system, e.g. calling up from elsewhere. It is information: never an alert, and it stays on the line even after you have identified the flight.',
+      'KLM 1104 reads back on a bad radio: some words below 90 % (wavy blue underline) and some too unclear to transcribe (? boxes). The readback cannot be verified, so your clearance gets a blue ? instead of a ✓.',
       'After "readability two, say again" the clear readback turns the ? into a ✓.',
       'Norwegian 7RK\'s readback sounds fine, but the system detects a second station transmitting at the same time from "230" onwards: an amber ▲ appears in the text at that point and an amber "Blocked Transmission" label on the right. What follows the ▲ may be incomplete or partly from someone else, so you ask the pilot to confirm. The label greys out after 1 minute.',
     ],
@@ -497,10 +498,12 @@
         'The controller usually heard the bad audio too, so marking it may tell them what they already know.',
         'Detecting two simultaneous transmissions depends on the speech system; whether and how precisely it can do this is unknown.',
         'A small ▲ in the middle of a line is easy to miss; the label on the right says that a transmission was blocked, but not where.',
-        'A pilot using a callsign that is not in the system is blue here, while you saying one (scenario 4) is soft amber: two styles for a similar detection.',
+        'Blue labels never fade, so on a frequency with poor audio many lines may carry blue information at the same time.',
       ],
       decisions: [
-        'Words recognised with less than 90 % certainty get a thin, straight blue underline; the certainty is in the tooltip (2026-12-12). The wavy blue underline is only for accepted-but-shortened readbacks ("28175").',
+        'Words recognised with less than 90 % certainty get a wavy blue underline; the certainty is in the tooltip (2026-12-12).',
+        'Blue is information: blue labels, markings and dots stay on the line and never fade or disappear.',
+        'A pilot using a callsign that is not in the system is blue; you saying one (scenario 4) stays soft amber because that is more serious.',
         'A callsign heard that does not match any flight in the system is shown in blue with a blue label "Callsign not in system" (wrong callsign, or a flight not (yet) in the system). No suggestion of which flight was meant.',
         'Whenever two stations are detected transmitting at the same time: an amber ▲ in the text where it was detected, and an amber "Blocked Transmission" label that greys out after 1 minute. Shown even if the transmission sounded fine. Only if the system can detect it; otherwise nothing.',
         'Words too unclear to transcribe are shown as ? boxes.',
@@ -508,7 +511,7 @@
       open: [
         'Is 90 % the right certainty threshold, and should it be tunable (per system, frequency or controller)?',
         'Can the speech-to-text system detect simultaneous transmissions, and pinpoint where in the transmission they start?',
-        'A pilot using an unknown callsign is blue, you saying one (scenario 4) is soft amber. Keep them different, or align them?',
+        'Uncertain words and accepted-but-shortened readbacks ("28175", scenario 1) both have a wavy blue underline. Fine, or should they look different?',
         'Wording of the label for a readback that could not be verified ("RB unclear" for now).',
       ],
     },
