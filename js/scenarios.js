@@ -73,7 +73,7 @@
       'Words stream in about 1.5 s behind the speech. The "live" cues are small: a thin bar on the line being received, a cursor, and ● RX/TX in the panel header.',
       'Callsigns are the only bright text; the newest line is slightly brighter than the rest, which all look the same.',
       '○ = waiting for the readback, dim ✓ = read back correctly. The loop is visible without reading the text.',
-      'Finnair reads back the frequency the way pilots often do, shortened: "28175" for 128.175. The system accepts it (✓), but a wavy blue underline shows it is not a full readback. Hover it to see what it was matched to.',
+      'Finnair reads back the frequency the way pilots often do, shortened: "28175" for 128.175. The system accepts it (✓), but a wavy blue underline informs you that it is not a full readback. Wavy blue always means noteworthy, but not necessarily wrong. Hover it to see what it was matched to.',
       'CFL/XFL in the traffic list are what you enter in the label (simulated). The system compares them with what was said; here they match.',
     ],
     notes: {
@@ -94,12 +94,13 @@
         'No highlight of the flight in the traffic list when its callsign is mentioned (highlighting the radar label instead is an open question).',
         'The transcripts are stand-alone: they read flight, flight plan and label data from the other systems, but never write back. Every marking, caution and warning is shown only in the phone and R/T transcripts; the lists are plain context.',
         'Frequency readbacks are often shortened: pilots drop the first, sometimes also the second digit, and "decimal" (118.505 read back as "18505"). The check must accept that as correct.',
+        'An accepted shortened readback gets a wavy blue underline. Wavy blue informs the controller of something noteworthy that is not necessarily wrong; the same style is used for words recognised with less than 90 % certainty (scenario 8) (2026-12-12).',
       ],
       open: [
         'Show ✓ for a correct readback, or keep "all OK" invisible?',
         'Should the callsign in the flight\'s radar label be highlighted for a few seconds when it is mentioned on frequency?',
         'Could the radar labels be a place to feed information from the live transcript back to the controller (e.g. marking a flight with an open readback issue)? For now the transcripts are stand-alone and show everything themselves.',
-        'How strictly shortened readbacks (e.g. "28175" for 128.175) are accepted or flagged needs tuning. Is a wavy blue underline (accepted, but not a full readback) the right way to show it, or should an accepted readback look completely normal?',
+        'How strictly shortened readbacks (e.g. "28175" for 128.175) are accepted or flagged needs tuning.',
       ],
     },
     events: [
@@ -478,9 +479,9 @@
     // earlier, uneventful exchanges that pre-fill the transcripts (js/history.js)
     history: ['sas1422-call', 'klm1104-descend', 'dlh2tc-call', 'sas1242-climb', 'ph-app-arr', 'ph-s7-sas1242'],
     description:
-      'Not everything comes through clearly: bad radio, strong accents, stepped-on transmissions. The system should be honest about what it did not understand instead of showing confident but wrong text. The speech-to-text gives a certainty for every word: words below 90 % get a wavy blue underline, and words too unclear to transcribe are shown as ? boxes. A callsign that does not match any flight in the system is shown in blue with the label "Callsign not in system". Blue is information: it stays on the line and never fades. And whenever two stations are detected transmitting at the same time, an amber ▲ marks the point in the text where it happened.',
+      'Not everything comes through clearly: bad radio, strong accents, stepped-on transmissions. The system should be honest about what it did not understand instead of showing confident but wrong text. The speech-to-text gives a certainty for every word: words below 90 % get a wavy blue underline (noteworthy, not necessarily wrong), and words too unclear to transcribe are shown as ? boxes. A callsign that does not match any flight in the system is shown in blue with the label "Callsign not in system". Blue is information: it stays on the line and never fades. And whenever two stations are detected transmitting at the same time, an amber ▲ marks the point in the text where it happened.',
     lookFor: [
-      'A pilot calls in as "Swiss 4GK". "Swiss" was recognised with only 71 % certainty (wavy blue underline; hover for the %). The callsign does not match any flight, so it is shown in blue with a blue "Callsign not in system" label: either a wrong callsign, or a flight not (yet) in the system, e.g. calling up from elsewhere. It is information: never an alert, and it stays on the line even after you have identified the flight.',
+      'A pilot calls in as "Swiss 4GK". "Swiss" was recognised with only 71 % certainty: a wavy blue underline, which means noteworthy but not necessarily wrong (hover for the %). The callsign does not match any flight, so it is shown in blue with a blue "Callsign not in system" label: either a wrong callsign, or a flight not (yet) in the system, e.g. calling up from elsewhere. It is information: never an alert, and it stays on the line even after you have identified the flight.',
       'KLM 1104 reads back on a bad radio: some words below 90 % (wavy blue underline) and some too unclear to transcribe (? boxes). The readback cannot be verified, so your clearance gets a blue ? instead of a ✓.',
       'After "readability two, say again" the clear readback turns the ? into a ✓.',
       'Norwegian 7RK\'s readback sounds fine, but the system detects a second station transmitting at the same time from "230" onwards: an amber ▲ appears in the text at that point and an amber "Blocked Transmission" label on the right. What follows the ▲ may be incomplete or partly from someone else, so you ask the pilot to confirm. The label greys out after 1 minute.',
@@ -501,7 +502,7 @@
         'Blue labels never fade, so on a frequency with poor audio many lines may carry blue information at the same time.',
       ],
       decisions: [
-        'Words recognised with less than 90 % certainty get a wavy blue underline; the certainty is in the tooltip (2026-12-12).',
+        'Words recognised with less than 90 % certainty get a wavy blue underline; the certainty is in the tooltip (2026-12-12). Wavy blue means noteworthy but not necessarily wrong, which is why it is also used for accepted shortened readbacks ("28175", scenario 1).',
         'Blue is information: blue labels, markings and dots stay on the line and never fade or disappear.',
         'A pilot using a callsign that is not in the system is blue; you saying one (scenario 4) stays soft amber because that is more serious.',
         'A callsign heard that does not match any flight in the system is shown in blue with a blue label "Callsign not in system" (wrong callsign, or a flight not (yet) in the system). No suggestion of which flight was meant.',
@@ -511,7 +512,6 @@
       open: [
         'Is 90 % the right certainty threshold, and should it be tunable (per system, frequency or controller)?',
         'Can the speech-to-text system detect simultaneous transmissions, and pinpoint where in the transmission they start?',
-        'Uncertain words and accepted-but-shortened readbacks ("28175", scenario 1) both have a wavy blue underline. Fine, or should they look different?',
         'Wording of the label for a readback that could not be verified ("RB unclear" for now).',
       ],
     },

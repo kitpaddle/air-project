@@ -39,16 +39,20 @@ information should be presented to the ATCO.
   like today's Mode S check that flags when the controller's input differs from what the pilot has set.
 - One line per transmission: `TX`/`RX`/`PH`, start time `HH:MM:SS`, then the text streaming in word
   by word about **1.5 s** behind the speech.
-- Calm by default: no colour unless something is wrong. Three levels: **info** (blue, never an alert),
-  **caution** (amber), **warning** (red, rare: wrong aircraft, uncorrected wrong readback).
+- Calm by default: no colour unless something is wrong. Levels: **info** (blue: information, never an
+  alert, never fades), **notice** (purple: something minor is missing, e.g. an incomplete readback; the
+  controller decides), **caution** (amber: a likely error). Red exists but is currently not used.
 - How issues go away, since nobody acknowledges them: **corrected** when the fix is heard on frequency.
-  Otherwise **cautions fade to neutral after 2 minutes**, and **warnings never fade** (provisional,
-  to be revisited).
-- Unclear audio: uncertain words are shown in italics with a dotted blue underline, words not understood
-  at all are shown as a `?` box, and a readback that cannot be verified gives the clearance a blue `?`
-  instead of a ✓. None of these count as alerts.
-- The error is marked on the words themselves, and the status label sits at the end of the line.
-  Related lines get a small linked dot.
+  Otherwise cautions and notices **fade to neutral after 2 minutes** (a blocked transmission after 1
+  minute). Blue information stays. Provisional, to be revisited.
+- **Wavy blue underline = noteworthy, but not necessarily wrong.** Used for words recognised with less
+  than 90 % certainty, and for a shortened readback that was accepted ("28175" for 128.175).
+- Unclear audio: words too unclear to transcribe are shown as `?` boxes, a readback that cannot be
+  verified gives the clearance a blue `?` instead of ✓, a callsign that matches no flight gets a blue
+  "Callsign not in system" label, and a detected blocked transmission gets an amber ▲ in the text.
+- Each line has a narrow left column with one small symbol (○ awaiting readback, ✓ ok, coloured dot when
+  the line is involved in an issue) and, on the line that owns the issue, a short label on the right
+  (e.g. "Read-Back Warning"; details on hover). The wrong words themselves are underlined.
 - Context matters: the system knows flight plans, next-sector frequencies, published arrivals and
   what was agreed on the phone, so it can flag the controller's own transmissions as well.
 

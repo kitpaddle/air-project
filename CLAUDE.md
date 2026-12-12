@@ -22,8 +22,10 @@ Repo: kitpaddle/air-project (public). Push straight to `main` with no PR.
   fade to neutral after **2 min**, and **warnings never fade** (nor do cautions that escalated to warnings).
   Set in `TIMEOUT` in `js/engine.js`, with an optional per-issue `timeout`.
 - **Unclear audio** (revised 2026-12-12): the speech-to-text gives a certainty per word. Words below
-  **90 %** get a **wavy** blue underline (`~word~` or `~word%71~`, % in the tooltip); accepted shortened
-  readbacks ("28175") also use wavy blue for now (open question). Words too unclear to transcribe are
+  **90 %** get a **wavy** blue underline (`~word~` or `~word%71~`, % in the tooltip). **Wavy blue means
+  "noteworthy, but not necessarily wrong"**: it informs the controller of something that could perhaps
+  be wrong. That is why it is deliberately reused for accepted shortened readbacks ("28175",
+  `{28175|=128.175}`); the owner confirmed this 2026-12-12. Words too unclear to transcribe are
   `?` boxes (`~?word~`). A callsign heard from a pilot that matches no flight in the system: blue
   callsign and a blue label "Callsign not in system" (no suggestion of which flight was meant). The
   controller saying one stays soft amber (scenario 4), as that is more serious.
@@ -99,8 +101,8 @@ Keep these in mind when writing scenarios or describing what the system checks:
   sometimes also the second, and don't say "decimal": 118.505 is read back as "18505" (or even
   "8505"). Only a frequency that differs in the digits actually said is a wrong readback. Scenario 1
   shows an accepted shortened readback ("28175" for 128.175), marked with a wavy blue underline
-  (`{28175|=128.175}`) meaning "accepted, but not a full readback". This is distinct from the dotted
-  italic "uncertain word" style. How strictly to accept or flag these needs tuning (open question).
+  (`{28175|=128.175}`): noteworthy, not necessarily wrong, the same meaning (and style) as a word below
+  90 % certainty. How strictly to accept or flag these needs tuning (open question).
 - Controllers enter clearances in the flight's label; Mode S already flags label input vs the pilot's
   selected level. The transcript check compares speech with the label input in the same spirit.
 - **Don't overstate speech-recognition confusion.** The owner believes the system recognises digit
