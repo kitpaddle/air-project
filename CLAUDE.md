@@ -22,7 +22,7 @@ Repo: kitpaddle/air-project (public). Push straight to `main` with no PR.
   fade to neutral after **2 min**, and **warnings never fade** (nor do cautions that escalated to warnings).
   Set in `TIMEOUT` in `js/engine.js`, with an optional per-issue `timeout`.
 - **Unclear audio** (revised 2026-12-12): the speech-to-text gives a certainty per word. Words below
-  **90 %** get a **wavy** blue underline (`~word~` or `~word%71~`, % in the tooltip). **Wavy blue means
+  **90 %** get a **wavy** blue underline (`~word~` or `~word%71~`; the % is a note only, not shown). **Wavy blue means
   "noteworthy, but not necessarily wrong"**: it informs the controller of something that could perhaps
   be wrong. That is why it is deliberately reused for accepted shortened readbacks ("28175",
   `{28175|=128.175}`); the owner confirmed this 2026-12-12. Words too unclear to transcribe are
@@ -66,7 +66,11 @@ Repo: kitpaddle/air-project (public). Push straight to `main` with no PR.
   line that owns the issue. Labels are **generic categories**: "Read-Back Warning" (readback errors,
   incl. a readback by the wrong aircraft; scenarios 2 and 5), "Clearance Warning" (something in a
   clearance that is wrong against the system data, scenario 3), "Callsign Warning" (a callsign that
-  does not exist in the system, scenario 4). The specifics are in the tooltip and highlighted words.
+  does not exist in the system, scenario 4). The specifics are only in the highlighted words.
+- **No hover, no tooltips on the ATCO screen** (2026-12-12): the real system won't have them, so nothing
+  may appear when hovering a row, label, word or list cell; everything the controller needs must be
+  visible on the line. Issue `title`/`detail` texts in the data are notes for the discussion only. (The
+  presenter page's legend dropdown is not part of the ATCO screen and still opens on hover.)
 - **Amber everywhere, no red in use** (2026-12-10): the owner preferred amber for the wrong readback
   (scenario 2, no escalation) and for the wrong-aircraft readback (scenario 5). The warning level and
   `escalate` still exist in the engine but no scenario uses them.

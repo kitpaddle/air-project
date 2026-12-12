@@ -11,7 +11,6 @@
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const pad3 = (n) => (n == null || n === '' ? '' : String(n).padStart(3, '0'));
   const ICON = { info: 'i', notice: '•', caution: '▲', warning: '◆' };
-  const LEVEL_NAME = { info: 'INFO', notice: 'NOTICE', caution: 'CAUTION', warning: 'WARNING' };
 
   /* ---------- settings ---------- */
 
@@ -40,14 +39,13 @@
   let T = 0;
   let playing = false;
   let lastNow = null;
-  let hoverEv = null;
   let scrubbing = false;
   let states = {};
   const cache = {};
 
   const el = {
     traffic: $('#traffic-rows'), scrub: $('#scrub'), ticks: $('#ticks'),
-    elapsed: $('#elapsed'), clock: $('#screen-clock'), play: $('#btn-play'), tip: $('#tip'), speed: $('#speed'),
+    elapsed: $('#elapsed'), clock: $('#screen-clock'), play: $('#btn-play'), speed: $('#speed'),
     voice: $('#btn-voice'),
   };
 
@@ -139,7 +137,6 @@
     $('#scenario').value = sc.id;
     T = isFinite(at) ? Math.max(0, Math.min(at, duration())) : 0;
     playing = false;
-    hoverEv = null;
     PANELS.forEach((p) => { p.instant = true; });
     stopAudio();
     updatePlay();
@@ -203,23 +200,16 @@
         if (open) out += '</span>';
         if (tk.space) out += ' ';
         if (tk.span) {
-          const s = tk.issue && states[tk.issue];
           const inf = ev.spans[tk.span].inferred;
-          let attr = s && s.visible ? ` data-issue="${esc(tk.issue)}"` : '';
-          if (inf) attr += ` data-tip="Not a full readback, but taken as ${esc(inf)}"`;
-          out += `<span class="${spanClass(tk)}${inf ? ' inf' : ''}"${attr}>`;
+          out += `<span class="${spanClass(tk)}${inf ? ' inf' : ''}">`;
         }
         open = tk.span;
       } else if (tk.space) out += ' ';
       const w = esc(tk.text);
-      if (tk.block) {
-        const s = tk.issue && states[tk.issue];
-        out += `<span class="blk"${s && s.visible ? ` data-issue="${esc(tk.issue)}"` : ''}>▲</span>`;
-      } else if (tk.unk) out += `<span class="unk" data-tip="Not understood">?</span>${w}`;
-      else if (tk.lc) {
-        const tip = tk.conf != null ? `Recognised with ${tk.conf} % certainty (below 90 %)` : 'Recognised with less than 90 % certainty';
-        out += `<span class="lc" data-tip="${tip}">${w}</span>`;
-      } else out += w;
+      if (tk.block) out += '<span class="blk">▲</span>';
+      else if (tk.unk) out += `<span class="unk">?</span>${w}`;
+      else if (tk.lc) out += `<span class="lc">${w}</span>`;
+      else out += w;
     });
     if (open) out += '</span>';
     return out;
@@ -229,7 +219,7 @@
   const isInfo = (s) => s.issue.level === 'info';
 
   function pill(s) {
-    if (isInfo(s)) return `<span class="pill lvl-info" data-issue="${esc(s.id)}"><b>${ICON.info}</b>${esc(s.issue.short)}</span>`;
+    if (isInfo(s)) return `<span class="pill lvl-info"><b>${ICON.info}</b>${esc(s.issue.short)}</span>`;
     const settled = s.resolved || s.expired;
     const level = settled ? s.issue.level : s.level;
     const short = settled ? s.issue.short : s.short;
@@ -238,7 +228,7 @@
     else if (s.expired) cls += 'exp';
     else cls += 'lvl-' + level + (level === 'warning' ? ' esc' : '') + (s.issue.soft ? ' soft' : '');
     const icon = s.resolved ? '' : s.expired ? '–' : ICON[level]; // corrected: struck-through text, no icon
-    return `<span class="${cls}" data-issue="${esc(s.id)}">${icon ? `<b>${icon}</b>` : ''}${esc(short)}</span>`;
+    return `<span class="${cls}">${icon ? `<b>${icon}</b>` : ''}${esc(short)}</span>`;
   }
 
   const isLive = (s) => !s.resolved && !s.expired;
@@ -249,7 +239,7 @@
   //          decides), ● blue info or a wavy blue underline in the row, ? readback could not be
   //          verified. Normal lines show nothing
   //          (no "awaiting readback" or "readback OK" symbols: removed 2026-12-12, they added nothing).
-  //  right - the highlighted label, only on the line that owns the issue (details in its tooltip)
+  //  right - the highlighted label, only on the line that owns the issue
   const isMarked = (s) => SEV[s.level] >= SEV.notice; // notice, caution, warning (not info)
   function lineMarks(ev, done, shown) {
     const own = ev.issues.map((is) => states[is.id]).filter((s) => s.visible);
@@ -274,7 +264,7 @@
 
     // left: one symbol
     const mark = (cls, sym, s, tip) =>
-      `<span class="lm ${cls}"${s ? ` data-issue="${esc(s.id)}"` : ''}${tip ? ` data-tip="${tip}"` : ''}>${sym}</span>`;
+      `<span class="lm ${cls}">${sym}</span>`;
     let left = '';
     const open = ownOpen.concat(ownNotice, linkedMarked).sort(bySev);
     if (open.length) left = mark('lvl-' + open[0].level, open[0].level === 'warning' ? '▲' : '●', open[0]);
@@ -282,7 +272,7 @@
     else if (unverified.length) left = mark('info q', '?', unverified[0]);
     else if (ev.tokens.slice(0, shown).some((t) => t.lc || (t.span && ev.spans[t.span].inferred))) {
       // a wavy blue underline in the row gets a blue dot of the same colour
-      left = mark('info', '●', null, 'Something noteworthy in this line (wavy blue underline), not necessarily wrong');
+      left = mark('info', '●'); // a wavy blue underline in the row
     }
     return { left, right };
   }
@@ -303,8 +293,6 @@
     if (!done) cls.push('live');
     if (it.rank === 0) cls.push('newest'); // only the newest line stands out slightly; no graded fade
     if (ev.band) cls.push('band1'); // alternating subtle shade per discussion
-    if (hoverEv === ev.id) cls.push('hover');
-    else if (hoverEv && ev.rel.includes(hoverEv)) cls.push('rel');
     // phone lines are labelled with who is speaking (our own sector in the TX colour)
     const label = p.phone ? ev.who || 'PH' : ev.type;
     const labelCls = p.phone ? (ev.who === ctx.sectorCode ? 'tx' : 'ph') : ev.type.toLowerCase();
@@ -379,7 +367,6 @@
     const traffic = E.trafficAt(sc, ctx, T, opts);
     const rows = traffic.map((f) => {
       const nx = ctx.sectors[f.next] || {};
-      const nxTip = nx.name ? ` data-tip="${esc(nx.name)}${f.transferred ? ' (transferred)' : ''}"` : '';
       return (
         `<tr class="${f.transferred ? 'done' : ''}">` +
         `<td class="cs">${esc(f.cs)}</td>` +
@@ -387,78 +374,15 @@
         `<td class="num">${pad3(f.cfl)}</td>` +
         `<td class="num">${pad3(f.xfl)}</td>` +
         `<td>${esc(f.star || '')}</td>` +
-        `<td${nxTip}>${esc(f.next || '')}${f.transferred ? ' <span class="st">✓</span>' : ''}</td>` +
+        `<td>${esc(f.next || '')}${f.transferred ? ' <span class="st">✓</span>' : ''}</td>` +
         `<td class="num">${esc(nx.freq || '')}</td></tr>`
       );
     }).join('');
     setHtml(el.traffic, 'traffic', rows);
   }
 
-  /* ---------- tooltip ---------- */
-
-  let tip = null;
-  const mouse = { x: 0, y: 0 };
-
-  function tipHtml() {
-    if (tip.text) return esc(tip.text);
-    const s = states[tip.issue];
-    const is = s.issue;
-    const info = isInfo(s);
-    const lv = info ? 'lvl-info' : s.resolved ? 'res' : s.expired ? 'exp' : 'lvl-' + s.level;
-    const label = info ? 'INFO' : s.resolved ? 'CORRECTED' : s.expired ? 'TIMED OUT' : LEVEL_NAME[s.level];
-    let h = `<div class="tt"><span class="lv ${lv}">${label}</span>${esc(is.title)}</div><p>${esc(is.detail)}</p>`;
-    if (s.escalated && is.escalate.detail) h += `<p>${esc(is.escalate.detail)}</p>`;
-    let meta = '';
-    const mins = (x) => (x % 60 ? `${x} s` : `${x / 60} min`);
-    if (info) {
-      meta = 'Information: stays on the line, never fades.';
-    } else if (s.resolved) {
-      const r = sc.byId[is.resolvedBy];
-      meta = `Resolved by ${r.type} ${r.clock}`;
-    } else if (s.expired) {
-      meta = `Not resolved within ${mins(Math.round(s.times.expire - s.times.appear))}, so it faded to neutral.`;
-    } else {
-      const parts = [];
-      if (is.resolvedBy) parts.push('Clears itself when the correction is heard on frequency.');
-      if (isFinite(s.times.expire)) parts.push(`Otherwise fades after ${mins(Math.round(s.times.expire - s.times.appear))}.`);
-      else if (s.level === 'warning') parts.push('Warnings do not time out.');
-      meta = parts.join(' ');
-    }
-    if (meta) h += `<div class="meta">${esc(meta)}</div>`;
-    return h;
-  }
-
-  function placeTip() {
-    const r = el.tip.getBoundingClientRect();
-    let x = mouse.x + 14;
-    let y = mouse.y + 18;
-    if (x + r.width > window.innerWidth - 8) x = mouse.x - r.width - 14;
-    if (y + r.height > window.innerHeight - 8) y = mouse.y - r.height - 12;
-    el.tip.style.left = Math.max(8, x) + 'px';
-    el.tip.style.top = Math.max(8, y) + 'px';
-  }
-
-  function refreshTip() {
-    if (tip && tip.issue && !(states[tip.issue] && states[tip.issue].visible)) tip = null;
-    if (!tip) {
-      if (!el.tip.hidden) el.tip.hidden = true;
-      return;
-    }
-    setHtml(el.tip, 'tip', tipHtml());
-    el.tip.hidden = false;
-    placeTip();
-  }
-
-  document.addEventListener('mousemove', (e) => {
-    mouse.x = e.clientX;
-    mouse.y = e.clientY;
-    if (tip) placeTip();
-  });
-  document.addEventListener('mouseover', (e) => {
-    const a = e.target.closest('[data-issue], [data-tip]');
-    tip = a ? (a.dataset.issue ? { issue: a.dataset.issue } : { text: a.dataset.tip }) : null;
-    refreshTip();
-  });
+  // (No tooltips or hover effects on the ATCO screen: removed 2026-12-12, the real system will not have
+  // them. Everything the controller needs must be visible on the line itself.)
 
   /* ---------- audio (optional) ---------- */
 
@@ -588,7 +512,6 @@
     if (!scrubbing) el.scrub.value = String(Math.round(T * 10));
     setHtml(el.elapsed, 'elapsed', `${fmtElapsed(T)} / ${fmtElapsed(d)}`);
     setHtml(el.clock, 'clock', `${E.fmtClock(sc.startSec + T)} UTC`);
-    refreshTip();
   }
 
   function frame(now) {
@@ -638,11 +561,6 @@
     PANELS.forEach((p) => {
       p.expand.addEventListener('click', () => toggleExpand(p));
       p.badge.addEventListener('click', () => toggleExpand(p));
-      p.body.addEventListener('mouseover', (e) => {
-        const line = e.target.closest('.tline[data-ev]');
-        hoverEv = line ? line.dataset.ev : null;
-      });
-      p.body.addEventListener('mouseleave', () => { hoverEv = null; });
     });
 
     const notes = $('#notes');

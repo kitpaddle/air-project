@@ -223,7 +223,7 @@
       ev.rel = [];
     });
 
-    // which lines belong together (highlighted on hover)
+    // which lines belong together (used for the discussion bands)
     const link = (a, b) => {
       if (a === b || !byId[a] || !byId[b]) return;
       if (!byId[a].rel.includes(b)) byId[a].rel.push(b);

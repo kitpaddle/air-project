@@ -14,8 +14,6 @@ information should be presented to the ATCO.
 
 - Pick a scenario at the top and press **Space** or ▶. **← / →** step between moments, **R** restarts,
   **E** opens the full history.
-- Hover a line to see which lines belong together (clearance ↔ readback ↔ correction).
-  Hover a highlight or status label for details.
 - **Voice** (next to the playback buttons, or **V**) reads the transmissions aloud with the browser's
   speech synthesis.
 - Link straight to a moment: `index.html#wrong-level@20` opens that scenario paused at 20 s.
@@ -54,7 +52,8 @@ information should be presented to the ATCO.
   "Callsign not in system" label, and a detected blocked transmission gets an amber ▲ in the text.
 - Each line has a narrow left column that shows a small coloured dot only when the line is involved in an
   issue or has a wavy blue underline (nothing when all is well), and, on the line that owns the issue, a short label on the right
-  (e.g. "Read-Back Warning"; details on hover). The wrong words themselves are underlined. Once
+  (e.g. "Read-Back Warning"). The wrong words themselves are underlined. Nothing appears on hover: the
+  real system will not have tooltips, so everything must be visible on the line itself. Once
   corrected, the label stays struck through as a record.
 - Context matters: the system knows flight plans, next-sector frequencies, published arrivals and
   what was agreed on the phone, so it can flag the controller's own transmissions as well.

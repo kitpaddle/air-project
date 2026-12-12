@@ -182,9 +182,8 @@ select {
 .tline.live.t-rx { border-left-color: var(--rx); }
 .tline.live.t-ph { border-left-color: var(--ph); }
 .tline.newest .ttext { color: #e4e8ec; } /* the newest line is slightly brighter; older lines all look the same */
-/* discussions alternate between two very subtle row shades (must stay quieter than hover) */
+/* discussions alternate between two very subtle row shades */
 .tline.band1 { background: rgba(255, 255, 255, .03); }
-.tline.hover, .tline.rel { background: rgba(141, 180, 226, .08); }
 .tline.leaving {
   height: 0 !important; padding-top: 0; padding-bottom: 0; opacity: 0;
   border-bottom-color: transparent; overflow: hidden; pointer-events: none;
@@ -216,10 +215,10 @@ select {
 /* recognised with less than 90 % certainty: wavy blue underline */
 .lc {
   text-decoration: underline wavy rgba(134, 191, 214, .85);
-  text-decoration-thickness: 1px; text-underline-offset: 4px; cursor: help;
+  text-decoration-thickness: 1px; text-underline-offset: 4px;
 }
 /* blocked transmission detected from this point */
-.blk { color: var(--caution); font-size: 11px; margin: 0 3px; vertical-align: 1px; cursor: help; }
+.blk { color: var(--caution); font-size: 11px; margin: 0 3px; vertical-align: 1px; }
 .unk {
   display: inline-block; min-width: 1.7em; padding: 0 4px; text-align: center;
   border: 1px dashed rgba(134, 191, 214, .6); border-radius: 3px;
@@ -229,7 +228,7 @@ select {
 /* accepted, but not a full readback (e.g. shortened frequency): wavy blue, not italic */
 .inf {
   text-decoration: underline wavy rgba(134, 191, 214, .85);
-  text-decoration-thickness: 1px; text-underline-offset: 4px; cursor: help;
+  text-decoration-thickness: 1px; text-underline-offset: 4px;
 }
 .blocked { color: var(--g-dim); font-style: italic; letter-spacing: .02em; }
 
@@ -350,24 +349,6 @@ select {
 .legend > .legend-sub:first-child { margin-top: 0; }
 .legend-band { display: inline-block; width: 34px; height: 14px; border-radius: 2px; background: rgba(255, 255, 255, .07); box-shadow: inset 0 -7px 0 rgba(0, 0, 0, .25); }
 .keys { margin: 10px 2px 0; font-size: 12px; color: var(--muted); }
-
-/* ---------- tooltip ---------- */
-
-.tip {
-  position: fixed; z-index: 50; max-width: 330px; pointer-events: none;
-  background: #0c0f12; border: 1px solid #3a424c; border-radius: 6px; padding: 9px 11px;
-  font-size: 13px; color: #dfe4ea; box-shadow: 0 8px 24px rgba(0, 0, 0, .5);
-}
-.tip .tt { display: flex; gap: 8px; align-items: center; font-weight: 600; margin-bottom: 4px; }
-.tip .lv { font: 600 10.5px var(--mono); padding: 1px 6px; border-radius: 3px; border: 1px solid; letter-spacing: .05em; }
-.tip .lv.lvl-info { color: var(--info); }
-.tip .lv.lvl-caution { color: var(--caution); }
-.tip .lv.lvl-warning { color: var(--warning); }
-.tip .lv.lvl-notice { color: var(--notice); }
-.tip .lv.res { color: var(--ok); }
-.tip .lv.exp { color: var(--g-dim); }
-.tip p { margin: 4px 0 0; color: var(--soft); }
-.tip .meta { margin-top: 7px; color: var(--muted); font-size: 12px; }
 
 /* ---------- motion ---------- */
 
