@@ -86,7 +86,7 @@
         'Shows the core idea: the system understands the transmissions, not just transcribes them.',
       ],
       cons: [
-        'Movement pulls the eye: streaming text and the blinking cursor are motion in the controller\'s peripheral vision next to the radar. The panel could be quieter still.',
+        'Movement pulls the eye: streaming text and the blinking cursor are motion in the controller\'s peripheral vision next to the radar. At the same time, that movement is what shows that a transmission is coming in and the system is writing it. It is about finding the balance.',
         '8 rows is only 30–60 s of history when it is busy (HIST covers looking further back).',
       ],
       decisions: [
