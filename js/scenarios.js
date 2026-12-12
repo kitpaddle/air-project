@@ -551,6 +551,17 @@
       },
       { id: 'c3', t: 42, type: 'TX', rb: true, text: '[Norwegian 7RK], confirm descending {flight level 230}' },
       { id: 'r3', t: 48.5, type: 'RX', readbackOf: ['c2', 'c3'], text: 'Affirm, descending {flight level 230}, [Norwegian 7RK]' },
+      // routine traffic until the blocked-transmission label greys out
+      { id: 'n1', t: 55, type: 'TX', rb: true, text: '[Scandinavian 1422], descend {flight level 130}, cleared {NORTEL 6Q} arrival', sets: { cs: 'SAS1422', cfl: 130 } },
+      { t: 61.5, type: 'RX', readbackOf: 'n1', text: 'Descend {flight level 130}, cleared {NORTEL 6Q} arrival, [Scandinavian 1422]' },
+      { t: 66, type: 'PH', who: 'APP', text: 'Sector 4, Approach. [KLM 1104] and [Norwegian 7RK], {speed 250} at the entry points' },
+      { id: 'n2', t: 68.5, type: 'TX', rb: true, text: '[Scandinavian 1242], climb {flight level 340}', sets: { cs: 'SAS1242', cfl: 340 } },
+      { t: 73.5, type: 'RX', readbackOf: 'n2', text: 'Climb {flight level 340}, [Scandinavian 1242]' },
+      { t: 74, type: 'PH', who: 'S4', text: '{Speed 250}, [KLM 1104] and [Norwegian 7RK]. Sector 4' },
+      { id: 'n3', t: 79, type: 'TX', rb: true, text: '[Wizz Air 4GK], climb {flight level 340}', sets: { cs: 'WZZ4GK', cfl: 340 } },
+      { t: 84, type: 'RX', readbackOf: 'n3', text: 'Climb {flight level 340}, [Wizz Air 4GK]' },
+      { id: 'n4', t: 89.5, type: 'TX', rb: true, text: '[Finnair 3AB], contact Stockholm Control {128.175}, good day' },
+      { t: 96, type: 'RX', readbackOf: 'n4', text: '{128.175}, [Finnair 3AB], good day', sets: { cs: 'FIN3AB', transferred: true } },
     ],
   },
 ];
