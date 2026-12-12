@@ -10,6 +10,12 @@ information should be presented to the ATCO.
 
 **Live:** https://kitpaddle.github.io/air-project/
 
+## Pages
+
+- **Scenarios** (`index.html`): the interactive mockup.
+- **Description** (`description.html`): what the system is, how it is displayed, what it checks, the
+  discussion points (general and per scenario, gathered from the scenario data) and the legend.
+
 ## Using it
 
 - Pick a scenario at the top and press **Space** or ▶. **← / →** step between moments, **R** restarts,
@@ -63,7 +69,8 @@ information should be presented to the ATCO.
 
 | Path | What |
 |---|---|
-| `index.html`, `css/style.css` | Page and styling |
+| `index.html`, `css/style.css` | Scenarios page and styling |
+| `description.html`, `js/description.js` | Description page; lists each scenario's open questions from the data |
 | `js/context.js` | Sector context: traffic, next sectors, arrivals, weather (all fictitious) |
 | `js/history.js` | Earlier, uneventful exchanges that pre-fill the transcripts at the start of a scenario |
 | `js/scenarios.js` | The scenarios, with the data format documented at the top |
@@ -88,11 +95,5 @@ Deployed with GitHub Pages from the `main` branch root.
 
 ## Open questions for the team
 
-- Items the system never sees resolved: cautions now time out after 2 min and warnings never do.
-  Is that right? Should an item also clear when it is superseded by a new clearance, or when the
-  flight leaves the frequency?
-- How long should corrected items stay visible before fading to normal?
-- An open item can scroll out of the 4 rows; is the flight marker in the list plus the open-items
-  counter in the header enough?
-- Should the gadget also mark flights on the radar label, or only in the lists?
-- Is there a place for sound at all (for example only for warnings)?
+All discussion points, general and per scenario, are gathered on the **Description** page. The
+per-scenario ones come from `notes.open` in `js/scenarios.js`.

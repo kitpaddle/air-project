@@ -141,15 +141,13 @@ select {
 .gtitle { color: #aab2bb; }
 .gmeta { font-weight: 400; }
 .spacer { flex: 1; }
-.gbtn, .badge {
+.gbtn {
   height: 20px; padding: 0 8px; border-radius: 3px; cursor: pointer;
   font: 600 11px var(--mono); letter-spacing: .06em;
   background: transparent; border: 1px solid var(--g-rule); color: var(--g-dim);
 }
 .gbtn:hover { color: var(--g-text); border-color: #555d66; }
 .gbtn.on { color: var(--g-text); background: #2d3339; }
-.badge.lvl-caution { color: var(--caution); border-color: rgba(242, 181, 58, .6); }
-.badge.lvl-warning { color: #ffd7d5; border-color: var(--warning); background: rgba(255, 107, 102, .25); }
 
 .activity { display: inline-flex; gap: 10px; font-weight: 600; }
 .act { display: inline-flex; align-items: center; gap: 5px; }
@@ -295,27 +293,41 @@ select {
 }
 #scenario { width: 100%; margin: 7px 0 12px; padding: 8px 10px; font-size: 15px; font-weight: 600; cursor: pointer; }
 
-/* legend: a small button in the top-right corner; the legend drops down on hover or focus */
-.legend-menu { position: relative; margin-left: auto; outline: none; }
-.legend-head {
-  display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; cursor: default;
-  background: var(--panel); border: 1px solid var(--rule); border-radius: 6px;
-  font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .09em; color: var(--muted);
+/* page tabs in the top bar: SCENARIOS / DESCRIPTION */
+.tabs { margin-left: auto; display: inline-flex; border: 1px solid var(--rule); border-radius: 7px; overflow: hidden; }
+.tab {
+  padding: 7px 16px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .09em;
+  color: var(--muted); text-decoration: none; background: var(--panel);
 }
-.legend-menu:hover .legend-head, .legend-menu:focus-within .legend-head { color: var(--text); border-color: var(--sel-border); }
-.chev { font-size: 11px; }
-/* padding-top (not margin) bridges the gap so the mouse can move into the panel without closing it */
-.legend-pop {
-  position: absolute; right: 0; top: 100%; z-index: 30; padding-top: 8px;
-  opacity: 0; visibility: hidden; transform: translateY(-4px);
-  transition: opacity .15s ease, transform .15s ease, visibility 0s linear .15s;
+.tab + .tab { border-left: 1px solid var(--rule); }
+.tab:hover { color: var(--text); }
+.tab.on { background: var(--sel); color: #e9eff6; }
+
+/* ---------- description page ---------- */
+
+.doc-layout { display: flex; gap: 22px; padding: 22px 24px 40px; align-items: flex-start; }
+.doc { flex: 1 1 auto; min-width: 0; max-width: 860px; }
+.doc-side { flex: 0 0 420px; position: sticky; top: 16px; }
+.doc h1 { margin: 0 0 6px; font-size: 22px; font-weight: 600; }
+.doc .lead { margin: 0 0 22px; color: var(--soft); font-size: 15px; line-height: 1.55; }
+.doc section { margin: 0 0 16px; }
+.doc h2 {
+  margin: 0 0 10px; font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .09em;
+  color: var(--muted);
 }
-.legend-menu:hover .legend-pop, .legend-menu:focus-within .legend-pop {
-  opacity: 1; visibility: visible; transform: none; transition: opacity .15s ease, transform .15s ease;
-}
-.legend-panel {
-  width: 390px; padding: 12px; background: var(--panel); border: 1px solid var(--rule); border-radius: 8px;
-  box-shadow: 0 14px 36px rgba(0, 0, 0, .55);
+.doc h3 { margin: 16px 0 6px; font-size: 14px; font-weight: 600; color: var(--text); }
+.doc h3 a { color: inherit; text-decoration: none; }
+.doc h3 a:hover { text-decoration: underline; }
+.doc p, .doc li { color: var(--soft); line-height: 1.55; }
+.doc p { margin: 0 0 10px; }
+.doc ul { margin: 0; padding-left: 20px; }
+.doc li { margin: 5px 0; }
+.doc b, .doc strong { color: var(--text); font-weight: 600; }
+.doc .card { padding: 16px 18px; }
+.doc-side .card h2 { margin: 0 0 10px; font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); }
+@media (max-width: 1180px) {
+  .doc-layout { flex-direction: column; }
+  .doc-side { position: static; flex-basis: auto; width: 100%; }
 }
 .card h3 { margin: 0 0 8px; font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); }
 .card p { margin: 0 0 14px; color: var(--soft); }

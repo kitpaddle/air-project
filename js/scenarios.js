@@ -144,7 +144,7 @@
         'The correct value in the clearance (FL210) is highlighted the same way as the wrong one (FL200), so the controller must read which one is wrong.',
         'The generic label does not say what is wrong; the details are only in the underlined words.',
         'If the controller accepts the readback ("descend FL200") instead of correcting it, the issue should count as superseded; that is not built yet.',
-        'Once the lines scroll out of the 8 rows, only the "OPEN" counter in the panel header shows that something is still unresolved.',
+        'Once the lines scroll out of the 8 rows, nothing on screen shows that something is still unresolved (there is deliberately no counter); only HIST shows it. This is why the number of rows matters.',
       ],
       decisions: [
         'Stays a caution (amber); no escalation to red (2026-12-10).',
@@ -341,7 +341,7 @@
     description:
       'A readback missing an element is common and usually harmless, so it is purple and you decide. No readback at all is amber.',
     lookFor: [
-      'Finnair leaves out the frequency: it turns purple in your clearance, with an "Incomplete Read-Back" label. Purple is not counted as open.',
+      'Finnair leaves out the frequency: it turns purple in your clearance, with an "Incomplete Read-Back" label. Purple is low-key: you decide whether to act.',
       'KLM does not answer: an amber "No Read-Back" appears as soon as someone else transmits, or after 12 s of silence.',
       'Both clear themselves when the missing part is heard.',
     ],
@@ -358,7 +358,7 @@
         'A pilot who is simply slow to answer on a quiet frequency is flagged after 12 s; the check must also accept non-standard replies ("roger", "wilco").',
       ],
       decisions: [
-        'For now every missing element in a readback is a purple notice, "Incomplete Read-Back": visible but low-key, not counted as open, the controller decides (2026-12-10).',
+        'For now every missing element in a readback is a purple notice, "Incomplete Read-Back": visible but low-key, the controller decides (2026-12-10).',
         'Purple = notice: the system is sure something is missing but it is minor. Blue stays for "the system is unsure" (uncertain words, readback that cannot be verified).',
         'No readback at all is amber, "No Read-Back", for now.',
         '"No Read-Back" appears as soon as someone else transmits first (another pilot or the controller), or after 12 s of silence.',

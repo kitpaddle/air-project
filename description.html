@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AIR · Description</title>
+  <meta name="description" content="What the AIR live transcript and readback assistant is, how it is displayed, and the open discussion points.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">AIR</span>
+      <span class="sub">Live transcript &amp; readback assistant · interactive mockup</span>
+    </div>
+    <nav class="tabs" aria-label="Pages">
+      <a class="tab" href="index.html">Scenarios</a>
+      <a class="tab on" href="description.html" aria-current="page">Description</a>
+    </nav>
+  </header>
+
+  <main class="doc-layout">
+    <article class="doc">
+      <h1>Live transcript &amp; readback assistant</h1>
+      <p class="lead">
+        A mockup of a gadget for an en-route (ACC) controller's secondary screen, next to the radar.
+        AI speech-to-text and a language model listen to the sector's R/T and phone lines, transcribe them
+        live, understand callsigns and clearances, and check them against each other and against the system
+        data. This mockup is for discussing <b>how the result should be presented</b> to the controller.
+      </p>
+
+      <section class="card">
+        <h2>The system</h2>
+        <ul>
+          <li><b>Stand-alone.</b> The transcripts read flight plans, label input and other system data, but never
+            write back. Every marking is shown only in the transcripts.</li>
+          <li><b>No interaction.</b> The controller has no time to click or acknowledge. Nothing needs a click and
+            nothing appears on hover: everything must be visible on the line, and markings clear themselves when
+            the correction is heard on frequency.</li>
+          <li><b>Compares, never fills in.</b> The controller enters clearances in the label; the system compares
+            what was said with what was entered, in the spirit of today's Mode S check.</li>
+          <li><b>Calm by default.</b> No colour when all is well. Colour is kept for things worth noticing, to
+            avoid alarm fatigue.</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>How it is displayed</h2>
+        <ul>
+          <li>Two windows: the <b>phone transcript</b> (5 rows) above the <b>R/T transcript</b> (8 rows), next to
+            plain context lists (sector traffic, weather). <b>HIST</b> grows a window (10 / 16 rows) and scrolls
+            back through everything.</li>
+          <li>One line per transmission: who (TX / RX, or the unit on the phone), start time, and the words
+            streaming in about 1.5 s behind the speech. Newest line at the bottom, slightly brighter.</li>
+          <li>Rows alternate between two faint shades per <b>discussion</b> (R/T: the same flight; phone: one call).</li>
+          <li>When something is found, the words concerned are underlined, a small <b>dot</b> appears in the left
+            column, and the line with the issue gets a short <b>label</b> on the right. Once corrected, the label
+            stays struck through as a record.</li>
+          <li><b>No counts</b> of open items in the window headers: over time they would only grow and distract.</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>Colours</h2>
+        <ul>
+          <li><b>Blue, information.</b> Never an alert, never fades. A <b>wavy blue underline</b> means noteworthy,
+            but not necessarily wrong: a word below 90 % certainty, an accepted shortened readback, a callsign that
+            is not in the system.</li>
+          <li><b>Purple, notice.</b> Something minor is missing (e.g. an incomplete readback); the controller
+            decides. Fades after 2 minutes.</li>
+          <li><b>Amber, caution.</b> A likely error. Fades after 2 minutes if not resolved (a blocked transmission
+            after 1 minute).</li>
+          <li><b>Red, warning.</b> Exists, but is currently not used.</li>
+        </ul>
+        <p>Labels in use: Read-Back Warning, Clearance Warning, Coordination Warning, Callsign Warning, Incomplete
+          Read-Back, No Read-Back, Blocked Transmission, RB unclear.</p>
+      </section>
+
+      <section class="card">
+        <h2>What the system checks</h2>
+        <ul>
+          <li><b>Readbacks</b> against the clearance, for everything that is mandatory to read back: levels,
+            headings, speeds, frequencies, routes / SIDs / STARs, fixes, runways, QNH, SSR codes, times and
+            estimates, callsigns.</li>
+          <li><b>Shortened frequency readbacks</b> ("28175" for 128.175) count as correct.</li>
+          <li><b>No readback:</b> shown as soon as someone else transmits first, or after 12 s of silence.</li>
+          <li><b>Things that do not exist</b> in the system: routes, fixes, VORs, frequencies, callsigns.</li>
+          <li><b>Phone coordination as context:</b> an agreement counts until it is met, or the flight leaves the
+            frequency. Phone calls get the same checks as R/T.</li>
+          <li><b>Unclear audio:</b> a certainty per word (below 90 % is marked), unreadable words as ? boxes, and
+            detected simultaneous transmissions (▲).</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>Note: the number of rows</h2>
+        <p>
+          The compact size of each window matters. With no counter and nothing to acknowledge, an unresolved item
+          is only visible while its line is on screen. <b>Too few rows</b> and an issue can scroll away on a busy
+          frequency before the controller has looked. <b>Too many</b> and the window takes screen space and
+          attention next to the radar. 8 R/T rows (roughly 30–60 s when busy) and 5 phone rows are a starting point
+          to evaluate, not a decision.
+        </p>
+      </section>
+
+      <section class="card">
+        <h2>Discussion points</h2>
+        <h3>General</h3>
+        <ul>
+          <li>Time-outs: cautions and notices fade after 2 minutes, a blocked transmission after 1 minute, blue
+            never. Provisional.</li>
+          <li>The choice of colour: show that something is missing or wrong without becoming fatiguing (e.g. which
+            missing readback items should be purple and which amber).</li>
+          <li>Thresholds to tune: the 90 % certainty limit, and how strictly shortened readbacks are accepted.</li>
+          <li>The number of rows in the compact windows (see the note above).</li>
+          <li>With nothing shown when all is well, "checked and OK" looks the same as "not checked". Is a system
+            status indicator needed?</li>
+          <li>Radar labels: could they later carry feedback from the transcript, e.g. highlight a callsign when it is
+            mentioned?</li>
+          <li>Feasibility for the speech system: detecting simultaneous transmissions, and understanding free-form
+            phone calls.</li>
+        </ul>
+        <div id="scenario-points"></div>
+      </section>
+    </article>
+
+    <aside class="doc-side">
+      <section class="card">
+        <h2>Legend</h2>
+        <div class="legend">
+          <span class="ttype tx">TX</span><span>your transmission</span>
+          <span class="ttype rx">RX</span><span>pilot transmission</span>
+          <span class="ttype ph">APP</span><span>phone: the unit speaking (S4 = you)</span>
+          <span class="legend-sub">Left column</span><span></span>
+          <span class="lm lvl-caution">●</span><span>line involved in an open caution</span>
+          <span class="lm lvl-notice">●</span><span>notice: worth a look, you decide</span>
+          <span class="lm info">●</span><span>blue information in the row (a blue label or a wavy blue underline)</span>
+          <span class="lm info q">?</span><span>readback could not be verified</span>
+          <span class="lm lvl-warning">▲</span><span>warning (currently not used)</span>
+          <span class="legend-sub">Rows</span><span></span>
+          <span class="legend-band"></span><span>faint background alternates per discussion (R/T: the same flight; phone: one call)</span>
+          <span class="legend-sub">Right label</span><span></span>
+          <span><span class="pill lvl-caution"><b>▲</b>Read-Back Warning</span></span><span>caution: what kind of issue</span>
+          <span><span class="pill lvl-notice"><b>•</b>Incomplete Read-Back</span></span><span>notice, e.g. an element missing from a readback</span>
+          <span><span class="pill lvl-info"><b>i</b>Callsign Warning</span></span><span>information; stays on the line</span>
+          <span><span class="pill res">Read-Back Warning</span></span><span>corrected: struck through, kept as a record</span>
+          <span><span class="pill exp"><b>–</b>faded</span></span><span>not resolved in time (blue never fades)</span>
+          <span class="legend-sub">In the text</span><span></span>
+          <span class="iss lvl-caution">FL200</span><span>wrong value or callsign (caution)</span>
+          <span class="iss lvl-notice">128.175</span><span>missing from the readback (notice)</span>
+          <span class="lc">28175</span><span>wavy blue: noteworthy, not necessarily wrong (below 90 % certainty, accepted shortened readback, callsign not in the system)</span>
+          <span class="unk">?</span><span>word too unclear to transcribe</span>
+          <span class="blk">▲</span><span>blocked transmission detected from here on</span>
+        </div>
+        <p class="keys">Scenarios page: Space play/pause · ← → step · R restart · E history · V voice</p>
+      </section>
+    </aside>
+  </main>
+
+  <script src="js/scenarios.js"></script>
+  <script src="js/description.js"></script>
+</body>
+</html>

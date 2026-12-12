@@ -71,7 +71,7 @@ Repo: kitpaddle/air-project (public). Push straight to `main` with no PR.
 - **No hover, no tooltips on the ATCO screen** (2026-12-12): the real system won't have them, so nothing
   may appear when hovering a row, label, word or list cell; everything the controller needs must be
   visible on the line. Issue `title`/`detail` texts in the data are notes for the discussion only. (The
-  presenter page's legend dropdown is not part of the ATCO screen and still opens on hover.)
+  HIST buttons have no title text either, as browsers show that as a tooltip.)
 - **Amber everywhere, no red in use** (2026-12-10): the owner preferred amber for the wrong readback
   (scenario 2, no escalation) and for the wrong-aircraft readback (scenario 5). The warning level and
   `escalate` still exist in the engine but no scenario uses them.
@@ -85,6 +85,11 @@ Repo: kitpaddle/air-project (public). Push straight to `main` with no PR.
   or linked to it (readback, correction); phone: one call is one discussion (new call = >4 s silence,
   or `newCall: true`). No special meaning for any line type. Counted from the start of the history, so a
   band keeps its shade while lines scroll. Computed in `prepare()` in engine.js (`ev.band`).
+- **No counts in the window headers** (2026-12-12): no "N OPEN" or any other count of amber, purple or
+  blue items; they accumulate over time and a growing number would only distract.
+- **Number of rows matters** (owner's note): with no counter and nothing to acknowledge, an unresolved
+  item is only visible while its line is on screen. Too few rows and issues scroll away before they are
+  seen; too many and the window takes space and attention. 8 / 5 is a starting point to evaluate.
 - **8 rows (R/T) / 5 rows (phone)** by default, **newest at the bottom**. Only the newest line is slightly brighter; older
   lines all look the same (a graded fade was tried and dropped 2026-12-09). The oldest line
   collapses/slides out at the top as a new one arrives. **HIST** grows the panel (R/T 16, phone 10 rows) and makes it scrollable through the whole
@@ -100,13 +105,16 @@ Repo: kitpaddle/air-project (public). Push straight to `main` with no PR.
   the NORTEL5Q arrival when only NORTEL6Q exists.
 - Page layout (presenter chrome, not part of the ATCO screen): the playback bar and timeline sit above
   the mock screen and are exactly as wide as it. The right column holds the scenario picker and the
-  scenario explanation. The legend is a small "LEGEND" button in the top-right corner of the page header
-  and drops down over the page on hover or focus.
+  scenario explanation and design notes. The top bar has two tabs: **SCENARIOS** (`index.html`) and
+  **DESCRIPTION** (`description.html`, 2026-12-12): what the system is, how it's displayed, colours, what
+  it checks, the note on rows, and all discussion points (general ones written in the page; per-scenario
+  ones rendered from `notes.open` by `js/description.js`), with the **legend** in a panel on the right.
+  When the design changes, update description.html too. Going back to SCENARIOS reopens the last scenario.
 - There is no display-options panel: these settings were decided on 2026-12-08 and are fixed in
   `DISPLAY` in `js/app.js`. The only user toggles are playback speed and **Voice** (read-aloud, next to
   the playback buttons).
-- Pinning of open items was removed so the panel stays 4 rows. The "N OPEN" counter in the panel
-  header covers items that have scrolled away.
+- Pinning of open items was removed so the panel keeps a fixed number of rows. There is no counter
+  either (see above), so items that scroll away are only visible with HIST.
 
 ## Domain rules for the checks (from the owner, an ACC controller)
 

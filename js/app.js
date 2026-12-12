@@ -23,12 +23,13 @@
     voice: saved.voice === true,
     speed: [0.5, 1, 2].includes(saved.speed) ? saved.speed : 1,
     notesOpen: saved.notesOpen === true,
+    lastScenario: typeof saved.lastScenario === 'string' ? saved.lastScenario : null,
   });
   function readStore() {
     try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; }
   }
   function saveStore() {
-    const prefs = { voice: opts.voice, speed: opts.speed, notesOpen: opts.notesOpen };
+    const prefs = { voice: opts.voice, speed: opts.speed, notesOpen: opts.notesOpen, lastScenario: opts.lastScenario };
     try { localStorage.setItem(STORE, JSON.stringify(prefs)); } catch (e) { /* storage unavailable */ }
   }
 
@@ -51,16 +52,15 @@
 
   // Two transcript windows with the same behaviour: radio (R/T) and phone.
   const PANELS = [
-    { key: 'rt', types: ['TX', 'RX'], rows: 8, histRows: 16, sel: ['#t-body', '#t-badge', '#t-expand', '#t-activity'] },
-    { key: 'ph', types: ['PH'], rows: 5, histRows: 10, sel: ['#p-body', '#p-badge', '#p-expand', '#p-activity'] },
+    { key: 'rt', types: ['TX', 'RX'], rows: 8, histRows: 16, sel: ['#t-body', '#t-expand', '#t-activity'] },
+    { key: 'ph', types: ['PH'], rows: 5, histRows: 10, sel: ['#p-body', '#p-expand', '#p-activity'] },
   ].map((p) => {
-    const [body, badge, expand, activity] = p.sel.map($);
+    const [body, expand, activity] = p.sel.map($);
     // instant: next update without enter/leave animation; stick: scroll to the newest line
-    return Object.assign(p, { body, badge, expand, activity, phone: p.key === 'ph', expanded: false, instant: true, stick: false });
+    return Object.assign(p, { body, expand, activity, phone: p.key === 'ph', expanded: false, instant: true, stick: false });
   });
 
   const isAlert = (s) => SEV[s.level] >= 2;
-  const isOpenAlert = (s) => !!s && s.visible && !s.resolved && !s.expired && isAlert(s);
   const bySev = (a, b) => SEV[b.level] - SEV[a.level];
   const duration = () => E.duration(sc, opts);
 
@@ -132,8 +132,10 @@
   const ALIASES = { 'invalid-star': 'invalid-clearance', 'similar-callsigns': 'wrong-aircraft', 'wrong-frequency': 'invalid-clearance' };
 
   function loadScenario(id, at) {
-    id = ALIASES[id] || id;
+    id = ALIASES[id] || id || opts.lastScenario; // coming back from the Description page: same scenario
     sc = scenarios.find((s) => s.id === id) || scenarios[0];
+    opts.lastScenario = sc.id;
+    saveStore();
     $('#scenario').value = sc.id;
     T = isFinite(at) ? Math.max(0, Math.min(at, duration())) : 0;
     playing = false;
@@ -335,16 +337,8 @@
     else if (atBottom || p.stick) b.scrollTop = b.scrollHeight; // follow new lines unless scrolled back
     p.stick = false;
 
-    // header: open-item counter and live activity, for this panel's lines only
-    const open = Object.values(states).filter((s) => isOpenAlert(s) && p.types.includes(sc.byId[s.issue.owner].type));
-    const warn = open.some((s) => s.level === 'warning');
-    const badgeKey = open.length + (warn ? 'w' : 'c');
-    if (cache['badge:' + p.key] !== badgeKey) {
-      cache['badge:' + p.key] = badgeKey;
-      p.badge.hidden = !open.length;
-      p.badge.className = 'badge lvl-' + (warn ? 'warning' : 'caution');
-      p.badge.textContent = `${warn ? ICON.warning : ICON.caution} ${open.length} OPEN`;
-    }
+    // header: live activity only. No count of open items: over time they accumulate and a
+    // growing number would just distract (removed 2026-12-12).
     const live = sc.events.filter((ev) => p.types.includes(ev.type) && T >= ev.t && T < ev.t + ev.dur);
     const types = Array.from(new Set(live.map((ev) => ev.type)));
     setHtml(p.activity, 'activity:' + p.key, types.map((t) => `<span class="act ${t.toLowerCase()}"><i></i>${t}</span>`).join(''));
@@ -561,7 +555,6 @@
 
     PANELS.forEach((p) => {
       p.expand.addEventListener('click', () => toggleExpand(p));
-      p.badge.addEventListener('click', () => toggleExpand(p));
     });
 
     const notes = $('#notes');
