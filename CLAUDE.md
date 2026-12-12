@@ -30,12 +30,12 @@ Repo: kitpaddle/air-project (public). Push straight to `main` with no PR.
   callsign and a blue label "Callsign not in system" (no suggestion of which flight was meant). The
   controller saying one stays soft amber (scenario 4), as that is more serious.
 - **Blue = information and never fades** (2026-12-12): blue labels, markings and dots stay on the line
-  even after the situation is cleared; info has no time-out. (The clearance's blue `?` still turns into
-  ✓ once a clear readback is heard.) Whenever two
-  stations are detected transmitting at once: an amber ▲ in the text at that point (`^^e1`) and an
-  amber "Blocked Transmission" label that greys out after 1 min, even if the transmission sounded
-  fine. Shown only if the system can detect it. A readback that can't be verified
-  gives an info item and a blue `?` on the clearance instead of ✓. All of this is info only, never an alert.
+  even after the situation is cleared; info has no time-out. (The clearance's blue `?` disappears once
+  a clear readback is heard.)
+- **Blocked transmissions**: whenever two stations are detected transmitting at once: an amber ▲ in the
+  text at that point (`^^e1`) and an amber "Blocked Transmission" label that greys out after 1 min, even
+  if the transmission sounded fine. Shown only if the system can detect it.
+- A readback that can't be verified gives an info item and a blue `?` on the left of the clearance.
 - **The transcripts are stand-alone** (decided 2026-12-10). The phone and R/T transcripts may READ
   anything from lists, flight plans, radar labels and other systems, but never write back or mark
   anything there. **Every marking, caution and warning is shown only in the transcripts.** The lists
@@ -57,9 +57,11 @@ Repo: kitpaddle/air-project (public). Push straight to `main` with no PR.
 - **No highlighting of a flight's row in the traffic list when its callsign is mentioned**, in any
   scenario (removed 2026-12-09; the owner felt it added nothing). Highlighting the callsign in the
   radar label instead is an open question.
-- **Two status places per line** (2026-12-10): a narrow **left column** with one small symbol
-  (○ awaiting readback, ✓ ok/corrected, amber ● = line involved in an open caution, red ▲ = warning,
-  blue ● info, blue ? = readback not verifiable) and, on the **right**, only the highlighted label on the
+- **Two status places per line** (2026-12-10): a narrow **left column** with one small symbol, only when
+  there is something to say (amber ● = line involved in an open caution, purple ● notice, red ▲ =
+  warning, blue ● info, blue ? = readback not verifiable). **No ○ "awaiting readback" or ✓ "readback
+  OK/corrected" symbols** (removed 2026-12-12, the owner felt they added nothing): all OK is invisible,
+  and a corrected label is just struck through, without a ✓. On the **right**, only the highlighted label on the
   line that owns the issue. Labels are **generic categories**: "Read-Back Warning" (readback errors,
   incl. a readback by the wrong aircraft; scenarios 2 and 5), "Clearance Warning" (something in a
   clearance that is wrong against the system data, scenario 3), "Callsign Warning" (a callsign that

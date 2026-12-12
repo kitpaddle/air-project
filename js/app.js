@@ -237,16 +237,17 @@
     if (s.resolved) cls += 'res';
     else if (s.expired) cls += 'exp';
     else cls += 'lvl-' + level + (level === 'warning' ? ' esc' : '') + (s.issue.soft ? ' soft' : '');
-    const icon = s.resolved ? '✓' : s.expired ? '–' : ICON[level];
-    return `<span class="${cls}" data-issue="${esc(s.id)}"><b>${icon}</b>${esc(short)}</span>`;
+    const icon = s.resolved ? '' : s.expired ? '–' : ICON[level]; // corrected: struck-through text, no icon
+    return `<span class="${cls}" data-issue="${esc(s.id)}">${icon ? `<b>${icon}</b>` : ''}${esc(short)}</span>`;
   }
 
   const isLive = (s) => !s.resolved && !s.expired;
 
   // Each line has two status places:
-  //  left  - one small symbol: ○ awaiting readback, ✓ ok/corrected, ● amber (caution) or ▲ red (warning)
+  //  left  - one small symbol, only when there is something to say: ● amber (caution) or ▲ red (warning)
   //          when the line is involved in an open issue, ● purple notice (worth a look, the controller
-  //          decides), ● blue info, ? readback could not be verified
+  //          decides), ● blue info, ? readback could not be verified. Normal lines show nothing
+  //          (no "awaiting readback" or "readback OK" symbols: removed 2026-12-12, they added nothing).
   //  right - the highlighted label, only on the line that owns the issue (details in its tooltip)
   const isMarked = (s) => SEV[s.level] >= SEV.notice; // notice, caution, warning (not info)
   function lineMarks(ev, done, shown) {
@@ -278,13 +279,6 @@
     if (open.length) left = mark('lvl-' + open[0].level, open[0].level === 'warning' ? '▲' : '●', open[0]);
     else if (ownInfo.length) left = mark('info', '●', ownInfo[0]);
     else if (unverified.length) left = mark('info q', '?', unverified[0]);
-    else if (own.concat(linked).some((s) => s.resolved && SEV[s.issue.level] >= SEV.notice)) {
-      left = mark('ok', '✓', null, 'Corrected');
-    } else if (ownDone.length || linked.some((s) => s.expired)) left = ''; // timed out: nothing to say
-    else if (ev.rb && done) {
-      const answered = ev.readbacks.some((id) => T >= E.completeTime(sc.byId[id], opts) + 0.35);
-      left = answered ? mark('ok', '✓', null, 'Readback matches the clearance') : mark('wait', '○', null, 'Awaiting readback');
-    }
     return { left, right };
   }
 

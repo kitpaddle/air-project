@@ -255,7 +255,6 @@ select {
 .pill.lvl-caution.soft { color: #f6d58f; border-style: dashed; border-color: rgba(246, 213, 143, .6); background: transparent; }
 .pill.lvl-warning { color: #ffdedc; border-color: var(--warning); background: rgba(255, 107, 102, .3); }
 .pill.res { color: var(--g-dim); font-weight: 500; text-decoration: line-through; text-decoration-color: rgba(133, 141, 150, .7); }
-.pill.res b { color: var(--ok); }
 .pill.exp { color: var(--g-dim); font-weight: 500; border-color: rgba(133, 141, 150, .35); }
 .pill.esc { animation: attention .9s ease-out 2; }
 .more { font: 11px var(--mono); color: var(--g-dim); }
@@ -267,8 +266,6 @@ select {
 .lm.lvl-notice { color: var(--notice); font-size: 12px; }
 .lm.info { color: var(--info); font-size: 10px; }
 .lm.info.q { font: 700 13px var(--mono); }
-.lm.ok { color: var(--ok); opacity: .85; }
-.lm.wait { color: var(--g-dim); }
 
 /* ---------- lists ---------- */
 

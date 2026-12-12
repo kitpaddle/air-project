@@ -74,19 +74,17 @@
       'One line per transmission: RX (pilot), TX (you). Phone calls have their own window, labelled with who is speaking.',
       'Words stream in about 1.5 s behind the speech. The "live" cues are small: a thin bar on the line being received, a cursor, and ● RX/TX in the panel header.',
       'Callsigns are the only bright text; the newest line is slightly brighter than the rest, which all look the same.',
-      '○ = waiting for the readback, dim ✓ = read back correctly. The loop is visible without reading the text.',
-      'Finnair reads back the frequency the way pilots often do, shortened: "28175" for 128.175. The system accepts it (✓), but a wavy blue underline informs you that it is not a full readback. Wavy blue always means noteworthy, but not necessarily wrong. Hover it to see what it was matched to.',
+      'Finnair reads back the frequency the way pilots often do, shortened: "28175" for 128.175. The system accepts it, but a wavy blue underline informs you that it is not a full readback. Wavy blue always means noteworthy, but not necessarily wrong. Hover it to see what it was matched to.',
       'CFL/XFL in the traffic list are what you enter in the label (simulated). The system compares them with what was said; here they match.',
     ],
     notes: {
       pros: [
         'No amber or red at all in this scenario.',
-        '✓ confirms a closed readback loop at a glance.',
         'Shows the core idea: the system understands the transmissions, not just transcribes them.',
       ],
       cons: [
         'Movement pulls the eye: streaming text and the blinking cursor are motion in the controller\'s peripheral vision next to the radar. The panel could be quieter still.',
-        '○/✓ on every clearance adds many small symbols. Showing nothing when all is well is calmer, but then "checked and OK" looks like "not checked" (e.g. system down). A status indicator in the header could cover that.',
+        'With nothing shown when all is well, "checked and OK" looks the same as "not checked" (e.g. if the system is down). A status indicator in the panel header could cover that.',
         '8 rows is only 30–60 s of history when it is busy (HIST covers looking further back).',
       ],
       decisions: [
@@ -96,10 +94,10 @@
         'No highlight of the flight in the traffic list when its callsign is mentioned (highlighting the radar label instead is an open question).',
         'The transcripts are stand-alone: they read flight, flight plan and label data from the other systems, but never write back. Every marking, caution and warning is shown only in the phone and R/T transcripts; the lists are plain context.',
         'Frequency readbacks are often shortened: pilots drop the first, sometimes also the second digit, and "decimal" (118.505 read back as "18505"). The check must accept that as correct.',
+        'A correct readback is not marked at all: no "awaiting readback" or "readback OK" symbols; all OK is invisible (2026-12-12).',
         'An accepted shortened readback gets a wavy blue underline. Wavy blue informs the controller of something noteworthy that is not necessarily wrong; the same style is used for words recognised with less than 90 % certainty (scenario 8) (2026-12-12).',
       ],
       open: [
-        'Show ✓ for a correct readback, or keep "all OK" invisible?',
         'Should the callsign in the flight\'s radar label be highlighted for a few seconds when it is mentioned on frequency?',
         'Could the radar labels be a place to feed information from the live transcript back to the controller (e.g. marking a flight with an open readback issue)? For now the transcripts are stand-alone and show everything themselves.',
         'How strictly shortened readbacks (e.g. "28175" for 128.175) are accepted or flagged needs tuning.',
@@ -132,7 +130,7 @@
       'The wrong value turns amber and underlined in the readback (FL200), and so does the cleared value in your clearance (FL210).',
       'A small amber dot in the left column marks both lines. On the right, the readback line gets a short "Read-Back Warning" label; hover it for the details (FL200 vs FL210).',
       'It stays amber: no escalation to red, even while it is not corrected.',
-      'Nothing needs to be clicked. When the correct readback arrives, the item clears itself: ✓ on the left, and the label stays as a struck-through record.',
+      'Nothing needs to be clicked. When the correct readback arrives, the markings clear and the label stays as a struck-through record.',
     ],
     notes: {
       pros: [
@@ -151,7 +149,7 @@
       ],
       decisions: [
         'Stays a caution (amber); no escalation to red (2026-12-10).',
-        'A small status column on the LEFT of each line (○, ✓, amber dot, red ▲, blue dot, ?) instead of symbols on the right; the right only has the highlighted label.',
+        'A small status column on the LEFT of each line (amber dot, red ▲, purple dot, blue dot, ?) instead of symbols on the right; the right only has the highlighted label.',
         'The label is generic: "Read-Back Warning"; the details are in the tooltip.',
       ],
       open: [
@@ -189,7 +187,7 @@
     lookFor: [
       'About a second after "5Q" is said, "NORTEL 5Q" turns amber and underlined, an amber dot appears on the left, and a "Clearance Warning" label on the right. Hover the label for the details and the valid route (NORTEL 6Q).',
       'The readback repeats the error: it matches your clearance but is still wrong, so it gets the same amber marking.',
-      'When you correct it and the pilot reads back NORTEL 6Q, both lines get ✓ and the label stays as a struck-through record.',
+      'When you correct it and the pilot reads back NORTEL 6Q, the markings clear and the label stays as a struck-through record.',
       'The same check applies to waypoints and other fixes, VORs and frequencies that do not exist in the system.',
       'The traffic list just shows what you entered in the label (NORTEL5Q); the flag itself is only in the transcript.',
     ],
@@ -248,7 +246,7 @@
     lookFor: [
       'As soon as "1424" is said, the callsign gets a light amber dotted underline, an amber dot appears on the left, and a "Callsign Warning" label on the right.',
       'Hover the label: no SAS1424 in the system, but SAS1422 is on frequency, and you just entered FL210 in SAS1422\'s label. That is a strong hint which flight you meant.',
-      'SAS1422 asks if it was for them; you confirm with the right callsign, it reads back, and the warning clears itself (✓).',
+      'SAS1422 asks if it was for them; you confirm with the right callsign, it reads back, and the warning clears itself.',
     ],
     notes: {
       pros: [
@@ -300,7 +298,7 @@
       'When the readback is complete, the callsign that answered ("Scandinavian 1422") turns amber and underlined: the system believes the clearance was read back by a flight it was not for.',
       'An amber dot on the left marks both your clearance and the readback; the readback gets a "Read-Back Warning" label. Hover it for who was addressed and who answered.',
       'There is no separate hint about similar callsigns beforehand; only the actual wrong readback is flagged.',
-      'You tell SAS1422 "negative" and it confirms its level: the warning clears itself (✓). Then you repeat the climb to SAS1242.',
+      'You tell SAS1422 "negative" and it confirms its level: the warning clears itself. Then you repeat the climb to SAS1242.',
     ],
     notes: {
       pros: [
@@ -349,7 +347,7 @@
       'Two common cases. A readback that leaves out an element (here the frequency) happens often and is usually harmless, so it is shown as a purple notice: visible, but low-key, and the controller decides whether to act. An instruction that gets no reply at all is more serious and stays amber.',
     lookFor: [
       'Finnair reads back without the frequency: the frequency in your clearance turns purple, both lines get a purple dot on the left, and the readback gets a purple "Incomplete Read-Back" label. Hover it for what is missing.',
-      'Purple is not counted in the OPEN counter. Here you decide to ask for the frequency; when it is read back, the notice clears itself (✓).',
+      'Purple is not counted in the OPEN counter. Here you decide to ask for the frequency; when it is read back, the notice clears itself.',
       'KLM 1104 does not answer the heading instruction. An amber "No Read-Back" label appears on the clearance line as soon as someone else transmits first (here: you, calling Lufthansa), or after 12 s if the frequency stays silent.',
       'Other traffic carries on in between; when KLM finally reads back, the caution clears itself.',
     ],
@@ -417,7 +415,7 @@
       'After the call you enter XFL 340 in the label (the traffic list shows it).',
       'When you clear Finnair to FL360, "flight level 360" turns amber, an amber dot appears on the left, and a "Coordination Warning" label on the right. Hover it for the agreement and when it was made.',
       'The agreement counts as context until it has been met, or the aircraft leaves the frequency.',
-      'You correct to FL340 and the pilot reads it back: the warning clears itself (✓).',
+      'You correct to FL340 and the pilot reads it back: the warning clears itself.',
       'In the phone panel, Approach gives ELTOK 1517 for Norwegian 7RK and you read back 1527: the phone line gets the same amber "Read-Back Warning" as on R/T. Approach corrects, you confirm, and it clears.',
     ],
     notes: {
@@ -484,8 +482,8 @@
       'Not everything comes through clearly: bad radio, strong accents, stepped-on transmissions. The system should be honest about what it did not understand instead of showing confident but wrong text. The speech-to-text gives a certainty for every word: words below 90 % get a wavy blue underline (noteworthy, not necessarily wrong), and words too unclear to transcribe are shown as ? boxes. A callsign that does not match any flight in the system is shown in blue with the label "Callsign not in system". Blue is information: it stays on the line and never fades. And whenever two stations are detected transmitting at the same time, an amber ▲ marks the point in the text where it happened.',
     lookFor: [
       'A pilot calls in as "Swiss 4GK". "Swiss" was recognised with only 71 % certainty: a wavy blue underline, which means noteworthy but not necessarily wrong (hover for the %). The callsign does not match any flight, so it is shown in blue with a blue "Callsign not in system" label: either a wrong callsign, or a flight not (yet) in the system, e.g. calling up from elsewhere. It is information: never an alert, and it stays on the line even after you have identified the flight.',
-      'KLM 1104 reads back on a bad radio: some words below 90 % (wavy blue underline) and some too unclear to transcribe (? boxes). The readback cannot be verified, so your clearance gets a blue ? instead of a ✓.',
-      'After "readability two, say again" the clear readback turns the ? into a ✓.',
+      'KLM 1104 reads back on a bad radio: some words below 90 % (wavy blue underline) and some too unclear to transcribe (? boxes). The readback cannot be verified, so your clearance gets a blue ? on the left.',
+      'After "readability two, say again" the clear readback removes the ?.',
       'Norwegian 7RK\'s readback sounds fine, but the system detects a second station transmitting at the same time from "230" onwards: an amber ▲ appears in the text at that point and an amber "Blocked Transmission" label on the right. What follows the ▲ may be incomplete or partly from someone else, so you ask the pilot to confirm. The label greys out after 1 minute.',
     ],
     notes: {

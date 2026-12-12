@@ -50,11 +50,12 @@ information should be presented to the ATCO.
 - **Wavy blue underline = noteworthy, but not necessarily wrong.** Used for words recognised with less
   than 90 % certainty, and for a shortened readback that was accepted ("28175" for 128.175).
 - Unclear audio: words too unclear to transcribe are shown as `?` boxes, a readback that cannot be
-  verified gives the clearance a blue `?` instead of ✓, a callsign that matches no flight gets a blue
+  verified gives the clearance a blue `?`, a callsign that matches no flight gets a blue
   "Callsign not in system" label, and a detected blocked transmission gets an amber ▲ in the text.
-- Each line has a narrow left column with one small symbol (○ awaiting readback, ✓ ok, coloured dot when
-  the line is involved in an issue) and, on the line that owns the issue, a short label on the right
-  (e.g. "Read-Back Warning"; details on hover). The wrong words themselves are underlined.
+- Each line has a narrow left column that shows a small coloured dot only when the line is involved in an
+  issue (nothing when all is well), and, on the line that owns the issue, a short label on the right
+  (e.g. "Read-Back Warning"; details on hover). The wrong words themselves are underlined. Once
+  corrected, the label stays struck through as a record.
 - Context matters: the system knows flight plans, next-sector frequencies, published arrivals and
   what was agreed on the phone, so it can flag the controller's own transmissions as well.
 
