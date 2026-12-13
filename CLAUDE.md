@@ -97,7 +97,8 @@ Repo: kitpaddle/air-project (public). Push straight to `main` with no PR.
   blue items; they accumulate over time and a growing number would only distract.
 - **Number of rows matters** (owner's note): with no counter and nothing to acknowledge, an unresolved
   item is only visible while its line is on screen. Too few rows and issues scroll away before they are
-  seen; too many and the window takes space and attention. 8 / 5 is a starting point to evaluate.
+  seen; too many and the window takes space and attention. Aim: cover about **45–120 s** of traffic
+  (calm or busy). 8 / 5 is a starting point to evaluate.
 - **8 rows (R/T) / 5 rows (phone)** by default, **newest at the bottom**. Only the newest line is slightly brighter; older
   lines all look the same (a graded fade was tried and dropped 2026-12-09). The oldest line
   collapses/slides out at the top as a new one arrives. **HIST** grows the panel (R/T 16, phone 10 rows) and makes it scrollable through the whole
