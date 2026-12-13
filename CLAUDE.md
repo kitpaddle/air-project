@@ -72,7 +72,10 @@ Repo: kitpaddle/air-project (public). Push straight to `main` with no PR.
   grey ● = corrected amber warning). **No ○ "awaiting readback" or ✓ "readback
   OK/corrected" symbols** (removed 2026-12-12, the owner felt they added nothing): all OK is invisible.
   Exception: a **corrected amber warning keeps its dot, in grey** (2026-12-13), so earlier issues are easy
-  to find when scrolling back in HIST,
+  to find when scrolling back in HIST. **Priority** (2026-12-13): one dot per line, the strongest colour
+  still active wins (amber > purple > blue; grey only when nothing is active any more). Words: each takes
+  the colour of its strongest active issue (`{words|e1,e2}` allows several; an uncertain ~word~ inside an
+  active amber/purple issue takes the stronger colour),
   and a corrected label is just struck through, without a ✓. On the **right**, only the highlighted label on the
   line that owns the issue. Labels are **generic categories**: "Read-Back Warning" (readback errors,
   incl. a readback by the wrong aircraft; scenarios 2 and 5), "Clearance Warning" (something in a

@@ -38,7 +38,7 @@ for (const raw of scenarios) {
 
   const sc = E.prepare(raw, ctx);
   sc.events.filter((ev) => ev.history).forEach((ev) => {
-    if (ev.issues.length || ev.tokens.some((t) => t.issue)) err(sc.id, `${ev.id}: history must not contain issues`);
+    if (ev.issues.length || ev.tokens.some((t) => (t.issues || []).length)) err(sc.id, `${ev.id}: history must not contain issues`);
     if (E.completeTime(ev, o) > 0) err(sc.id, `${ev.id}: history line not complete before the scenario starts`);
   });
 
@@ -48,7 +48,7 @@ for (const raw of scenarios) {
     if (ev.blocked && !ev.dur) err(sc.id, `${ev.id}: blocked event needs dur`);
     if (ev.type === 'PH' && !ev.who) warn(sc.id, `${ev.id}: phone line without "who" (e.g. 'APP', 'S7', '${ctx.sectorCode}')`);
     ev.readbackOf.forEach((r) => { if (!sc.byId[r]) err(sc.id, `${ev.id}: readbackOf unknown event ${r}`); });
-    ev.tokens.forEach((t) => { if (t.issue && !sc.issues[t.issue]) err(sc.id, `${ev.id}: markup refers to unknown issue ${t.issue}`); });
+    ev.tokens.forEach((t) => (t.issues || []).forEach((id) => { if (!sc.issues[id]) err(sc.id, `${ev.id}: markup refers to unknown issue ${id}`); }));
     Object.values(ev.spans).forEach((s) => {
       const known = ctx.traffic.some((f) => f.rt.toLowerCase() === s.text.toLowerCase());
       // an unknown callsign is fine if it is deliberately flagged (issue) or uncertain (~)

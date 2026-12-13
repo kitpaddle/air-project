@@ -29,6 +29,8 @@
  *   {flight level 210}      a recognised clearance element
  *   {flight level 200|e1}   ... linked to issue e1 (highlighted when e1 shows)
  *   [Scandinavian 1422|e1]  same for callsigns
+ *   {flight level 200|e1,e2} words with several issues: the strongest active
+ *                           one decides the colour (amber > purple > blue)
  *   {28175|=128.175}        accepted, but not a full readback: thin blue
  *                           underline ("taken as 128.175" is a note only)
  *   ~Swiss~ or ~Swiss%71~   recognised with less than 90 % certainty (the % is

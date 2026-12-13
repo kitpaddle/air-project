@@ -183,10 +183,20 @@
 
   /* ---------- transcript ---------- */
 
+  // The strongest issue on these words decides their colour: an active amber beats an active purple,
+  // which beats blue. Once the stronger one is corrected, the next active one shows (owner 2026-12-13).
+  function topState(ids) {
+    const ss = (ids || []).map((id) => states[id]).filter((s) => s && s.visible);
+    if (!ss.length) return null;
+    const active = ss.filter((s) => isInfo(s) || isLive(s)).sort(bySev);
+    return active[0] || ss[0];
+  }
+  const isStrongActive = (s) => !!s && !isInfo(s) && isLive(s) && SEV[s.level] >= SEV.notice;
+
   function spanClass(tk) {
     const c = [tk.kind];
-    const s = tk.issue && states[tk.issue];
-    if (s && s.visible) {
+    const s = topState(tk.issues);
+    if (s) {
       // info stays blue for good; other levels change when corrected or timed out
       c.push('iss', isInfo(s) ? 'lvl-info' : s.resolved ? 'res' : s.expired ? 'exp' : 'lvl-' + s.level);
       if (s.issue.soft) c.push('soft'); // lighter, dotted
@@ -214,7 +224,8 @@
         out += `<span class="blk${s && s.resolved ? ' res' : ''}">▲</span>`; // greys out once corrected
       }
       else if (tk.unk) out += `<span class="unk">?</span>${w}`;
-      else if (tk.lc) out += `<span class="lc">${w}</span>`;
+      // an uncertain word (wavy blue) inside an active amber or purple issue takes the stronger colour
+      else if (tk.lc && !isStrongActive(topState(tk.issues))) out += `<span class="lc">${w}</span>`;
       else out += w;
     });
     if (open) out += '</span>';
@@ -255,7 +266,7 @@
     const ownDone = own.filter((s) => !isLive(s) && SEV[s.issue.level] >= SEV.notice);
 
     // issues that live on another line but concern this one (via words already shown, or via its readback)
-    const viaWords = ev.tokens.slice(0, shown).map((t) => t.issue).filter((id) => id && ev.linked.includes(id));
+    const viaWords = ev.tokens.slice(0, shown).reduce((a, t) => a.concat(t.issues || []), []).filter((id) => ev.linked.includes(id));
     const rbIssues = ev.readbacks.map((id) => sc.byId[id].issues.map((x) => x.id)).reduce((a, b) => a.concat(b), []);
     const linked = viaWords.concat(rbIssues).map((id) => states[id]).filter((s) => s && s.visible);
     const linkedMarked = linked.filter((s) => isLive(s) && isMarked(s));
@@ -268,21 +279,18 @@
     else if (ownInfo.length) right = pill(ownInfo[0]);
     else if (ownDone.length) right = pill(ownDone[ownDone.length - 1]); // corrected or timed out: quiet record
 
-    // left: one symbol
-    const mark = (cls, sym, s, tip) =>
-      `<span class="lm ${cls}">${sym}</span>`;
+    // left: ONE dot per line, the strongest still-active colour: amber, then purple, then blue.
+    // When the amber is corrected, the next active one shows; grey only when nothing is active any more.
+    const mark = (cls, sym) => `<span class="lm ${cls}">${sym}</span>`;
+    const wavyBlue = ev.tokens.slice(0, shown).some((t) => t.lc || (t.span && ev.spans[t.span].inferred));
     let left = '';
     const open = ownOpen.concat(ownNotice, linkedMarked).sort(bySev);
-    if (open.length) left = mark('lvl-' + open[0].level, open[0].level === 'warning' ? '▲' : '●', open[0]);
-    else if (ownInfo.length) left = mark('info', '●', ownInfo[0]);
-    else if (unverified.length) left = mark('info q', '?', unverified[0]);
+    if (open.length) left = mark('lvl-' + open[0].level, open[0].level === 'warning' ? '▲' : '●');
+    else if (ownInfo.length || wavyBlue) left = mark('info', '●');
+    else if (unverified.length) left = mark('info q', '?');
     else if (own.concat(linked).some((s) => s.resolved && s.issue.level === 'caution')) {
       // a corrected amber warning keeps its dot, in grey, so earlier issues stand out in the history
       left = mark('res', '●');
-    }
-    else if (ev.tokens.slice(0, shown).some((t) => t.lc || (t.span && ev.spans[t.span].inferred))) {
-      // a wavy blue underline in the row gets a blue dot of the same colour
-      left = mark('info', '●'); // a wavy blue underline in the row
     }
     return { left, right };
   }

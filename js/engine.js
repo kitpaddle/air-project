@@ -67,7 +67,7 @@
       if (m[1] !== undefined) { kind = 'cs'; body = m[1]; }
       else if (m[2] !== undefined) { kind = 'el'; body = m[2]; }
       else body = m[3];
-      let issue = null;
+      let issues = [];
       let inferred = null;
       let key = null;
       if (kind) {
@@ -76,19 +76,22 @@
           const ref = body.slice(bar + 1).trim();
           // {28175|=128.175}: accepted, but not a full readback (taken as 128.175)
           if (ref[0] === '=') inferred = ref.slice(1).trim();
-          else issue = ref || null;
+          // {flight level 200|e1} or, if words carry several issues, {flight level 200|e1,e2}
+          else issues = ref.split(',').map((x) => x.trim()).filter(Boolean);
           body = body.slice(0, bar);
         }
         key = 's' + n++;
         const plain = body.replace(/%\d+(?=~)/g, '').replace(/~/g, '').replace(/\s+/g, ' ').trim();
-        spans[key] = { kind, issue, inferred, text: plain };
+        spans[key] = { kind, issue: issues[0] || null, issues, inferred, text: plain };
       }
+      const issue = issues[0] || null;
       for (const part of body.match(/\s+|\S+/g) || []) {
         if (/^\s/.test(part)) { pendingSpace = true; continue; }
         const bm = /^\^\^(\w*)$/.exec(part);
         if (bm) {
           // ^^e1 : blocked transmission detected from this point (amber triangle, linked to issue e1)
-          tokens.push({ text: '', block: true, kind, issue: bm[1] || issue, span: key, space: pendingSpace && tokens.length > 0 });
+          const bid = bm[1] || issue;
+          tokens.push({ text: '', block: true, kind, issue: bid, issues: bid ? [bid] : [], span: key, space: pendingSpace && tokens.length > 0 });
           pendingSpace = false;
           continue;
         }
@@ -110,7 +113,7 @@
           lc = true;
           conf = pct ? Number(pct) : null;
         }
-        tokens.push({ text, lc, conf, unk, say, kind, issue, span: key, space: pendingSpace && tokens.length > 0 });
+        tokens.push({ text, lc, conf, unk, say, kind, issue, issues, span: key, space: pendingSpace && tokens.length > 0 });
         pendingSpace = false;
       }
     }
@@ -222,7 +225,7 @@
 
     events.forEach((ev) => {
       const own = ev.issues.map((x) => x.id);
-      ev.linked = uniq(ev.tokens.map((t) => t.issue).filter((id) => id && !own.includes(id)));
+      ev.linked = uniq(ev.tokens.reduce((a, t) => a.concat(t.issues || []), []).filter((id) => !own.includes(id)));
       ev.readbacks = events.filter((x) => x.readbackOf.includes(ev.id)).map((x) => x.id);
       ev.rel = [];
     });
@@ -235,7 +238,7 @@
     };
     events.forEach((ev) => ev.readbackOf.forEach((r) => link(ev.id, r)));
     Object.values(issues).forEach((is) => {
-      const members = events.filter((ev) => ev.tokens.some((t) => t.issue === is.id)).map((ev) => ev.id);
+      const members = events.filter((ev) => ev.tokens.some((t) => (t.issues || []).includes(is.id))).map((ev) => ev.id);
       members.push(is.owner);
       if (is.resolvedBy) members.push(is.resolvedBy);
       members.forEach((a) => members.forEach((b) => link(a, b)));
@@ -309,7 +312,7 @@
       appear = Math.min(end + (is.silence || 12), other ? other.t + 0.3 : Infinity);
     } else if (is.at != null) appear = ev.t + is.at;
     else if (o.mode === 'word' && is.when !== 'end') {
-      const toks = ev.tokens.filter((t) => t.issue === is.id);
+      const toks = ev.tokens.filter((t) => (t.issues || []).includes(is.id));
       if (toks.length) {
         const key = toks[0].span;
         const lastTok = toks.filter((t) => t.span === key).pop();
