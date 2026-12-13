@@ -468,14 +468,9 @@
         'Honest about uncertainty: every word below 90 % certainty is marked, so the controller sees exactly which words are the system\'s guess. That is what makes the other alerts trustworthy.',
         '"Callsign Warning" tells the controller something useful without guessing which flight was meant: it is either a wrong callsign or a flight not (yet) in the system.',
         'Blocked transmissions are flagged even when they sounded fine, and the ▲ shows from where on the text may be incomplete or partly from another station.',
-        'Calm: uncertain words and unknown callsigns are blue and never count as alerts; only the blocked transmission is amber, and it clears once the pilot has confirmed.',
-        'Words too unclear to transcribe are kept as ? boxes rather than dropped, so the controller sees that something was said.',
       ],
       cons: [
         'A fixed 90 % threshold may mark many words in normal operations (accents, noise) and fill the panel with blue; it will need tuning.',
-        'The controller usually heard the bad audio too, so marking it may tell them what they already know.',
-        'Detecting two simultaneous transmissions depends on the speech system; whether and how precisely it can do this is unknown.',
-        'A small ▲ in the middle of a line is easy to miss; the label on the right says that a transmission was blocked, but not where.',
         'Blue labels never fade, so on a frequency with poor audio many lines may carry blue information at the same time.',
       ],
       decisions: [
