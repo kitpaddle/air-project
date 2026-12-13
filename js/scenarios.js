@@ -238,21 +238,18 @@
     notes: {
       pros: [
         'Catches a slip of the tongue on the callsign before anyone acts on it, using only data the system already has (which flights exist).',
-        'The label data could point to the flight that was probably meant (the one you just entered the clearance for), if that should be shown.',
         'Blue fits the risk: usually the pilots notice and ask, and the callsign may simply be a flight not yet in the system, so it informs rather than alerts.',
       ],
       cons: [
-        'A misrecognised callsign (speech-to-text error) looks exactly like a callsign that does not exist, so false flags are likely, especially for callsigns with many digits.',
         'Flights that are not yet in the system (pop-ups, VFR, military, a late flight plan) would be flagged although the controller said them correctly.',
-        'Pilots and controllers often shorten callsigns ("1422" or "Scandinavian 22"); the check must accept known abbreviations or it flags them.',
       ],
       decisions: [
         'Split from the old "similar callsigns" scenario (2026-12-10): one scenario for a callsign that does not exist, one for a readback by the wrong aircraft.',
         'A callsign the controller says that does not exist is blue information: wavy blue underline, blue dot, blue label "Callsign Warning". It never fades (2026-12-12; first light amber, then changed to blue).',
+        'Abbreviated callsigns ("1422", "Scandinavian 22") are flagged too: they are technically not standard phraseology (2026-12-13).',
       ],
       open: [
         'Which "does not exist" sources count: sector lists only, all flight plans, the whole radar picture?',
-        'Should abbreviated callsigns be accepted if they uniquely match one flight on frequency?',
       ],
     },
     events: [
