@@ -186,14 +186,10 @@
         'Catches a classic real-world error: designators change with AIRAC cycles and the old one stays in habit (5Q after it became 6Q).',
         'Saves frequency time: otherwise the pilot finds no NORTEL 5Q in the FMS and has to query it.',
         'One check for everything that can be looked up in the system: arrival routes, waypoints and other fixes, VORs, frequencies.',
-        'Same visual language as a wrong readback (amber words, amber dot, label), so nothing new to learn.',
       ],
       cons: [
-        'A false flag on the controller\'s own correct clearance hurts trust a lot: if the speech-to-text hears "six" as "five", the system says you made a mistake you did not make. Probably needs a higher confidence threshold than readback checks.',
-        'Names of fixes, waypoints and VORs are unusual words and hard for speech-to-text, which makes false flags more likely for exactly this check.',
         'The system data must be current: an out-of-date route or fix list (AIRAC, runway in use) produces false flags.',
         'Two amber dots for one error (clearance and readback). Correct, since both contain the wrong value, but it doubles the colour on screen.',
-        'The flag appears while the controller is still talking and probably looking at the radar, so it may only be noticed after the transmission.',
       ],
       decisions: [
         'The check covers arrival routes, waypoints and other fixes, VORs and frequencies that do not exist in the system data (2026-12-10).',
