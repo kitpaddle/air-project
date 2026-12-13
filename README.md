@@ -53,7 +53,7 @@ information should be presented to the ATCO.
   recognised with less than 90 % certainty, a shortened readback that was accepted ("28175" for
   128.175), and a callsign that is not in the system.
 - Unclear audio: words too unclear to transcribe are shown as `?` boxes, a readback that cannot be
-  verified gives the clearance a blue `?`, a callsign that matches no flight gets a wavy blue underline
+  fully understood counts as an "Incomplete Read-Back", a callsign that matches no flight gets a wavy blue underline
   and a blue "Callsign Warning" label (whether you or a pilot said it), and a detected blocked transmission gets
   an amber ▲ in the text.
 - Each line has a narrow left column that shows a small coloured dot only when the line is involved in an

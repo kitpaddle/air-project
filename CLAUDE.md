@@ -36,13 +36,15 @@ Repo: kitpaddle/air-project (public). Push straight to `main` with no PR.
   the callsign (issue `level: 'info', wavy: true`), blue dot, blue label
   "Callsign Warning". No suggestion of which flight was meant.
 - **Blue = information and never fades** (2026-12-12): blue labels, markings and dots stay on the line
-  even after the situation is cleared; info has no time-out. (The clearance's blue `?` disappears once
-  a clear readback is heard.)
+  even after the situation is cleared; info has no time-out.
 - **Blocked transmissions**: whenever two stations are detected transmitting at once: an amber ▲ in the
   text at that point (`^^e1`) and an amber "Blocked Transmission" label, even if the transmission
   sounded fine. It stays until the pilot has confirmed (no time-out). Shown only if the system can
   detect it.
-- A readback that can't be verified gives an info item and a blue `?` on the left of the clearance.
+- A readback that can't be fully understood counts as an **"Incomplete Read-Back"** (purple), like one with
+  an item left out: the required items can't be confirmed and the controller decides (2026-12-13). It
+  replaced the blue "RB unclear" label and the blue `?` on the clearance (that code path in `lineMarks`
+  is now unused). Not a "No Read-Back", since the pilot did answer.
 - **The transcripts are stand-alone** (decided 2026-12-10). The phone and R/T transcripts may READ
   anything from lists, flight plans, radar labels and other systems, but never write back or mark
   anything there. **Every marking, caution and warning is shown only in the transcripts.** The lists
@@ -67,7 +69,7 @@ Repo: kitpaddle/air-project (public). Push straight to `main` with no PR.
 - **Two status places per line** (2026-12-10): a narrow **left column** with one small symbol, only when
   there is something to say (amber ● = line involved in an amber warning, purple ● = purple caution,
   blue ● = blue info label in the row OR a wavy blue underline in the row (owner 2026-12-12),
-  blue ? = readback not verifiable). **No ○ "awaiting readback" or ✓ "readback
+  grey ● = corrected amber warning). **No ○ "awaiting readback" or ✓ "readback
   OK/corrected" symbols** (removed 2026-12-12, the owner felt they added nothing): all OK is invisible.
   Exception: a **corrected amber warning keeps its dot, in grey** (2026-12-13), so earlier issues are easy
   to find when scrolling back in HIST,
@@ -104,7 +106,7 @@ Repo: kitpaddle/air-project (public). Push straight to `main` with no PR.
   collapses/slides out at the top as a new one arrives. **HIST** grows the panel (R/T 16, phone 10 rows) and makes it scrollable through the whole
   history. It follows the newest line unless the user has scrolled back.
 - **Calm by default** to avoid alarm fatigue: no colour unless something is wrong. On screen: **blue
-  information** (`info`: e.g. uncertain words, readback not verifiable, callsign not in system),
+  information** (`info`: e.g. uncertain words, callsign not in system),
   **purple caution** (`notice`, added 2026-12-10: something minor is missing, e.g. an incomplete
   readback; the controller decides), **amber warning** (`caution`: a likely, more serious error).
   Red (`warning`) is unused and not shown in the legend.

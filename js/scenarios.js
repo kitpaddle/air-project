@@ -352,7 +352,7 @@
       ],
       decisions: [
         'For now every missing element in a readback is a purple caution, "Incomplete Read-Back": visible but low-key, the controller decides (2026-12-10).',
-        'Purple = caution: the system is sure something is missing but it is minor. Blue stays for "the system is unsure" (uncertain words, readback that cannot be verified).',
+        'Purple = caution: the system is sure something is missing but it is minor. Blue stays for "the system is unsure" (uncertain words). A readback that cannot be fully understood is also an "Incomplete Read-Back" (scenario 8).',
         'No readback at all is amber, "No Read-Back", for now.',
         '"No Read-Back" appears as soon as someone else transmits first (another pilot or the controller), or after 12 s of silence.',
       ],
@@ -467,7 +467,7 @@
       'The system is honest about what it did not hear clearly: words below 90 % certainty get a wavy blue underline, unreadable words a ? box, and a detected blocked transmission an amber ▲.',
     lookFor: [
       '"Swiss 4GK" is uncertain and not in the system: wavy blue underline and a blue "Callsign Warning".',
-      'KLM\'s readback has ? boxes and cannot be verified, so your clearance gets a blue ?.',
+      'KLM\'s readback has ? boxes, so the required items cannot be confirmed: a purple "Incomplete Read-Back", just as when an item is left out.',
       'Norwegian\'s readback sounds fine, but an amber ▲ shows where a second station was detected; you ask the pilot to confirm.',
       'Blue stays on the line; the amber "Blocked Transmission" clears once the pilot has confirmed.',
     ],
@@ -493,11 +493,11 @@
         'A callsign heard that does not match any flight in the system gets a wavy blue underline and a blue "Callsign Warning" label, exactly like a callsign the controller says that is not in the system (scenario 4) (2026-12-12). No suggestion of which flight was meant.',
         'Whenever two stations are detected transmitting at the same time: an amber ▲ in the text where it was detected, and an amber "Blocked Transmission" label that stays until the pilot has confirmed (no time-out). Shown even if the transmission sounded fine. Only if the system can detect it; otherwise nothing.',
         'Words too unclear to transcribe are shown as ? boxes.',
+        'A readback that cannot be fully understood counts as an "Incomplete Read-Back" (purple), like one where an item is missing: the required items cannot be confirmed, and the controller decides whether to ask again. It is not a "No Read-Back", since the pilot did answer (2026-12-13; replaces the blue "RB unclear").',
       ],
       open: [
         'Is 90 % the right certainty threshold, and should it be tunable (per system, frequency or controller)?',
         'Can the speech-to-text system detect simultaneous transmissions, and pinpoint where in the transmission they start?',
-        'Wording of the label for a readback that could not be verified ("RB unclear" for now).',
       ],
     },
     events: [
@@ -515,10 +515,10 @@
       {
         id: 'r4', t: 16, type: 'RX', readbackOf: 'c4', text: '~?descend~ {flight level ~190%64~}, ~?KLM~ ~1104%58~',
         issues: [{
-          id: 'i2', level: 'info', when: 'end', resolvedBy: 'r5', cs: ['KLM1104'],
-          short: 'RB unclear',
-          title: 'Readback could not be verified',
-          detail: 'Parts of the readback were not understood (poor signal). Best guess: FL190 from KLM1104, which would match, but with low confidence.',
+          id: 'i2', level: 'notice', when: 'end', resolvedBy: 'r5', cs: ['KLM1104'],
+          short: 'Incomplete Read-Back',
+          title: 'Readback not fully understood',
+          detail: 'Parts of the readback were not understood (poor signal), so the required items cannot be confirmed as read back. Best guess: FL190 from KLM1104, which would match, but with low confidence.',
         }],
       },
       { id: 'c5', t: 22, type: 'TX', rb: true, text: '[KLM 1104], readability two, say again' },
