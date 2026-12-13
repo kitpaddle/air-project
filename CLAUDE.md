@@ -68,7 +68,9 @@ Repo: kitpaddle/air-project (public). Push straight to `main` with no PR.
   there is something to say (amber ● = line involved in an amber warning, purple ● = purple caution,
   blue ● = blue info label in the row OR a wavy blue underline in the row (owner 2026-12-12),
   blue ? = readback not verifiable). **No ○ "awaiting readback" or ✓ "readback
-  OK/corrected" symbols** (removed 2026-12-12, the owner felt they added nothing): all OK is invisible,
+  OK/corrected" symbols** (removed 2026-12-12, the owner felt they added nothing): all OK is invisible.
+  Exception: a **corrected amber warning keeps its dot, in grey** (2026-12-13), so earlier issues are easy
+  to find when scrolling back in HIST,
   and a corrected label is just struck through, without a ✓. On the **right**, only the highlighted label on the
   line that owns the issue. Labels are **generic categories**: "Read-Back Warning" (readback errors,
   incl. a readback by the wrong aircraft; scenarios 2 and 5), "Clearance Warning" (something in a

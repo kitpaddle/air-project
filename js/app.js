@@ -243,7 +243,7 @@
   //  left  - one small symbol, only when there is something to say: ● amber (caution) or ▲ red (warning)
   //          when the line is involved in an open issue, ● purple notice (worth a look, the controller
   //          decides), ● blue info or a wavy blue underline in the row, ? readback could not be
-  //          verified. Normal lines show nothing
+  //          verified, grey ● an amber warning on this line was corrected. Normal lines show nothing
   //          (no "awaiting readback" or "readback OK" symbols: removed 2026-12-12, they added nothing).
   //  right - the highlighted label, only on the line that owns the issue
   const isMarked = (s) => SEV[s.level] >= SEV.notice; // notice, caution, warning (not info)
@@ -276,6 +276,10 @@
     if (open.length) left = mark('lvl-' + open[0].level, open[0].level === 'warning' ? '▲' : '●', open[0]);
     else if (ownInfo.length) left = mark('info', '●', ownInfo[0]);
     else if (unverified.length) left = mark('info q', '?', unverified[0]);
+    else if (own.concat(linked).some((s) => s.resolved && s.issue.level === 'caution')) {
+      // a corrected amber warning keeps its dot, in grey, so earlier issues stand out in the history
+      left = mark('res', '●');
+    }
     else if (ev.tokens.slice(0, shown).some((t) => t.lc || (t.span && ev.spans[t.span].inferred))) {
       // a wavy blue underline in the row gets a blue dot of the same colour
       left = mark('info', '●'); // a wavy blue underline in the row

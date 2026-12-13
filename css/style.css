@@ -274,6 +274,7 @@ select {
 .lm.lvl-caution { color: var(--caution); font-size: 12px; }
 .lm.lvl-warning { color: var(--warning); font-size: 11px; }
 .lm.lvl-notice { color: var(--notice); font-size: 12px; }
+.lm.res { color: #6f7781; font-size: 12px; } /* corrected amber warning: the dot stays, in grey */
 .lm.info { color: var(--info); font-size: 10px; }
 .lm.info.q { font: 700 13px var(--mono); }
 

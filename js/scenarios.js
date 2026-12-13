@@ -129,7 +129,7 @@
     lookFor: [
       'FL200 in the readback and FL210 in your clearance turn amber, with amber dots on the left.',
       'The readback gets a "Read-Back Warning" label. It stays amber; nothing needs to be clicked.',
-      'After the correct readback the markings clear and the label stays struck through.',
+      'After the correct readback the markings clear, the dots turn grey and the label stays struck through.',
     ],
     notes: {
       pros: [
