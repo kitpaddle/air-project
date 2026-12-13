@@ -71,7 +71,7 @@ Repo: kitpaddle/air-project (public). Push straight to `main` with no PR.
   blue ● = blue info label in the row OR a wavy blue underline in the row (owner 2026-12-12),
   grey ● = corrected amber warning). **No ○ "awaiting readback" or ✓ "readback
   OK/corrected" symbols** (removed 2026-12-12, the owner felt they added nothing): all OK is invisible.
-  Exception: a **corrected amber warning keeps its dot, in grey** (2026-12-13), so earlier issues are easy
+  Exception: a **corrected amber warning or purple caution keeps its dot, in grey** (2026-12-13), so earlier issues are easy
   to find when scrolling back in HIST. **Priority** (2026-12-13): one dot per line, the strongest colour
   still active wins (amber > purple > blue; grey only when nothing is active any more). Words: each takes
   the colour of its strongest active issue (`{words|e1,e2}` allows several; an uncertain ~word~ inside an

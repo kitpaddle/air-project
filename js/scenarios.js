@@ -329,14 +329,15 @@
       'A readback missing an element is common and usually harmless, so it is purple and you decide. No readback at all is amber.',
     lookFor: [
       'Finnair leaves out the frequency: it turns purple in your clearance, with an "Incomplete Read-Back" label. Purple is low-key: you decide whether to act.',
+      'Here you let it go and Finnair leaves the frequency. The purple stays: nothing times out, only a correct readback would clear it.',
       'KLM does not answer: an amber "No Read-Back" appears as soon as someone else transmits, or after 12 s of silence.',
-      'Both clear themselves when the missing part is heard.',
+      'When KLM finally reads back, the amber clears and its dots turn grey.',
     ],
     notes: {
       pros: [
         'Incomplete readbacks are common and often harmless; purple shows them without competing with real errors, and leaves the decision to the controller.',
         '"No Read-Back" catches the instruction that is forgotten on a busy frequency: the controller moves on and nobody notices the reply never came.',
-        'Both clear themselves when the missing part is heard on frequency.',
+        'Only a correct readback clears either of them, so nothing disappears just because time passed or the flight left.',
       ],
       cons: [
         'Which elements must be read back (levels, headings, speeds, frequencies, SSR codes, runway...) is defined by procedure; a missing frequency is formally a readback error, so making it purple downgrades it. The rules for what is purple and what is amber must be set carefully.',
@@ -349,6 +350,7 @@
         'Purple = caution: the system is sure something is missing but it is minor. Blue stays for "the system is unsure" (uncertain words). A readback that cannot be fully understood is also an "Incomplete Read-Back" (scenario 8).',
         'No readback at all is amber, "No Read-Back", for now.',
         '"No Read-Back" appears as soon as someone else transmits first (another pilot or the controller), or after 12 s of silence.',
+        'An "Incomplete Read-Back" stays purple until a correct readback is heard, also after the flight has left the frequency (2026-12-13).',
       ],
       open: [
         'The choice of colour matters and needs more thought: it must show that something is missing without becoming fatiguing. For now all missing elements are purple and a missing readback is amber; whether some omissions (e.g. a level) deserve amber, or a missing readback purple, is still open.',
@@ -357,18 +359,18 @@
     events: [
       { id: 'c1', t: 1, type: 'TX', rb: true, text: '[Finnair 3AB], contact Stockholm Control {128.175|e1}' },
       {
+        // Finnair leaves without reading back the frequency; you decide not to ask, so it stays purple
         id: 'r1', t: 7, type: 'RX', readbackOf: 'c1', text: 'Over to Control, [Finnair 3AB], good day',
+        sets: { cs: 'FIN3AB', transferred: true },
         issues: [{
-          id: 'e1', level: 'notice', resolvedBy: 'r2',
+          id: 'e1', level: 'notice',
           short: 'Incomplete Read-Back',
           title: 'Readback without the frequency',
-          detail: 'The frequency 128.175 (@{c1}) was not read back.',
+          detail: 'The frequency 128.175 (@{c1}) was not read back. Stays until a correct readback is heard.',
         }],
       },
-      { id: 'c2', t: 13, type: 'TX', rb: true, text: '[Finnair 3AB], read back frequency' },
-      { id: 'r2', t: 17, type: 'RX', readbackOf: 'c2', text: '{128.175}, [Finnair 3AB]', sets: { cs: 'FIN3AB', transferred: true } },
       {
-        id: 'c3', t: 23, type: 'TX', rb: true, text: '[KLM 1104], turn left {heading 250}',
+        id: 'c3', t: 13, type: 'TX', rb: true, text: '[KLM 1104], turn left {heading 250}',
         issues: [{
           id: 'e2', level: 'caution', noReply: true, resolvedBy: 'r3',
           short: 'No Read-Back',
@@ -376,10 +378,10 @@
           detail: 'KLM1104 has not replied to the heading instruction.',
         }],
       },
-      { id: 'c4', t: 28, type: 'TX', rb: true, text: '[Lufthansa 2TC], contact Stockholm Control {128.175}' },
-      { t: 34, type: 'RX', readbackOf: 'c4', text: '{128.175}, [Lufthansa 2TC]', sets: { cs: 'DLH2TC', transferred: true } },
-      { id: 'c5', t: 39.5, type: 'TX', rb: true, text: '[KLM 1104], I say again, turn left {heading 250}' },
-      { id: 'r3', t: 45.5, type: 'RX', readbackOf: ['c3', 'c5'], text: 'Left {heading 250}, [KLM 1104], sorry' },
+      { id: 'c4', t: 18, type: 'TX', rb: true, text: '[Lufthansa 2TC], contact Stockholm Control {128.175}' },
+      { t: 24, type: 'RX', readbackOf: 'c4', text: '{128.175}, [Lufthansa 2TC]', sets: { cs: 'DLH2TC', transferred: true } },
+      { id: 'c5', t: 29.5, type: 'TX', rb: true, text: '[KLM 1104], I say again, turn left {heading 250}' },
+      { id: 'r3', t: 35.5, type: 'RX', readbackOf: ['c3', 'c5'], text: 'Left {heading 250}, [KLM 1104], sorry' },
     ],
   },
 
