@@ -342,7 +342,6 @@
       cons: [
         'Which elements must be read back (levels, headings, speeds, frequencies, SSR codes, runway...) is defined by procedure; a missing frequency is formally a readback error, so making it purple downgrades it. The rules for what is purple and what is amber must be set carefully.',
         'A third colour (blue, purple, amber) is more to learn; purple is also close to the lavender used for other units in the phone transcript.',
-        'Purple items do not count as open, so once a line has scrolled away nothing reminds the controller. That is the intention, but it is a trade-off.',
         'A pilot who is simply slow to answer on a quiet frequency is flagged after 12 s; the check must also accept non-standard replies ("roger", "wilco").',
       ],
       decisions: [
