@@ -97,6 +97,68 @@
           <li><b>Unclear audio:</b> a certainty per word (below 90 % is marked), unreadable words as ? boxes, and
             detected simultaneous transmissions (▲).</li>
         </ul>
+
+        <h3 class="rb-head">Readbacks at a glance</h3>
+        <div class="rb-table-wrap">
+          <table class="rb-table">
+            <thead>
+              <tr><th>Situation</th><th>Shown as</th><th>Example</th><th>Goes away when</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Correct readback</td>
+                <td class="muted">nothing</td>
+                <td>"Descend flight level 210, Scandinavian 1422"</td>
+                <td class="muted">–</td>
+              </tr>
+              <tr>
+                <td>Shortened, but correct</td>
+                <td><span class="lc">wavy blue</span> on the words, no label</td>
+                <td>"<span class="lc">28175</span>" for 128.175</td>
+                <td>Stays: information, not an error</td>
+              </tr>
+              <tr>
+                <td>An item is missing</td>
+                <td><span class="pill lvl-notice"><b>•</b>Incomplete Read-Back</span></td>
+                <td>"Over to Control, Finnair 3AB, good day" (no frequency)</td>
+                <td>The missing item is read back correctly</td>
+              </tr>
+              <tr>
+                <td>Not fully understood (poor signal)</td>
+                <td><span class="pill lvl-notice"><b>•</b>Incomplete Read-Back</span></td>
+                <td>"<span class="unk">?</span> flight level <span class="lc">190</span>, <span class="unk">?</span> <span class="lc">1104</span>"</td>
+                <td>A clear readback is heard</td>
+              </tr>
+              <tr>
+                <td>Wrong value</td>
+                <td><span class="pill lvl-caution"><b>▲</b>Read-Back Warning</span></td>
+                <td>"Descending flight level <span class="iss lvl-caution">200</span>" for FL210</td>
+                <td>The correct value is read back</td>
+              </tr>
+              <tr>
+                <td>Read back by the wrong aircraft</td>
+                <td><span class="pill lvl-caution"><b>▲</b>Read-Back Warning</span></td>
+                <td>SAS1422 reads back a climb meant for SAS1242</td>
+                <td>The wrong aircraft confirms its own clearance</td>
+              </tr>
+              <tr>
+                <td>No answer at all</td>
+                <td><span class="pill lvl-caution"><b>▲</b>No Read-Back</span></td>
+                <td>Shown when someone else transmits first, or after 12 s of silence</td>
+                <td>The readback is heard</td>
+              </tr>
+              <tr>
+                <td>Two stations at once</td>
+                <td><span class="blk">▲</span> in the text + <span class="pill lvl-caution"><b>▲</b>Blocked Transmission</span></td>
+                <td>"Descend flight level <span class="blk">▲</span> 230, Norwegian 7RK"</td>
+                <td>The pilot confirms the readback</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="rb-note">Colours follow severity: <b>blue</b> informs, <b>purple</b> is a caution where the controller
+          decides, <b>amber</b> is a more serious warning. Nothing times out: purple and amber stay until the
+          readback is corrected, and then leave a grey dot and a struck-through label.</p>
       </section>
 
       <section class="card">
