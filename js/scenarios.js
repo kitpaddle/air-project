@@ -402,12 +402,10 @@
         'Uses the phone transcript as context: verbal coordination is linked to later R/T, which nothing does today.',
         'Two sources agree: the phone agreement and the XFL 340 you entered yourself. A clearance that contradicts both can be flagged with fair confidence.',
         'Catches a classic slip: an agreement made a minute ago is forgotten when the pilot asks for something else.',
-        'Phone coordinations get the same checks as R/T, so coordinated estimates, levels and other items are readback-checked too.',
       ],
       cons: [
         'Coordinations are often informal, conditional or revised later ("340 unless…", another call, a system message the transcript does not hear), which gives false flags.',
         'Phone conversations are harder to understand than R/T: free-form language, two parties, no standard phraseology. Working out what was agreed, and by whom, is less reliable.',
-        'The phone call may have scrolled out of the 5 phone rows; the agreement is then only visible with HIST.',
       ],
       decisions: [
         'Label "Coordination Warning" for a clearance that contradicts a phone agreement (2026-12-10).',
