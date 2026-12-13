@@ -336,7 +336,6 @@
     notes: {
       pros: [
         'Incomplete readbacks are common and often harmless; purple shows them without competing with real errors, and leaves the decision to the controller.',
-        '"No Read-Back" catches the instruction that is forgotten on a busy frequency: the controller moves on and nobody notices the reply never came.',
         'Only a correct readback clears either of them, so nothing disappears just because time passed or the flight left.',
       ],
       cons: [
