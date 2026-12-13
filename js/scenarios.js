@@ -138,7 +138,6 @@
       ],
       cons: [
         'If the controller re-clears the flight to FL200 instead of correcting the readback, the issue is superseded. That case has not been thought through yet.',
-        'Once the lines scroll out of the 8 rows, nothing on screen shows that something is still unresolved (there is deliberately no counter); only HIST shows it. This is why the number of rows matters.',
       ],
       decisions: [
         'Stays amber; no escalation to red (2026-12-10).',
