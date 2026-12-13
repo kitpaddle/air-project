@@ -484,7 +484,7 @@
       ],
       open: [
         'Is 90 % the right certainty threshold, and should it be tunable (per system, frequency or controller)?',
-        'Can the speech-to-text system detect simultaneous transmissions, and pinpoint where in the transmission they start?',
+        'Can the controllers\' radio system (the frequency system they use) detect simultaneous transmissions and pass this on to the transcript, including where in the transmission they start?',
       ],
     },
     events: [

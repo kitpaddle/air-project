@@ -337,6 +337,10 @@ select {
 .doc p { margin: 0 0 10px; }
 .doc ul { margin: 0; padding-left: 20px; }
 .doc li { margin: 5px 0; }
+/* discussion points: lists indented under their headings */
+.doc .disc ul { padding-left: 40px; }
+.doc .disc h3 { margin-top: 16px; }
+.doc .disc #scenario-points p { padding-left: 22px; }
 .doc b, .doc strong { color: var(--text); font-weight: 600; }
 .doc .card { padding: 16px 18px; }
 /* readbacks by colour: three columns, one per colour */

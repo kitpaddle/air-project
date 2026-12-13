@@ -39,8 +39,8 @@ Repo: kitpaddle/air-project (public). Push straight to `main` with no PR.
   even after the situation is cleared; info has no time-out.
 - **Blocked transmissions**: whenever two stations are detected transmitting at once: an amber ▲ in the
   text at that point (`^^e1`) and an amber "Blocked Transmission" label, even if the transmission
-  sounded fine. It stays until the pilot has confirmed (no time-out). Shown only if the system can
-  detect it.
+  sounded fine. It stays until the pilot has confirmed (no time-out). The detection is expected to come from the
+  controllers' radio (frequency) system, not from the speech-to-text (2026-12-13); shown only if it can.
 - A readback that can't be fully understood counts as an **"Incomplete Read-Back"** (purple), like one with
   an item left out: the required items can't be confirmed and the controller decides (2026-12-13). It
   replaced the blue "RB unclear" label and the blue `?` on the clearance (that code path in `lineMarks`
