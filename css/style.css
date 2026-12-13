@@ -360,7 +360,7 @@ select {
 .doc .rb-col li { margin: 3px 0; }
 .doc .rb-col ul.rb-labels { list-style: none; padding-left: 0; }
 .doc .rb-col ul.rb-labels li { margin: 0 0 7px; }
-.doc .rb-col ul.rb-labels .pill { margin-right: 4px; }
+.doc .rb-col ul.rb-labels .pill, .doc .rb-col ul.rb-labels .lc { margin-right: 4px; }
 .doc .rb-col .rb-clear { margin: 0; color: var(--g-dim); font-size: 12px; }
 @media (max-width: 900px) { .rb-cols { grid-template-columns: 1fr; } }
 .doc-side .card h2 { margin: 0 0 10px; font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); }

@@ -82,38 +82,40 @@
             detected simultaneous transmissions (▲).</li>
         </ul>
 
-        <h3 class="rb-head">Readbacks by colour</h3>
-        <p class="rb-note">A correct readback shows nothing. Anything else falls into one of three colours:</p>
+        <h3 class="rb-head">What each colour means</h3>
+        <p class="rb-note">When all is well, nothing is shown. Anything the system finds falls into one of three colours:</p>
         <div class="rb-cols">
           <div class="rb-col blue">
             <div class="rb-title">Blue · information</div>
-            <p class="rb-what">Wavy blue words, no alert</p>
-            <ul>
-              <li>Shortened but correct, e.g. "<span class="lc">28175</span>" for 128.175</li>
-              <li>Words heard with less than 90 % certainty</li>
+            <p class="rb-what">Noteworthy, not necessarily wrong</p>
+            <ul class="rb-labels">
+              <li><span class="lc">wavy blue</span> a shortened but correct readback ("28175" for 128.175), or a word heard with less than 90 % certainty</li>
+              <li><span class="pill lvl-info"><b>i</b>Callsign Warning</span> a callsign that matches no flight in the system</li>
             </ul>
-            <p class="rb-clear">Stays on the line.</p>
+            <p class="rb-clear">Wavy words stay blue. The label clears when the right callsign is heard.</p>
           </div>
           <div class="rb-col purple">
             <div class="rb-title">Purple · caution</div>
-            <p class="rb-what"><span class="pill lvl-notice"><b>•</b>Incomplete Read-Back</span></p>
-            <ul>
-              <li>An item is missing from the readback</li>
-              <li>The readback could not be fully understood</li>
+            <p class="rb-what">Something minor: you decide</p>
+            <ul class="rb-labels">
+              <li><span class="pill lvl-notice"><b>•</b>Incomplete Read-Back</span> an item is missing, or the readback could not be fully understood</li>
             </ul>
             <p class="rb-clear">Clears when the item is read back correctly.</p>
           </div>
           <div class="rb-col amber">
             <div class="rb-title">Amber · warning</div>
+            <p class="rb-what">A likely, more serious error</p>
             <ul class="rb-labels">
               <li><span class="pill lvl-caution"><b>▲</b>Read-Back Warning</span> wrong value, or the wrong aircraft answered</li>
               <li><span class="pill lvl-caution"><b>▲</b>No Read-Back</span> no answer at all</li>
               <li><span class="pill lvl-caution"><b>▲</b>Blocked Transmission</span> two stations at once</li>
+              <li><span class="pill lvl-caution"><b>▲</b>Clearance Warning</span> a route, fix, VOR or frequency that does not exist</li>
+              <li><span class="pill lvl-caution"><b>▲</b>Coordination Warning</span> a clearance that breaks a phone agreement</li>
             </ul>
-            <p class="rb-clear">Clears when the correct readback is heard.</p>
+            <p class="rb-clear">Clears when the correction is heard.</p>
           </div>
         </div>
-        <p class="rb-note">Nothing times out. When corrected, the label is struck through and the dot turns grey.</p>
+        <p class="rb-note">Nothing times out. When corrected, the label is struck through and an amber or purple dot turns grey.</p>
       </section>
 
       <section class="card">
