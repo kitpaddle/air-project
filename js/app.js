@@ -131,7 +131,7 @@
   const ALIASES = { 'invalid-star': 'invalid-clearance', 'similar-callsigns': 'wrong-aircraft', 'wrong-frequency': 'invalid-clearance' };
 
   function loadScenario(id, at) {
-    id = ALIASES[id] || id || opts.lastScenario; // coming back from the Description page: same scenario
+    id = ALIASES[id] || id || opts.lastScenario; // coming back from the Description page (index.html): same scenario
     sc = scenarios.find((s) => s.id === id) || scenarios[0];
     opts.lastScenario = sc.id;
     saveStore();

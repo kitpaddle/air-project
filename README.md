@@ -12,9 +12,9 @@ information should be presented to the ATCO.
 
 ## Pages
 
-- **Scenarios** (`index.html`): the interactive mockup.
-- **Description** (`description.html`): what the system is, how it is displayed, what it checks, the
-  discussion points (general and per scenario, gathered from the scenario data) and the legend.
+- **Description** (`index.html`, the start page): what the system is, how it is displayed, what it
+  checks, the discussion points (general and per scenario, gathered from the scenario data) and the legend.
+- **Scenarios** (`scenarios.html`): the interactive mockup.
 
 ## Using it
 
@@ -22,7 +22,7 @@ information should be presented to the ATCO.
   **E** opens the full history.
 - **Voice** (next to the playback buttons, or **V**) reads the transmissions aloud with the browser's
   speech synthesis.
-- Link straight to a moment: `index.html#wrong-level@20` opens that scenario paused at 20 s.
+- Link straight to a moment: `scenarios.html#wrong-level@20` opens that scenario paused at 20 s.
 - **Pros and cons** of each scenario are shown in the right column, below the description. The open
   questions are gathered on the Description page.
 
@@ -68,8 +68,9 @@ information should be presented to the ATCO.
 
 | Path | What |
 |---|---|
-| `index.html`, `css/style.css` | Scenarios page and styling |
-| `description.html`, `js/description.js` | Description page; lists each scenario's open questions from the data |
+| `index.html`, `js/description.js` | Description (start page); lists each scenario's open questions from the data |
+| `scenarios.html`, `css/style.css` | Scenarios page and styling |
+| `description.html` | Forwards old links to the start page |
 | `js/context.js` | Sector context: traffic, next sectors, arrivals, weather (all fictitious) |
 | `js/history.js` | Earlier, uneventful exchanges that pre-fill the transcripts at the start of a scenario |
 | `js/scenarios.js` | The scenarios, with the data format documented at the top |
@@ -87,7 +88,7 @@ words to an issue, `~word~` for low confidence, `~?word~` for a word not underst
 ## Running locally
 
 No build step. Run `node tools/serve.js` (or `npm start`) and open http://localhost:8080/. The page
-reloads by itself whenever a file in the project is saved. Opening `index.html` directly also works,
+reloads by itself whenever a file in the project is saved. Opening `index.html` or `scenarios.html` directly also works,
 without the auto-reload.
 
 Deployed with GitHub Pages from the `main` branch root.

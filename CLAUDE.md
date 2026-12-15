@@ -119,11 +119,12 @@ Repo: kitpaddle/air-project (public). Push straight to `main` with no PR.
   the NORTEL5Q arrival when only NORTEL6Q exists.
 - Page layout (presenter chrome, not part of the ATCO screen): the playback bar and timeline sit above
   the mock screen and are exactly as wide as it. The right column holds the scenario picker and the
-  scenario explanation and design notes. The top bar has two tabs: **SCENARIOS** (`index.html`) and
-  **DESCRIPTION** (`description.html`, 2026-12-12): what the system is, how it's displayed, colours, what
+  scenario explanation and design notes. The top bar has two big tabs next to the title: **DESCRIPTION** (`index.html`, the start page since
+  2026-12-15) and **SCENARIOS** (`scenarios.html`). Description: what the system is, how it's displayed, what
   it checks, the note on rows, and all discussion points (general ones written in the page; per-scenario
   ones rendered from `notes.open` by `js/description.js`), with the **legend** in a panel on the right.
-  When the design changes, update description.html too. Going back to SCENARIOS reopens the last scenario.
+  When the design changes, update the Description (index.html) too. Going back to SCENARIOS reopens the last scenario.
+  Old links still work: index.html#<scenario> forwards to scenarios.html, and description.html forwards to index.html.
 - There is no display-options panel: these settings were decided on 2026-12-08 and are fixed in
   `DISPLAY` in `js/app.js`. The only user toggles are playback speed and **Voice** (read-aloud, next to
   the playback buttons).
@@ -184,7 +185,7 @@ Keep these in mind when writing scenarios or describing what the system checks:
   (check first that port 8080 isn't already in use). Then commit and push to `main`; Pages updates in
   about a minute.
 - Quick visual check without installing anything: headless Edge with
-  `--screenshot` on `file:///.../index.html#<scenario>@<seconds>` (the hash opens a paused moment).
+  `--screenshot` on `file:///.../scenarios.html#<scenario>@<seconds>` (the hash opens a paused moment).
   Use the **file://** URL, not localhost: the auto-reload EventSource makes `--virtual-time-budget` hang.
 
 ## Scenario-by-scenario review (in progress since 2026-12-09)

@@ -13,7 +13,7 @@
       const items = open.length
         ? `<ul>${open.map((q) => `<li>${esc(q)}</li>`).join('')}</ul>`
         : '<p>No open questions.</p>';
-      return `<h3><a href="index.html#${esc(sc.id)}">${i + 1}. ${esc(sc.title)}</a></h3>${items}`;
+      return `<h3><a href="scenarios.html#${esc(sc.id)}">${i + 1}. ${esc(sc.title)}</a></h3>${items}`;
     })
     .join('');
 })();

@@ -304,15 +304,17 @@ select {
 }
 #scenario { width: 100%; margin: 7px 0 12px; padding: 8px 10px; font-size: 15px; font-weight: 600; cursor: pointer; }
 
-/* page tabs in the top bar: SCENARIOS / DESCRIPTION */
-.tabs { margin-left: auto; display: inline-flex; border: 1px solid var(--rule); border-radius: 7px; overflow: hidden; }
+/* page tabs in the top bar: DESCRIPTION / SCENARIOS. Big, right next to the title, and the current
+   page is a light filled button (no alert colour, those mean something on the screen) */
+.tabs { display: inline-flex; gap: 8px; padding-left: 24px; border-left: 1px solid var(--rule); }
 .tab {
-  padding: 7px 16px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .09em;
-  color: var(--muted); text-decoration: none; background: var(--panel);
+  padding: 10px 26px; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em;
+  color: var(--text); text-decoration: none; background: var(--panel2);
+  border: 1px solid var(--sel-border); border-radius: 8px;
+  transition: background .15s, border-color .15s, color .15s;
 }
-.tab + .tab { border-left: 1px solid var(--rule); }
-.tab:hover { color: var(--text); }
-.tab.on { background: var(--sel); color: #e9eff6; }
+.tab:hover { background: var(--sel); border-color: #5b7ea3; color: #fff; }
+.tab.on, .tab.on:hover { background: #e9eff6; border-color: #e9eff6; color: #101317; cursor: default; }
 
 /* ---------- description page ---------- */
 

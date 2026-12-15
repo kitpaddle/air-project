@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AIR · ATC transcript assistant mockup</title>
+  <meta name="description" content="Interactive mockup of a live R/T transcript gadget that highlights readback errors for en-route ATCOs.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">AIR</span>
+      <span class="sub">Live transcript &amp; readback assistant · interactive mockup</span>
+    </div>
+    <nav class="tabs" aria-label="Pages">
+      <a class="tab" href="index.html">Description</a>
+      <a class="tab on" href="scenarios.html" aria-current="page">Scenarios</a>
+    </nav>
+  </header>
+
+  <main class="layout">
+    <div class="monitor">
+      <section class="transport" aria-label="Playback">
+        <button type="button" id="btn-restart" title="Restart (R)">⏮</button>
+        <button type="button" id="btn-back" title="Previous step (←)">◀︎</button>
+        <button type="button" id="btn-play" class="primary" title="Play / pause (Space)">▶︎</button>
+        <button type="button" id="btn-fwd" title="Next step (→)">▶︎❙</button>
+        <select id="speed" title="Playback speed">
+          <option value="0.5">0.5×</option>
+          <option value="1">1×</option>
+          <option value="2">2×</option>
+        </select>
+        <button type="button" id="btn-voice" class="toggle" aria-pressed="false" title="Read transmissions aloud (V)">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/>
+            <path class="waves" d="M16 8.5a4.5 4.5 0 0 1 0 7M18.5 6a8 8 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <path class="mute" d="M16.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <span id="voice-label">Voice off</span>
+        </button>
+        <div class="scrub">
+          <div class="ticks" id="ticks"></div>
+          <input type="range" id="scrub" min="0" max="100" step="1" value="0" aria-label="Scenario time">
+        </div>
+        <span id="elapsed" class="mono elapsed">0:00 / 0:00</span>
+      </section>
+
+      <div class="monitor-label">
+        <span>Secondary ATCO screen, next to the radar (mockup)</span>
+        <span class="keys-hint"><kbd>Space</kbd> play/pause · <kbd>←</kbd> <kbd>→</kbd> step · <kbd>R</kbd> restart · <kbd>E</kbd> history · <kbd>V</kbd> voice</span>
+      </div>
+      <div class="screen">
+        <div class="screen-bar">
+          <span id="screen-title">STOCKHOLM ACC · SECTOR 4</span>
+          <span id="screen-clock">--:--:--</span>
+        </div>
+        <div class="gadgets">
+          <!-- left: existing systems, plain context (the transcripts read from them, never write back) -->
+          <div class="gcol gcol-lists">
+          <section class="gadget">
+            <header class="ghead"><span class="gtitle">SECTOR TRAFFIC</span></header>
+            <table class="gtable">
+              <thead><tr><th>CS</th><th>ADES</th><th class="num">CFL</th><th class="num">XFL</th><th>STAR</th><th>NXT</th><th class="num">FREQ</th></tr></thead>
+              <tbody id="traffic-rows"></tbody>
+            </table>
+          </section>
+
+          <section class="gadget">
+            <header class="ghead"><span class="gtitle">WEATHER</span></header>
+            <table class="gtable">
+              <thead><tr><th>AD</th><th class="num">QNH</th><th>WIND</th><th>RWY</th></tr></thead>
+              <tbody id="weather-rows"></tbody>
+            </table>
+            <div class="metar" id="metar"></div>
+          </section>
+          </div>
+
+          <!-- right: the live transcripts, where every marking and warning is shown -->
+          <div class="gcol gcol-transcripts">
+          <section class="gadget g-phone">
+            <header class="ghead">
+              <span class="gtitle">PHONE TRANSCRIPT</span>
+              <span class="activity" id="p-activity"></span>
+              <span class="spacer"></span>
+              <button type="button" class="gbtn" id="p-expand">HIST</button>
+            </header>
+            <div class="tbody phone" id="p-body"></div>
+          </section>
+
+          <section class="gadget g-rt">
+            <header class="ghead">
+              <span class="gtitle">R/T TRANSCRIPT</span>
+              <span class="gmeta" id="t-freq"></span>
+              <span class="activity" id="t-activity"></span>
+              <span class="spacer"></span>
+              <button type="button" class="gbtn" id="t-expand">HIST</button>
+            </header>
+            <div class="tbody" id="t-body"></div>
+          </section>
+          </div>
+        </div>
+      </div>
+      <p class="disclaimer">Mockup for discussion. Scenarios are scripted and all flight, frequency and route data is fictitious.</p>
+    </div>
+
+    <aside class="panel">
+      <section class="card">
+        <label class="pick-label" for="scenario">Scenario</label>
+        <select id="scenario"></select>
+        <p id="sc-desc"></p>
+        <h3>What to look for</h3>
+        <ul id="sc-look"></ul>
+      </section>
+
+      <section class="card notes" id="notes">
+        <h3>Pros and cons</h3>
+        <div id="notes-body"></div>
+      </section>
+    </aside>
+  </main>
+
+  <script src="js/context.js"></script>
+  <script src="js/history.js"></script>
+  <script src="js/scenarios.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
